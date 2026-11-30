@@ -199,6 +199,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No network connection.'**
   String get errorNetwork;
+
+  /// No description provided for @errorPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not allowed to do this.'**
+  String get errorPermission;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get signInTitle;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover and share the best spots around you.'**
+  String get signInSubtitle;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get signUpTitle;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @displayNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayNameLabel;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @signInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInButton;
+
+  /// No description provided for @signUpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get signUpButton;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @orSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orSeparator;
+
+  /// No description provided for @noAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet?'**
+  String get noAccountPrompt;
+
+  /// No description provided for @haveAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get haveAccountPrompt;
+
+  /// No description provided for @emailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email.'**
+  String get emailEmpty;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address is not valid.'**
+  String get emailInvalid;
+
+  /// No description provided for @passwordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password.'**
+  String get passwordEmpty;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min} characters.'**
+  String passwordTooShort(int min);
+
+  /// No description provided for @displayNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name.'**
+  String get displayNameEmpty;
+
+  /// No description provided for @displayNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{max} characters maximum.'**
+  String displayNameTooLong(int max);
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already exists with this email.'**
+  String get authEmailInUse;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too weak.'**
+  String get authWeakPassword;
+
+  /// No description provided for @authUserDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled.'**
+  String get authUserDisabled;
+
+  /// No description provided for @authTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please try again later.'**
+  String get authTooManyRequests;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEdit;
+
+  /// No description provided for @bioLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get bioLabel;
+
+  /// No description provided for @bioPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'No bio yet.'**
+  String get bioPlaceholder;
+
+  /// No description provided for @favoriteCategoriesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite categories'**
+  String get favoriteCategoriesLabel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated.'**
+  String get profileSaved;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @mySpots.
+  ///
+  /// In en, this message translates to:
+  /// **'My spots'**
+  String get mySpots;
+
+  /// No description provided for @myFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get myFavorites;
+
+  /// No description provided for @mySpotsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t shared any spot yet.'**
+  String get mySpotsEmpty;
+
+  /// No description provided for @myFavoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet.'**
+  String get myFavoritesEmpty;
+
+  /// No description provided for @profileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile could not be loaded.'**
+  String get profileMissing;
+
+  /// No description provided for @categoryCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty coffee'**
+  String get categoryCafe;
+
+  /// No description provided for @categoryViewpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewpoint'**
+  String get categoryViewpoint;
+
+  /// No description provided for @categoryStreetArt.
+  ///
+  /// In en, this message translates to:
+  /// **'Street art'**
+  String get categoryStreetArt;
+
+  /// No description provided for @categoryRestaurant.
+  ///
+  /// In en, this message translates to:
+  /// **'Unusual restaurant'**
+  String get categoryRestaurant;
+
+  /// No description provided for @categoryPark.
+  ///
+  /// In en, this message translates to:
+  /// **'Urban park'**
+  String get categoryPark;
 }
 
 class _AppLocalizationsDelegate

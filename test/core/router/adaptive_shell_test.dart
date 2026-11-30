@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spotshare/app.dart';
 import 'package:spotshare/core/storage/shared_preferences_provider.dart';
+import 'package:spotshare/features/auth/presentation/auth_providers.dart';
+
+import '../../helpers/fakes.dart';
 
 void main() {
   Future<void> pumpAtSize(WidgetTester tester, Size size) async {
@@ -15,7 +18,11 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          // Utilisateur déjà connecté : le router affiche directement le feed.
+          authStateProvider.overrideWith((ref) => Stream.value(testUser)),
+        ],
         child: const SpotShareApp(),
       ),
     );

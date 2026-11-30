@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// Règles de sécurité Firestore de SpotShare.
+// Principe : tout est refusé par défaut, chaque collection ouvre
+// explicitement ce qui est autorisé.
+// Déploiement : firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Champs éditables d'un profil et leurs contraintes
+    // (miroir de AuthValidators / UpdateProfile côté Flutter).
+    function isValidProfile(data) {
+      return data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 30
+        && data.bio is string
+        && data.bio.size() <= 160
+        && (data.avatarUrl == null || data.avatarUrl is string)
+        && data.favoriteCategories is list
+        && data.favoriteCategories.size() <= 5;
+    }
+
+    // ----- Profils : users/{uid} -----
+    match /users/{uid} {
+      // Profils visibles par tout utilisateur connecté (auteurs des spots).
+      allow read: if isSignedIn();
+
+      // Création uniquement de SON profil, date fixée par le serveur.
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(
+             ['displayName', 'bio', 'avatarUrl', 'favoriteCategories', 'createdAt'])
+        && request.resource.data.createdAt == request.time
+        && isValidProfile(request.resource.data);
+
+      // Mise à jour de SON profil, sans toucher à createdAt.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['displayName', 'bio', 'avatarUrl', 'favoriteCategories'])
+        && isValidProfile(request.resource.data);
+
+      allow delete: if false;
+    }
+  }
+}

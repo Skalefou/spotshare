@@ -16,5 +16,62 @@
   "comingSoon": "Coming soon",
   "retry": "Retry",
   "errorGeneric": "Something went wrong. Please try again.",
-  "errorNetwork": "No network connection."
+  "errorNetwork": "No network connection.",
+  "errorPermission": "You are not allowed to do this.",
+  "signInTitle": "Welcome back",
+  "signInSubtitle": "Discover and share the best spots around you.",
+  "signUpTitle": "Create your account",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "displayNameLabel": "Display name",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "signInButton": "Sign in",
+  "signUpButton": "Create account",
+  "continueWithGoogle": "Continue with Google",
+  "orSeparator": "or",
+  "noAccountPrompt": "No account yet?",
+  "haveAccountPrompt": "Already have an account?",
+  "emailEmpty": "Please enter your email.",
+  "emailInvalid": "This email address is not valid.",
+  "passwordEmpty": "Please enter your password.",
+  "passwordTooShort": "At least {min} characters.",
+  "displayNameEmpty": "Please enter a name.",
+  "displayNameTooLong": "{max} characters maximum.",
+  "authInvalidCredentials": "Incorrect email or password.",
+  "authEmailInUse": "An account already exists with this email.",
+  "authWeakPassword": "This password is too weak.",
+  "authUserDisabled": "This account has been disabled.",
+  "authTooManyRequests": "Too many attempts. Please try again later.",
+  "profileEdit": "Edit profile",
+  "bioLabel": "Bio",
+  "bioPlaceholder": "No bio yet.",
+  "favoriteCategoriesLabel": "Favorite categories",
+  "save": "Save",
+  "profileSaved": "Profile updated.",
+  "signOut": "Sign out",
+  "mySpots": "My spots",
+  "myFavorites": "Favorites",
+  "mySpotsEmpty": "You haven't shared any spot yet.",
+  "myFavoritesEmpty": "No favorites yet.",
+  "profileMissing": "Your profile could not be loaded.",
+  "categoryCafe": "Specialty coffee",
+  "categoryViewpoint": "Viewpoint",
+  "categoryStreetArt": "Street art",
+  "categoryRestaurant": "Unusual restaurant",
+  "categoryPark": "Urban park",
+  "@passwordTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "@displayNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

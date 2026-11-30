@@ -1,12 +1,17 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/storage/shared_preferences_provider.dart';
+import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Options générées par `flutterfire configure` (voir README).
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Chargé avant runApp pour que langue/thème soient connus dès la 1re frame
   // (pas de « flash » de la mauvaise langue au démarrage).
