@@ -1,1 +1,25 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"spotshare-a403d","appId":"1:718693232150:android:a4fb06a81f176a44a34f37","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"spotshare-a403d","configurations":{"android":"1:718693232150:android:a4fb06a81f176a44a34f37","ios":"1:718693232150:ios:d85e37bfba2cbea5a34f37"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "spotshare-a403d",
+          "appId": "1:718693232150:android:a4fb06a81f176a44a34f37",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "spotshare-a403d",
+          "configurations": {
+            "android": "1:718693232150:android:a4fb06a81f176a44a34f37",
+            "ios": "1:718693232150:ios:d85e37bfba2cbea5a34f37"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}
