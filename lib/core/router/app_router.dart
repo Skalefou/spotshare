@@ -11,10 +11,10 @@ import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/spots/presentation/form/create_spot_tab.dart';
+import '../../features/spots/presentation/form/edit_spot_route.dart';
 import '../../features/spots/presentation/screens/spot_detail_screen.dart';
 import '../../features/spots/presentation/screens/spot_photos_route.dart';
-import '../l10n/l10n.dart';
-import '../widgets/coming_soon_view.dart';
 import '../widgets/splash_view.dart';
 import 'adaptive_shell.dart';
 import 'app_routes.dart';
@@ -86,10 +86,7 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.create,
-                builder: (context, state) => ComingSoonView(
-                  title: context.l10n.navCreate,
-                  icon: Icons.add_box,
-                ),
+                builder: (context, state) => const CreateSpotTab(),
               ),
             ],
           ),
@@ -109,6 +106,11 @@ GoRouter appRouter(Ref ref) {
         builder: (context, state) =>
             SpotDetailScreen(spotId: state.pathParameters['spotId']!),
         routes: [
+          GoRoute(
+            path: 'edit',
+            builder: (context, state) =>
+                EditSpotRoute(spotId: state.pathParameters['spotId']!),
+          ),
           GoRoute(
             path: 'photos',
             // Fond transparent + fondu : la photo « Hero » s'agrandit
