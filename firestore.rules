@@ -48,5 +48,64 @@ service cloud.firestore {
 
       allow delete: if false;
     }
+
+    // ----- Spots : spots/{spotId} -----
+    function isValidSpot(data) {
+      return data.title is string
+        && data.title.size() >= 3 && data.title.size() <= 80
+        && data.description is string && data.description.size() <= 2000
+        && data.category in ['cafe', 'viewpoint', 'streetArt', 'restaurant', 'park']
+        && data.address is string && data.address.size() <= 200
+        && data.location is latlng
+        && data.photoUrls is list && data.photoUrls.size() <= 10
+        && data.tags is list && data.tags.size() <= 10
+        && data.authorName is string;
+    }
+
+    match /spots/{spotId} {
+      allow read: if isSignedIn();
+
+      // L'auteur est forcément l'utilisateur connecté, et la note part de 0 :
+      // seule la Cloud Function `onReviewWritten` peut la modifier
+      // (le SDK Admin côté serveur n'est pas soumis à ces règles).
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+             'title', 'description', 'category', 'address', 'location',
+             'photoUrls', 'tags', 'authorId', 'authorName',
+             'ratingSum', 'ratingCount', 'createdAt'])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.ratingSum == 0
+        && request.resource.data.ratingCount == 0
+        && request.resource.data.createdAt == request.time
+        && isValidSpot(request.resource.data);
+
+      allow update: if isOwner(resource.data.authorId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(
+             ['authorId', 'ratingSum', 'ratingCount', 'createdAt'])
+        && isValidSpot(request.resource.data);
+
+      allow delete: if isOwner(resource.data.authorId);
+
+      // ----- Avis : spots/{spotId}/reviews/{authorId} -----
+      // L'id du document est l'uid de l'auteur : un seul avis par personne.
+      match /reviews/{authorId} {
+        allow read: if isSignedIn();
+
+        // `existsAfter` : le spot peut être créé dans le même batch.
+        allow create, update: if isOwner(authorId)
+          && existsAfter(/databases/$(database)/documents/spots/$(spotId))
+          && request.resource.data.keys().hasOnly(
+               ['authorName', 'authorAvatarUrl', 'rating', 'comment', 'createdAt'])
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
+          && request.resource.data.comment is string
+          && request.resource.data.comment.size() <= 500
+          && request.resource.data.authorName is string
+          && request.resource.data.createdAt == request.time;
+
+        allow delete: if isOwner(authorId);
+      }
+    }
   }
 }

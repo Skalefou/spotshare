@@ -1,0 +1,31 @@
+import '../../../core/data/firestore_failure_mapper.dart';
+import '../domain/review.dart';
+import '../domain/spot.dart';
+import '../domain/spot_repository.dart';
+import 'spot_remote_data_source.dart';
+
+/// Implémentation de [SpotRepository].
+///
+/// Pour l'instant, simple délégation à Firestore (qui a déjà son propre
+/// cache hors-ligne). La base locale Drift (axe 6) viendra s'insérer ici,
+/// sans changer l'interface vue par le domaine.
+class SpotRepositoryImpl implements SpotRepository {
+  SpotRepositoryImpl(this._remote);
+
+  final SpotRemoteDataSource _remote;
+
+  @override
+  Stream<List<Spot>> watchRecentSpots({int limit = 50}) =>
+      _remote.watchRecent(limit).handleError(_rethrowAsFailure);
+
+  @override
+  Stream<Spot?> watchSpot(String spotId) =>
+      _remote.watch(spotId).handleError(_rethrowAsFailure);
+
+  @override
+  Stream<List<Review>> watchReviews(String spotId) =>
+      _remote.watchReviews(spotId).handleError(_rethrowAsFailure);
+
+  static Never _rethrowAsFailure(Object error) =>
+      throw mapFirestoreError(error);
+}
