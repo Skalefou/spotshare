@@ -212,8 +212,8 @@ return $default(_that.latitude,_that.longitude);case _:
 /// @nodoc
 
 
-class _GeoPosition implements GeoPosition {
-  const _GeoPosition({required this.latitude, required this.longitude}): assert(latitude >= -90 && latitude <= 90, 'latitude out of range'),assert(longitude >= -180 && longitude <= 180, 'longitude out of range');
+class _GeoPosition extends GeoPosition {
+  const _GeoPosition({required this.latitude, required this.longitude}): assert(latitude >= -90 && latitude <= 90, 'latitude out of range'),assert(longitude >= -180 && longitude <= 180, 'longitude out of range'),super._();
   
 
 @override final  double latitude;

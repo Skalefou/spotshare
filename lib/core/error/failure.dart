@@ -43,6 +43,15 @@ enum AuthFailureReason {
   unknown,
 }
 
+/// Géolocalisation impossible.
+final class LocationFailure extends Failure {
+  const LocationFailure(this.reason, [super.debugMessage]);
+
+  final LocationFailureReason reason;
+}
+
+enum LocationFailureReason { serviceDisabled, permissionDenied, deniedForever }
+
 /// Toute autre erreur imprévue.
 final class UnknownFailure extends Failure {
   const UnknownFailure([super.debugMessage]);
