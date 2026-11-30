@@ -9,6 +9,9 @@ import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/spots/presentation/screens/spot_detail_screen.dart';
+import '../../features/spots/presentation/screens/spot_list_screen.dart';
+import '../../features/spots/presentation/screens/spot_photos_route.dart';
 import '../l10n/l10n.dart';
 import '../widgets/coming_soon_view.dart';
 import '../widgets/splash_view.dart';
@@ -66,10 +69,7 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.feed,
-                builder: (context, state) => ComingSoonView(
-                  title: context.l10n.navFeed,
-                  icon: Icons.dynamic_feed,
-                ),
+                builder: (context, state) => const SpotListScreen(),
               ),
             ],
           ),
@@ -106,6 +106,29 @@ GoRouter appRouter(Ref ref) {
         ],
       ),
       // Hors du shell : s'affiche en plein écran, par-dessus les onglets.
+      GoRoute(
+        path: '/spot/:spotId',
+        builder: (context, state) =>
+            SpotDetailScreen(spotId: state.pathParameters['spotId']!),
+        routes: [
+          GoRoute(
+            path: 'photos',
+            // Fond transparent + fondu : la photo « Hero » s'agrandit
+            // depuis la fiche au lieu d'un glissement de page classique.
+            pageBuilder: (context, state) => CustomTransitionPage(
+              opaque: false,
+              child: SpotPhotosRoute(
+                spotId: state.pathParameters['spotId']!,
+                initialIndex:
+                    int.tryParse(state.uri.queryParameters['index'] ?? '') ??
+                        0,
+              ),
+              transitionsBuilder: (context, animation, _, child) =>
+                  FadeTransition(opacity: animation, child: child),
+            ),
+          ),
+        ],
+      ),
       GoRoute(
         path: AppRoutes.editProfile,
         builder: (context, state) => const EditProfileScreen(),

@@ -193,4 +193,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryPark => 'Urban park';
+
+  @override
+  String get feedEmpty => 'No spots yet. Be the first to share one!';
+
+  @override
+  String get seedDemoSpots => 'Load demo spots';
+
+  @override
+  String get spotNotFound => 'This spot no longer exists.';
+
+  @override
+  String get spotDescription => 'About';
+
+  @override
+  String get spotAddress => 'Address';
+
+  @override
+  String get spotTags => 'Tags';
+
+  @override
+  String get spotNoPhotos => 'No photos';
+
+  @override
+  String spotSharedBy(String name) {
+    return 'Shared by $name';
+  }
+
+  @override
+  String get reviewsTitle => 'Community reviews';
+
+  @override
+  String get reviewsEmpty => 'No reviews yet.';
+
+  @override
+  String get noRatingYet => 'Not rated yet';
+
+  @override
+  String ratingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ratingSemantics(String rating) {
+    return 'Rated $rating out of 5';
+  }
+
+  @override
+  String photoCounter(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String photoSemantics(int current, int total) {
+    return 'Photo $current of $total';
+  }
+
+  @override
+  String get close => 'Close';
 }

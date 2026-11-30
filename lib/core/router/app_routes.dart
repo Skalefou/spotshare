@@ -9,4 +9,11 @@ abstract final class AppRoutes {
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
   static const settings = '/settings';
+
+  /// Fiche d'un spot. Sert aussi de cible aux deep links (axe 5).
+  static String spot(String spotId) => '/spot/$spotId';
+
+  /// Galerie plein écran, ouverte sur la photo [index].
+  static String spotPhotos(String spotId, {int index = 0}) =>
+      '/spot/$spotId/photos?index=$index';
 }

@@ -1,0 +1,15 @@
+import 'review.dart';
+import 'spot.dart';
+
+/// Contrat d'accès aux spots. Les flux émettent à chaque modification
+/// (temps réel Firestore, puis cache local en mode hors-ligne).
+abstract interface class SpotRepository {
+  /// Spots les plus récents.
+  Stream<List<Spot>> watchRecentSpots({int limit = 50});
+
+  /// Un spot précis (`null` s'il n'existe pas / a été supprimé).
+  Stream<Spot?> watchSpot(String spotId);
+
+  /// Avis d'un spot, du plus récent au plus ancien.
+  Stream<List<Review>> watchReviews(String spotId);
+}

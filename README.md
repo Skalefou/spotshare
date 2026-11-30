@@ -30,7 +30,7 @@ Projet de fin de module *Flutter programmation multiplateforme*.
 |---|---|
 | 1. Authentification (e-mail + Google) et profil (bio, catégories préférées, tableau de bord) | ✅ |
 | 2. Feed immersif et carte (clustering, géolocalisation) | ⏳ |
-| 3. Fiche spot (galerie, avis) | ⏳ |
+| 3. Fiche spot (infos, galerie carrousel + zoom plein écran, avis, note moyenne calculée côté serveur) | ✅ |
 | 4. Création de spot (formulaire, photo + annotation, GPS / adresse) | ⏳ |
 | 5. Social (favoris, commentaires, partage) | ⏳ |
 | 6. Mode hors-ligne (base locale Drift, synchronisation différée) | ⏳ |
@@ -73,7 +73,8 @@ lib/
     ├── auth/      {domain, data, presentation}
     ├── profile/   {domain, data, presentation}
     ├── settings/  {domain, data, presentation}
-    └── spots/     {domain, presentation}
+    └── spots/     {domain, data, presentation}
+functions/                      # Cloud Functions (TypeScript)
 ```
 
 **Navigation** : `go_router` avec `StatefulShellRoute` (chaque onglet garde son état). Une redirection, fonction pure testée dans `core/router/auth_redirect.dart`, envoie l'utilisateur vers la connexion ou le feed selon l'état de `authStateProvider`.
@@ -109,8 +110,40 @@ classDiagram
     AppLanguage language
     AppThemePreference theme
   }
+  class Spot {
+    String id
+    String title
+    String description
+    SpotCategory category
+    String address
+    GeoPosition position
+    List~String~ photoUrls
+    List~String~ tags
+    String authorId
+    String authorName
+    int ratingSum
+    int ratingCount
+    DateTime createdAt
+    double averageRating()
+  }
+  class GeoPosition {
+    <<value object>>
+    double latitude
+    double longitude
+  }
+  class Review {
+    String authorId
+    String authorName
+    int rating
+    String comment
+    DateTime createdAt
+  }
   AuthUser "1" -- "1" UserProfile : uid
   UserProfile --> SpotCategory
+  Spot --> SpotCategory
+  Spot *-- GeoPosition
+  Spot "1" *-- "0..*" Review : reviews
+  UserProfile "1" -- "0..*" Spot : authorId
 ```
 
 Firestore :
@@ -118,8 +151,18 @@ Firestore :
 | Collection | Document | Champs |
 |---|---|---|
 | `users` | `{uid}` | `displayName`, `bio`, `avatarUrl`, `favoriteCategories[]`, `createdAt` |
+| `spots` | `{spotId}` | `title`, `description`, `category`, `address`, `location` (GeoPoint), `photoUrls[]`, `tags[]`, `authorId`, `authorName`, `ratingSum`, `ratingCount`, `createdAt` |
+| `spots/{spotId}/reviews` | `{authorUid}` | `authorName`, `authorAvatarUrl`, `rating` (1-5), `comment`, `createdAt` |
 
-Les règles de sécurité (`firestore.rules`) n'autorisent la lecture qu'aux utilisateurs connectés, et la création ou la modification qu'au propriétaire du profil, avec validation des champs.
+Les règles de sécurité (`firestore.rules`) n'autorisent la lecture qu'aux utilisateurs connectés. Chacun ne peut créer ou modifier que ses propres documents (profil, spots, avis), avec validation des champs. L'id d'un avis est l'uid de son auteur, donc un seul avis par personne et par spot.
+
+### Cloud Functions
+
+| Fonction | Déclencheur | Rôle |
+|---|---|---|
+| `onReviewWritten` | écriture dans `spots/{id}/reviews/{uid}` | Met à jour `ratingSum` et `ratingCount` du spot avec un `increment` atomique. Les clients ne peuvent pas modifier ces champs (règles), ce qui rend la note infalsifiable. |
+
+La note moyenne n'est pas stockée : elle est dérivée (`ratingSum / ratingCount`) dans l'entité `Spot`. Le calcul de la variation (`functions/src/rating.ts`) est une fonction pure, testée avec `node --test`.
 
 ## Installation et build
 
@@ -164,7 +207,15 @@ Le dépôt est déjà relié au projet `spotshare-a403d`. Pour le relier à votr
    ```bash
    cd android && ./gradlew signingReport
    ```
-5. Déployez les règles de sécurité : `firebase deploy --only firestore:rules`.
+5. Déployez les règles de sécurité et les Cloud Functions (région `europe-west1`, même zone que la base `eur3`) :
+   ```bash
+   npm --prefix functions ci
+   firebase deploy --only firestore:rules,functions
+   ```
+
+### Données de démonstration
+
+En mode debug, l'onglet Feed vide propose un bouton **« Charger des spots de démo »** qui insère 5 spots parisiens avec un avis chacun. Le bouton est absent des builds release (`kDebugMode`).
 
 ## Variables d'environnement et secrets
 
@@ -187,6 +238,7 @@ Le dépôt est déjà relié au projet `spotshare-a403d`. Pour le relier à votr
 | Préférences locales | `shared_preferences` | Langue et thème, lus de façon synchrone au démarrage (pas de flash). |
 | Traductions | `flutter_localizations`, `intl` (ARB + `gen-l10n`) | Outil officiel, traductions typées et vérifiées à la compilation. |
 | Images distantes | `cached_network_image` | Cache disque et décodage à la taille affichée (`memCacheWidth`). |
+| Serveur | `firebase-functions` v2, `firebase-admin` (TypeScript, Node 22) | Logique critique hors du client (note des spots) ; secrets en Secret Manager. |
 | Tests | `mocktail`, `fake_cloud_firestore` | Mocks sans génération de code ; Firestore en mémoire pour tester les vrais mappings. |
 
 À venir : `flutter_map` + OpenStreetMap (carte, sans clé côté client), `flutter_map_marker_cluster`, `geolocator`, `image_picker`, `drift`, `connectivity_plus`, `share_plus`.
@@ -196,12 +248,13 @@ Le dépôt est déjà relié au projet `spotshare-a403d`. Pour le relier à votr
 ```bash
 flutter analyze   # lints stricts (const, trailing commas…), 0 avertissement attendu
 flutter test      # tests unitaires et de widgets
+npm --prefix functions test   # tests des Cloud Functions
 ```
 
 Couverture actuelle :
 
-- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` (Firestore en mémoire), controllers Riverpod, redirection du router, persistance des paramètres.
-- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, shell de navigation adaptatif, `AsyncValueWidget`.
+- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition`), controllers Riverpod, redirection du router, persistance des paramètres, calcul de note de la Cloud Function.
+- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran), liste des spots, étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
 
 ## Répartition des tâches
 

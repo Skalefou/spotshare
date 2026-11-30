@@ -73,5 +73,62 @@
         "type": "int"
       }
     }
+  },
+  "feedEmpty": "No spots yet. Be the first to share one!",
+  "seedDemoSpots": "Load demo spots",
+  "spotNotFound": "This spot no longer exists.",
+  "spotDescription": "About",
+  "spotAddress": "Address",
+  "spotTags": "Tags",
+  "spotNoPhotos": "No photos",
+  "spotSharedBy": "Shared by {name}",
+  "reviewsTitle": "Community reviews",
+  "reviewsEmpty": "No reviews yet.",
+  "noRatingYet": "Not rated yet",
+  "ratingCount": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "ratingSemantics": "Rated {rating} out of 5",
+  "photoCounter": "{current} / {total}",
+  "photoSemantics": "Photo {current} of {total}",
+  "close": "Close",
+  "@spotSharedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@ratingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@ratingSemantics": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "@photoCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@photoSemantics": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
