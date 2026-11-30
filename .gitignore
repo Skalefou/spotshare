@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secrets locaux (voir .env.example)
+.env
+.env.*
+!.env.example
