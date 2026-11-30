@@ -10,12 +10,14 @@ part of 'profile_providers.dart';
 // ignore_for_file: type=lint, type=warning
 /// Profil de l'utilisateur connecté, mis à jour en temps réel (Firestore).
 /// Se réabonne automatiquement si l'utilisateur change (watch sur l'uid).
+/// `keepAlive` : utilisé dans toute l'app (auteur des commentaires, avis…).
 
 @ProviderFor(currentProfile)
 final currentProfileProvider = CurrentProfileProvider._();
 
 /// Profil de l'utilisateur connecté, mis à jour en temps réel (Firestore).
 /// Se réabonne automatiquement si l'utilisateur change (watch sur l'uid).
+/// `keepAlive` : utilisé dans toute l'app (auteur des commentaires, avis…).
 
 final class CurrentProfileProvider
     extends
@@ -27,13 +29,14 @@ final class CurrentProfileProvider
     with $FutureModifier<UserProfile?>, $StreamProvider<UserProfile?> {
   /// Profil de l'utilisateur connecté, mis à jour en temps réel (Firestore).
   /// Se réabonne automatiquement si l'utilisateur change (watch sur l'uid).
+  /// `keepAlive` : utilisé dans toute l'app (auteur des commentaires, avis…).
   CurrentProfileProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'currentProfileProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -53,7 +56,7 @@ final class CurrentProfileProvider
   }
 }
 
-String _$currentProfileHash() => r'e4a6c89a2c8a3d65a18daa274550ce1e3f86b230';
+String _$currentProfileHash() => r'97b3080f900cc6e35ba071b2a247c6ae97c424b5';
 
 @ProviderFor(updateProfile)
 final updateProfileProvider = UpdateProfileProvider._();
@@ -136,3 +139,46 @@ final class EnsureProfileProvider
 }
 
 String _$ensureProfileHash() => r'c1e021f6d70418a3e0bd48367a5b71b4e0a75126';
+
+/// Auteur courant : nom et avatar du profil, à défaut ceux du compte.
+
+@ProviderFor(currentAuthor)
+final currentAuthorProvider = CurrentAuthorProvider._();
+
+/// Auteur courant : nom et avatar du profil, à défaut ceux du compte.
+
+final class CurrentAuthorProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<AuthorInfo>,
+          AuthorInfo,
+          FutureOr<AuthorInfo>
+        >
+    with $FutureModifier<AuthorInfo>, $FutureProvider<AuthorInfo> {
+  /// Auteur courant : nom et avatar du profil, à défaut ceux du compte.
+  CurrentAuthorProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currentAuthorProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentAuthorHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<AuthorInfo> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<AuthorInfo> create(Ref ref) {
+    return currentAuthor(ref);
+  }
+}
+
+String _$currentAuthorHash() => r'457a5f8f9e286d20328fb007df7d53a2f1494eab';
