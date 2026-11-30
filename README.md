@@ -30,7 +30,7 @@ Projet de fin de module *Flutter programmation multiplateforme*.
 |---|---|
 | 1. Authentification (e-mail + Google) et profil (bio, catégories préférées, tableau de bord) | ✅ |
 | 2. Feed immersif plein écran (favori, note, commentaires depuis la carte) | ✅ |
-| 2 bis. Carte (clustering, géolocalisation) | ⏳ |
+| 2 bis. Carte OpenStreetMap (spots à proximité, filtre par rayon, clustering, position GPS) | ✅ |
 | 3. Fiche spot (infos, galerie carrousel + zoom plein écran, avis, note moyenne calculée côté serveur) | ✅ |
 | 4. Création de spot (formulaire, photo + annotation, GPS / adresse) | ⏳ |
 | 5. Social : favoris et commentaires ✅, partage externe ⏳ | 🟡 |
@@ -73,6 +73,7 @@ lib/
 └── features/
     ├── auth/      {domain, data, presentation}
     ├── feed/      {presentation}
+    ├── map/       {domain, data, presentation}
     ├── profile/   {domain, data, presentation}
     ├── social/    {domain, data, presentation}
     ├── settings/  {domain, data, presentation}
@@ -83,6 +84,8 @@ functions/                      # Cloud Functions (TypeScript)
 **Navigation** : `go_router` avec `StatefulShellRoute` (chaque onglet garde son état). Une redirection, fonction pure testée dans `core/router/auth_redirect.dart`, envoie l'utilisateur vers la connexion ou le feed selon l'état de `authStateProvider`.
 
 **Rebuilds ciblés** : `ref.watch(provider.select(...))` et `Consumer` locaux. Par exemple, l'écran Paramètres ne reconstruit que le sélecteur modifié, et `MaterialApp` ne se reconstruit que si la langue ou le thème change. Pour les favoris, `isFavoriteProvider(spotId)` expose un simple booléen par spot : liker un spot ne reconstruit que **son** cœur, ce que vérifie un test de widget (`favorite_button_test.dart`).
+
+**Carte et proximité** : la distance est calculée dans le domaine (formule de haversine, `GeoPosition.distanceTo`), et `filterNearbySpots` est une fonction pure testée unitairement. Firestore ne sait pas faire de requête « dans un rayon » : les spots récents sont filtrés côté client. À plus grande échelle, on indexerait les spots par geohash. Sans permission de localisation, la carte reste utilisable : tous les spots s'affichent, avec un bandeau qui explique comment réactiver la localisation. Le provider de position désactive la relance automatique de Riverpod 3, qui redemanderait sinon la permission en boucle.
 
 **Mise à jour optimiste** : Firestore applique chaque écriture d'abord dans son cache local et notifie aussitôt les flux. Le cœur change donc instantanément, même hors-ligne, sans état optimiste écrit à la main.
 
@@ -251,10 +254,12 @@ En mode debug, l'onglet Feed vide propose un bouton **« Charger des spots de d�
 | Préférences locales | `shared_preferences` | Langue et thème, lus de façon synchrone au démarrage (pas de flash). |
 | Traductions | `flutter_localizations`, `intl` (ARB + `gen-l10n`) | Outil officiel, traductions typées et vérifiées à la compilation. |
 | Images distantes | `cached_network_image` | Cache disque et décodage à la taille affichée (`memCacheWidth`). |
+| Carte | `flutter_map`, `latlong2`, `flutter_map_marker_cluster` | Tuiles OpenStreetMap **sans clé d'API**, clustering des marqueurs, thème sombre via `darkModeTileBuilder`. |
+| Géolocalisation | `geolocator` | Permission, GPS et dernière position connue en secours, sur Android et iOS. |
 | Serveur | `firebase-functions` v2, `firebase-admin` (TypeScript, Node 22) | Logique critique hors du client (note des spots) ; secrets en Secret Manager. |
 | Tests | `mocktail`, `fake_cloud_firestore` | Mocks sans génération de code ; Firestore en mémoire pour tester les vrais mappings. |
 
-À venir : `flutter_map` + OpenStreetMap (carte, sans clé côté client), `flutter_map_marker_cluster`, `geolocator`, `image_picker`, `drift`, `connectivity_plus`, `share_plus`.
+À venir : `image_picker`, `drift`, `connectivity_plus`, `share_plus`.
 
 ## Tests et qualité
 
@@ -266,8 +271,8 @@ npm --prefix functions test   # tests des Cloud Functions
 
 Couverture actuelle :
 
-- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition`), use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router, persistance des paramètres, calcul de note et des compteurs des Cloud Functions.
-- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), feuille de notation, feuille de commentaires, étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
+- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition.distanceTo`), filtre de proximité et `nearbySpotsProvider`, use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router, persistance des paramètres, calcul de note et des compteurs des Cloud Functions.
+- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), feuille de notation, feuille de commentaires, **carte** (marqueurs, clustering, aperçu au tap, permission refusée, rayon vide), étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
 
 ## Répartition des tâches
 
