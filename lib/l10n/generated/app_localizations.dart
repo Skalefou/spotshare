@@ -457,6 +457,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Urban park'**
   String get categoryPark;
+
+  /// No description provided for @feedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No spots yet. Be the first to share one!'**
+  String get feedEmpty;
+
+  /// No description provided for @seedDemoSpots.
+  ///
+  /// In en, this message translates to:
+  /// **'Load demo spots'**
+  String get seedDemoSpots;
+
+  /// No description provided for @spotNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This spot no longer exists.'**
+  String get spotNotFound;
+
+  /// No description provided for @spotDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get spotDescription;
+
+  /// No description provided for @spotAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get spotAddress;
+
+  /// No description provided for @spotTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get spotTags;
+
+  /// No description provided for @spotNoPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos'**
+  String get spotNoPhotos;
+
+  /// No description provided for @spotSharedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by {name}'**
+  String spotSharedBy(String name);
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Community reviews'**
+  String get reviewsTitle;
+
+  /// No description provided for @reviewsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet.'**
+  String get reviewsEmpty;
+
+  /// No description provided for @noRatingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not rated yet'**
+  String get noRatingYet;
+
+  /// No description provided for @ratingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String ratingCount(int count);
+
+  /// No description provided for @ratingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {rating} out of 5'**
+  String ratingSemantics(String rating);
+
+  /// No description provided for @photoCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {total}'**
+  String photoCounter(int current, int total);
+
+  /// No description provided for @photoSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {current} of {total}'**
+  String photoSemantics(int current, int total);
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate

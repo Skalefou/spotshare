@@ -59,5 +59,21 @@
   "categoryViewpoint": "Point de vue",
   "categoryStreetArt": "Street art",
   "categoryRestaurant": "Restaurant insolite",
-  "categoryPark": "Parc urbain"
+  "categoryPark": "Parc urbain",
+  "feedEmpty": "Aucun spot pour l'instant. Soyez le premier à en partager un !",
+  "seedDemoSpots": "Charger des spots de démo",
+  "spotNotFound": "Ce spot n'existe plus.",
+  "spotDescription": "Description",
+  "spotAddress": "Adresse",
+  "spotTags": "Tags",
+  "spotNoPhotos": "Aucune photo",
+  "spotSharedBy": "Partagé par {name}",
+  "reviewsTitle": "Avis de la communauté",
+  "reviewsEmpty": "Aucun avis pour l'instant.",
+  "noRatingYet": "Pas encore noté",
+  "ratingCount": "{count, plural, =1{1 avis} other{{count} avis}}",
+  "ratingSemantics": "Noté {rating} sur 5",
+  "photoCounter": "{current} / {total}",
+  "photoSemantics": "Photo {current} sur {total}",
+  "close": "Fermer"
 }
