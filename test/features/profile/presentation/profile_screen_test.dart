@@ -1,0 +1,61 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spotshare/features/profile/domain/user_profile.dart';
+import 'package:spotshare/features/profile/presentation/profile_providers.dart';
+import 'package:spotshare/features/profile/presentation/screens/profile_screen.dart';
+import 'package:spotshare/features/spots/domain/spot_category.dart';
+
+import '../../../helpers/fakes.dart';
+import '../../../helpers/pump_app.dart';
+
+void main() {
+  Future<void> pumpProfile(
+    WidgetTester tester,
+    UserProfile? profile, {
+    Size size = const Size(400, 800),
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpApp(
+      const ProfileScreen(),
+      overrides: [
+        currentProfileProvider.overrideWith((ref) => Stream.value(profile)),
+      ],
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows the profile and the dashboard sections', (tester) async {
+    await pumpProfile(
+      tester,
+      testProfile.copyWith(favoriteCategories: [SpotCategory.cafe]),
+    );
+
+    expect(find.text('Ada'), findsOneWidget);
+    expect(find.text('Coffee lover'), findsOneWidget);
+    expect(find.text('Specialty coffee'), findsOneWidget);
+    expect(find.text('My spots'), findsOneWidget);
+    expect(find.text('Favorites'), findsOneWidget);
+  });
+
+  testWidgets('shows a placeholder when the bio is empty', (tester) async {
+    await pumpProfile(tester, testProfile.copyWith(bio: ''));
+    expect(find.text('No bio yet.'), findsOneWidget);
+  });
+
+  testWidgets('offers to recreate a missing profile', (tester) async {
+    await pumpProfile(tester, null);
+    expect(find.text('Your profile could not be loaded.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('uses a two-column layout on large screens', (tester) async {
+    await pumpProfile(tester, testProfile, size: const Size(1200, 800));
+    // En-tête et sections côte à côte : même ordonnée de départ.
+    final nameTop = tester.getTopLeft(find.text('Ada')).dy;
+    final sectionTop = tester.getTopLeft(find.text('My spots')).dy;
+    expect(sectionTop, lessThan(nameTop + 100));
+    expect(tester.getTopLeft(find.text('My spots')).dx, greaterThan(360));
+  });
+}
