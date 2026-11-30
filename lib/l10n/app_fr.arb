@@ -91,5 +91,17 @@
   "send": "Envoyer",
   "deleteComment": "Supprimer le commentaire",
   "textTooLong": "{max} caractères maximum.",
-  "openDetails": "Détails"
+  "openDetails": "Détails",
+  "mapRadiusAll": "Tous",
+  "mapRadiusKm": "{km} km",
+  "myLocation": "Ma position",
+  "locationServiceDisabled": "La localisation est désactivée.",
+  "locationPermissionDenied": "Permission de localisation refusée.",
+  "locationDeniedForever": "La localisation est bloquée pour SpotShare. Activez-la dans les réglages.",
+  "openSettings": "Réglages",
+  "distanceMeters": "{meters} m",
+  "distanceKm": "{km} km",
+  "mapNoSpotsInRadius": "Aucun spot dans cette zone. Élargissez le rayon.",
+  "mapClusterSemantics": "{count} spots",
+  "mapAttribution": "© Contributeurs OpenStreetMap"
 }

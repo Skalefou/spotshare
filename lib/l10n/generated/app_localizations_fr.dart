@@ -317,4 +317,50 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get openDetails => 'Détails';
+
+  @override
+  String get mapRadiusAll => 'Tous';
+
+  @override
+  String mapRadiusKm(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get myLocation => 'Ma position';
+
+  @override
+  String get locationServiceDisabled => 'La localisation est désactivée.';
+
+  @override
+  String get locationPermissionDenied => 'Permission de localisation refusée.';
+
+  @override
+  String get locationDeniedForever =>
+      'La localisation est bloquée pour SpotShare. Activez-la dans les réglages.';
+
+  @override
+  String get openSettings => 'Réglages';
+
+  @override
+  String distanceMeters(int meters) {
+    return '$meters m';
+  }
+
+  @override
+  String distanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get mapNoSpotsInRadius =>
+      'Aucun spot dans cette zone. Élargissez le rayon.';
+
+  @override
+  String mapClusterSemantics(int count) {
+    return '$count spots';
+  }
+
+  @override
+  String get mapAttribution => '© Contributeurs OpenStreetMap';
 }
