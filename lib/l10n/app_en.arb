@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "appTitle": "SpotShare",
+  "navFeed": "Feed",
+  "navMap": "Map",
+  "navCreate": "Create",
+  "navProfile": "Profile",
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "settingsTheme": "Theme",
+  "optionSystem": "System",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "comingSoon": "Coming soon",
+  "retry": "Retry",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetwork": "No network connection."
+}
