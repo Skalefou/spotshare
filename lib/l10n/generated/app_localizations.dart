@@ -721,6 +721,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'© OpenStreetMap contributors'**
   String get mapAttribution;
+
+  /// No description provided for @createSpotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New spot'**
+  String get createSpotTitle;
+
+  /// No description provided for @editSpotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit spot'**
+  String get editSpotTitle;
+
+  /// No description provided for @editAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAction;
+
+  /// No description provided for @spotTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get spotTitleLabel;
+
+  /// No description provided for @spotDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get spotDescriptionLabel;
+
+  /// No description provided for @spotCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get spotCategoryLabel;
+
+  /// No description provided for @spotPhotosLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get spotPhotosLabel;
+
+  /// No description provided for @spotLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get spotLocationLabel;
+
+  /// No description provided for @spotTagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get spotTagsLabel;
+
+  /// No description provided for @tagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a tag and press Enter'**
+  String get tagHint;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get takePhoto;
+
+  /// No description provided for @pickFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get pickFromGallery;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @annotatePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw on photo'**
+  String get annotatePhoto;
+
+  /// No description provided for @titleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title.'**
+  String get titleEmpty;
+
+  /// No description provided for @textTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min} characters.'**
+  String textTooShort(int min);
+
+  /// No description provided for @descriptionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please describe this spot.'**
+  String get descriptionEmpty;
+
+  /// No description provided for @categoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category.'**
+  String get categoryRequired;
+
+  /// No description provided for @photosRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one photo.'**
+  String get photosRequired;
+
+  /// No description provided for @photosMax.
+  ///
+  /// In en, this message translates to:
+  /// **'{max} photos maximum.'**
+  String photosMax(int max);
+
+  /// No description provided for @locationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the location of the spot.'**
+  String get locationRequired;
+
+  /// No description provided for @useMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get useMyLocation;
+
+  /// No description provided for @searchAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Search an address'**
+  String get searchAddress;
+
+  /// No description provided for @searchAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Address, place…'**
+  String get searchAddressHint;
+
+  /// No description provided for @noAddressFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No address found.'**
+  String get noAddressFound;
+
+  /// No description provided for @tagDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This tag is already added.'**
+  String get tagDuplicate;
+
+  /// No description provided for @tagsTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{max} tags maximum.'**
+  String tagsTooMany(int max);
+
+  /// No description provided for @publishSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish spot'**
+  String get publishSpot;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @spotPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot published!'**
+  String get spotPublished;
+
+  /// No description provided for @spotUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot updated.'**
+  String get spotUpdated;
+
+  /// No description provided for @annotationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw on photo'**
+  String get annotationTitle;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @clearDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear drawing'**
+  String get clearDrawing;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @brushColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush color'**
+  String get brushColor;
+
+  /// No description provided for @brushSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush size'**
+  String get brushSize;
 }
 
 class _AppLocalizationsDelegate

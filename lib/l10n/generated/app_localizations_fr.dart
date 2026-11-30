@@ -363,4 +363,121 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mapAttribution => '© Contributeurs OpenStreetMap';
+
+  @override
+  String get createSpotTitle => 'Nouveau spot';
+
+  @override
+  String get editSpotTitle => 'Modifier le spot';
+
+  @override
+  String get editAction => 'Modifier';
+
+  @override
+  String get spotTitleLabel => 'Titre';
+
+  @override
+  String get spotDescriptionLabel => 'Description';
+
+  @override
+  String get spotCategoryLabel => 'Catégorie';
+
+  @override
+  String get spotPhotosLabel => 'Photos';
+
+  @override
+  String get spotLocationLabel => 'Localisation';
+
+  @override
+  String get spotTagsLabel => 'Tags';
+
+  @override
+  String get tagHint => 'Ajoutez un tag puis Entrée';
+
+  @override
+  String get takePhoto => 'Appareil photo';
+
+  @override
+  String get pickFromGallery => 'Galerie';
+
+  @override
+  String get removePhoto => 'Retirer la photo';
+
+  @override
+  String get annotatePhoto => 'Dessiner sur la photo';
+
+  @override
+  String get titleEmpty => 'Veuillez saisir un titre.';
+
+  @override
+  String textTooShort(int min) {
+    return 'Au moins $min caractères.';
+  }
+
+  @override
+  String get descriptionEmpty => 'Veuillez décrire ce spot.';
+
+  @override
+  String get categoryRequired => 'Choisissez une catégorie.';
+
+  @override
+  String get photosRequired => 'Ajoutez au moins une photo.';
+
+  @override
+  String photosMax(int max) {
+    return '$max photos maximum.';
+  }
+
+  @override
+  String get locationRequired => 'Indiquez l\'emplacement du spot.';
+
+  @override
+  String get useMyLocation => 'Ma position';
+
+  @override
+  String get searchAddress => 'Rechercher une adresse';
+
+  @override
+  String get searchAddressHint => 'Adresse, lieu…';
+
+  @override
+  String get noAddressFound => 'Aucune adresse trouvée.';
+
+  @override
+  String get tagDuplicate => 'Ce tag est déjà ajouté.';
+
+  @override
+  String tagsTooMany(int max) {
+    return '$max tags maximum.';
+  }
+
+  @override
+  String get publishSpot => 'Publier le spot';
+
+  @override
+  String get saveChanges => 'Enregistrer';
+
+  @override
+  String get spotPublished => 'Spot publié !';
+
+  @override
+  String get spotUpdated => 'Spot mis à jour.';
+
+  @override
+  String get annotationTitle => 'Dessiner sur la photo';
+
+  @override
+  String get undo => 'Annuler le dernier trait';
+
+  @override
+  String get clearDrawing => 'Tout effacer';
+
+  @override
+  String get done => 'Terminé';
+
+  @override
+  String get brushColor => 'Couleur du pinceau';
+
+  @override
+  String get brushSize => 'Épaisseur du pinceau';
 }
