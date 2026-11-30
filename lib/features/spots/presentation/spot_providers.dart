@@ -1,8 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../auth/presentation/auth_providers.dart';
 
 import '../data/spot_data_providers.dart';
 import '../domain/review.dart';
 import '../domain/spot.dart';
+import '../domain/usecases/submit_review.dart';
 import '../domain/usecases/watch_recent_spots.dart';
 import '../domain/usecases/watch_spot_details.dart';
 import '../domain/usecases/watch_spot_reviews.dart';
@@ -24,3 +28,15 @@ Stream<Spot?> spotDetails(Ref ref, String spotId) =>
 @riverpod
 Stream<List<Review>> spotReviews(Ref ref, String spotId) =>
     WatchSpotReviews(ref.watch(spotRepositoryProvider))(spotId);
+
+/// Avis déjà laissé par l'utilisateur connecté (pré-remplit la notation).
+@riverpod
+Stream<Review?> myReview(Ref ref, String spotId) {
+  final uid = ref.watch(authStateProvider.select((s) => s.value?.uid));
+  if (uid == null) return Stream.value(null);
+  return ref.watch(spotRepositoryProvider).watchUserReview(spotId, uid);
+}
+
+@riverpod
+SubmitReview submitReview(Ref ref) =>
+    SubmitReview(ref.watch(spotRepositoryProvider));

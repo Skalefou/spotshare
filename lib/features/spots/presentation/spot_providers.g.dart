@@ -218,3 +218,122 @@ final class SpotReviewsFamily extends $Family
   @override
   String toString() => r'spotReviewsProvider';
 }
+
+/// Avis déjà laissé par l'utilisateur connecté (pré-remplit la notation).
+
+@ProviderFor(myReview)
+final myReviewProvider = MyReviewFamily._();
+
+/// Avis déjà laissé par l'utilisateur connecté (pré-remplit la notation).
+
+final class MyReviewProvider
+    extends $FunctionalProvider<AsyncValue<Review?>, Review?, Stream<Review?>>
+    with $FutureModifier<Review?>, $StreamProvider<Review?> {
+  /// Avis déjà laissé par l'utilisateur connecté (pré-remplit la notation).
+  MyReviewProvider._({
+    required MyReviewFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'myReviewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$myReviewHash();
+
+  @override
+  String toString() {
+    return r'myReviewProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Review?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Review?> create(Ref ref) {
+    final argument = this.argument as String;
+    return myReview(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MyReviewProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$myReviewHash() => r'085f2ac6de68d29d319201b271bf7cd93a738bb3';
+
+/// Avis déjà laissé par l'utilisateur connecté (pré-remplit la notation).
+
+final class MyReviewFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<Review?>, String> {
+  MyReviewFamily._()
+    : super(
+        retry: null,
+        name: r'myReviewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Avis déjà laissé par l'utilisateur connecté (pré-remplit la notation).
+
+  MyReviewProvider call(String spotId) =>
+      MyReviewProvider._(argument: spotId, from: this);
+
+  @override
+  String toString() => r'myReviewProvider';
+}
+
+@ProviderFor(submitReview)
+final submitReviewProvider = SubmitReviewProvider._();
+
+final class SubmitReviewProvider
+    extends $FunctionalProvider<SubmitReview, SubmitReview, SubmitReview>
+    with $Provider<SubmitReview> {
+  SubmitReviewProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'submitReviewProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$submitReviewHash();
+
+  @$internal
+  @override
+  $ProviderElement<SubmitReview> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SubmitReview create(Ref ref) {
+    return submitReview(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SubmitReview value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SubmitReview>(value),
+    );
+  }
+}
+
+String _$submitReviewHash() => r'82ab8f93da8e9b06d50f1c68bae58451ac163bf9';
