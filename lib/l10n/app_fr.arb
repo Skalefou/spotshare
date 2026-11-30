@@ -75,5 +75,21 @@
   "ratingSemantics": "Noté {rating} sur 5",
   "photoCounter": "{current} / {total}",
   "photoSemantics": "Photo {current} sur {total}",
-  "close": "Fermer"
+  "close": "Fermer",
+  "favoriteAdd": "Ajouter aux favoris",
+  "favoriteRemove": "Retirer des favoris",
+  "rateAction": "Noter",
+  "rateSheetTitle": "Noter ce spot",
+  "starSemantics": "{count, plural, =1{1 étoile} other{{count} étoiles}}",
+  "ratingRequired": "Choisissez une note.",
+  "reviewCommentHint": "Partagez votre expérience (facultatif)",
+  "publish": "Publier",
+  "reviewSaved": "Merci pour votre avis !",
+  "commentsAction": "Commentaires",
+  "commentsEmpty": "Aucun commentaire. Lancez la conversation !",
+  "commentHint": "Ajouter un commentaire…",
+  "send": "Envoyer",
+  "deleteComment": "Supprimer le commentaire",
+  "textTooLong": "{max} caractères maximum.",
+  "openDetails": "Détails"
 }
