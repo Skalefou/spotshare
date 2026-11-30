@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Tuiles de carte, Firebase, images distantes -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Carte : spots à proximité (demandée à l'exécution) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <application
         android:label="spotshare"
         android:name="${applicationName}"
