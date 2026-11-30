@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/auth/domain/auth_user.dart';
 import '../../features/feed/presentation/feed_screen.dart';
+import '../../features/map/presentation/map_screen.dart';
 import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
@@ -77,10 +78,7 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.map,
-                builder: (context, state) => ComingSoonView(
-                  title: context.l10n.navMap,
-                  icon: Icons.map,
-                ),
+                builder: (context, state) => const MapScreen(),
               ),
             ],
           ),

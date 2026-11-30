@@ -1,0 +1,226 @@
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/l10n/l10n.dart';
+import '../../../spots/domain/geo_position.dart';
+import '../../domain/nearby_spot.dart';
+import '../map_providers.dart';
+import 'selected_spot_card.dart';
+import 'spot_marker.dart';
+
+/// Carte OpenStreetMap avec regroupement des spots proches (clustering).
+///
+/// OSM ne demande aucune clé d'API : rien de secret côté client.
+class SpotsMap extends ConsumerStatefulWidget {
+  const SpotsMap({required this.spots, super.key});
+
+  final List<NearbySpot> spots;
+
+  /// Centre par défaut si la position est inconnue (Paris).
+  static const LatLng defaultCenter = LatLng(48.8566, 2.3522);
+
+  @override
+  ConsumerState<SpotsMap> createState() => _SpotsMapState();
+}
+
+class _SpotsMapState extends ConsumerState<SpotsMap> {
+  final _mapController = MapController();
+
+  /// Spot dont l'aperçu est affiché. État purement local à la carte :
+  /// ValueNotifier → seul l'aperçu se reconstruit, pas la carte.
+  final _selected = ValueNotifier<NearbySpot?>(null);
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    _selected.dispose();
+    super.dispose();
+  }
+
+  static LatLng _latLng(GeoPosition p) => LatLng(p.latitude, p.longitude);
+
+  /// Zoom qui fait tenir le rayon choisi à l'écran.
+  static double _zoomFor(double? radiusKm) => switch (radiusKm) {
+        null => 11,
+        <= 1 => 14.5,
+        <= 5 => 12.3,
+        _ => 11.3,
+      };
+
+  void _recenter() {
+    final position = ref.read(currentPositionProvider).value;
+    if (position == null) return;
+    _mapController.move(
+      _latLng(position),
+      _zoomFor(ref.read(mapRadiusProvider)),
+    );
+  }
+
+  void _onMarkerTap(Marker marker) {
+    final id = (marker.key! as ValueKey<String>).value;
+    _selected.value = widget.spots.firstWhere((s) => s.spot.id == id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Centrer la carte quand la position arrive ou que le rayon change.
+    ref
+      ..listen(currentPositionProvider, (previous, next) {
+        if (previous?.value == null && next.value != null) _recenter();
+      })
+      ..listen(mapRadiusProvider, (_, _) => _recenter());
+
+    final position = ref.watch(currentPositionProvider).value;
+    final radiusKm = ref.watch(mapRadiusProvider);
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Stack(
+      children: [
+        FlutterMap(
+          mapController: _mapController,
+          options: MapOptions(
+            initialCenter:
+                position == null ? SpotsMap.defaultCenter : _latLng(position),
+            initialZoom: _zoomFor(radiusKm),
+            onTap: (_, _) => _selected.value = null,
+          ),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              // Exigé par la politique d'usage des tuiles OSM.
+              userAgentPackageName: 'com.esgi.spotshare',
+              // Thème sombre : tuiles inversées plutôt qu'un fond aveuglant.
+              tileBuilder: isDark ? darkModeTileBuilder : null,
+            ),
+            if (position != null && radiusKm != null)
+              CircleLayer(
+                circles: [
+                  CircleMarker(
+                    point: _latLng(position),
+                    radius: radiusKm * 1000,
+                    useRadiusInMeter: true,
+                    color: colors.primary.withValues(alpha: 0.08),
+                    borderColor: colors.primary,
+                    borderStrokeWidth: 2,
+                  ),
+                ],
+              ),
+            if (position != null)
+              MarkerLayer(
+                markers: [
+                  Marker(
+                    point: _latLng(position),
+                    width: 22,
+                    height: 22,
+                    child: const UserLocationDot(),
+                  ),
+                ],
+              ),
+            _SpotClusterLayer(spots: widget.spots, onMarkerTap: _onMarkerTap),
+            // Mention obligatoire des contributeurs OpenStreetMap.
+            const _OsmAttribution(),
+          ],
+        ),
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: SafeArea(
+            child: FloatingActionButton.small(
+              heroTag: null,
+              tooltip: context.l10n.myLocation,
+              onPressed: () => ref.invalidate(currentPositionProvider),
+              child: const Icon(Icons.my_location),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 16,
+          right: 72,
+          bottom: 16,
+          child: SafeArea(
+            child: ValueListenableBuilder<NearbySpot?>(
+              valueListenable: _selected,
+              builder: (context, selected, _) => AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: selected == null
+                    ? const SizedBox.shrink()
+                    : SelectedSpotCard(
+                        key: ValueKey(selected.spot.id),
+                        nearby: selected,
+                      ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Couche des spots, regroupés en bulles quand ils sont proches.
+class _SpotClusterLayer extends StatelessWidget {
+  const _SpotClusterLayer({required this.spots, required this.onMarkerTap});
+
+  final List<NearbySpot> spots;
+  final void Function(Marker) onMarkerTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return MarkerClusterLayerWidget(
+      options: MarkerClusterLayerOptions(
+        maxClusterRadius: 60,
+        size: const Size(44, 44),
+        // Un tap sur une bulle zoome pour la « dégrouper ».
+        zoomToBoundsOnClick: true,
+        showPolygon: false,
+        onMarkerTap: onMarkerTap,
+        markers: [
+          for (final nearby in spots)
+            Marker(
+              // La clé permet de retrouver le spot lors du tap.
+              key: ValueKey(nearby.spot.id),
+              point: LatLng(
+                nearby.spot.position.latitude,
+                nearby.spot.position.longitude,
+              ),
+              width: 36,
+              height: 36,
+              child: SpotMarker(category: nearby.spot.category),
+            ),
+        ],
+        builder: (context, markers) => Semantics(
+          label: context.l10n.mapClusterSemantics(markers.length),
+          child: ClusterBubble(count: markers.length),
+        ),
+      ),
+    );
+  }
+}
+
+class _OsmAttribution extends StatelessWidget {
+  const _OsmAttribution();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Align(
+      alignment: Alignment.bottomLeft,
+      child: ColoredBox(
+        color: theme.colorScheme.surface.withValues(alpha: 0.7),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Text(
+            context.l10n.mapAttribution,
+            style: theme.textTheme.labelSmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    );
+  }
+}

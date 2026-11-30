@@ -181,4 +181,4 @@ final class CurrentAuthorProvider
   }
 }
 
-String _$currentAuthorHash() => r'457a5f8f9e286d20328fb007df7d53a2f1494eab';
+String _$currentAuthorHash() => r'd3999b2f43b248d271908de0c2d2622df81a1ece';

@@ -1,0 +1,107 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/features/map/presentation/map_providers.dart';
+import 'package:spotshare/features/map/presentation/map_screen.dart';
+import 'package:spotshare/features/map/presentation/widgets/selected_spot_card.dart';
+import 'package:spotshare/features/map/presentation/widgets/spot_marker.dart';
+import 'package:spotshare/features/spots/domain/geo_position.dart';
+import 'package:spotshare/features/spots/domain/spot.dart';
+import 'package:spotshare/features/spots/presentation/spot_providers.dart';
+
+import '../../helpers/fakes.dart';
+import '../../helpers/pump_app.dart';
+
+void main() {
+  const paris = GeoPosition(latitude: 48.8566, longitude: 2.3522);
+
+  Future<void> pumpMap(
+    WidgetTester tester, {
+    required List<Spot> spots,
+    Future<GeoPosition> Function()? position,
+  }) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpApp(
+      const MapScreen(),
+      overrides: [
+        recentSpotsProvider.overrideWith((ref) => Stream.value(spots)),
+        currentPositionProvider.overrideWith(
+          (ref) => position?.call() ?? Future.value(paris),
+        ),
+      ],
+    );
+    // Laisse le temps aux providers et aux animations de la carte.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  Spot spotAt(String id, double lat, double lng) => testSpot.copyWith(
+        id: id,
+        title: 'Spot $id',
+        position: GeoPosition(latitude: lat, longitude: lng),
+      );
+
+  testWidgets('shows one marker per spot when they are far apart', (
+    tester,
+  ) async {
+    await pumpMap(
+      tester,
+      spots: [spotAt('a', 48.8600, 2.3300), spotAt('b', 48.8400, 2.3800)],
+    );
+    expect(find.byType(SpotMarker), findsNWidgets(2));
+    expect(find.byType(ClusterBubble), findsNothing);
+  });
+
+  testWidgets('groups very close spots into a cluster', (tester) async {
+    await pumpMap(
+      tester,
+      spots: [
+        spotAt('a', 48.85660, 2.35220),
+        spotAt('b', 48.85661, 2.35221),
+        spotAt('c', 48.85662, 2.35222),
+      ],
+    );
+    expect(find.byType(ClusterBubble), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+  });
+
+  testWidgets('tapping a marker shows the spot preview', (tester) async {
+    await pumpMap(tester, spots: [spotAt('a', 48.8600, 2.3500)]);
+
+    await tester.tap(find.byType(SpotMarker));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(SelectedSpotCard), findsOneWidget);
+    expect(find.text('Spot a'), findsOneWidget);
+  });
+
+  testWidgets('explains a denied permission and offers a retry', (
+    tester,
+  ) async {
+    await pumpMap(
+      tester,
+      spots: [spotAt('a', 48.8600, 2.3500)],
+      position: () => Future.error(
+        const LocationFailure(LocationFailureReason.permissionDenied),
+      ),
+    );
+    expect(find.text('Location permission denied.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    // Sans position, les spots restent affichés.
+    expect(find.byType(SpotMarker), findsOneWidget);
+  });
+
+  testWidgets('hints when no spot is in the selected radius', (tester) async {
+    await pumpMap(tester, spots: [spotAt('lyon', 45.7640, 4.8357)]);
+    expect(
+      find.text('No spots in this area. Try a wider radius.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('All'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('No spots in this area. Try a wider radius.'), findsNothing);
+  });
+}
