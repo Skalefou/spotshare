@@ -54,7 +54,7 @@ final class AddCommentControllerProvider
 }
 
 String _$addCommentControllerHash() =>
-    r'07ef1cd58a725736da59319c26c157c077e5e498';
+    r'f5930e688beef8dad290b522e0dbd1f111bbb92e';
 
 /// Envoi d'un commentaire sur le spot [spotId].
 

@@ -9,6 +9,12 @@ String failureMessage(Object error, AppLocalizations l10n) => switch (error) {
       NetworkFailure() => l10n.errorNetwork,
       PermissionFailure() => l10n.errorPermission,
       AuthFailure(:final reason) => _authMessage(reason, l10n),
+      LocationFailure(:final reason) => switch (reason) {
+          LocationFailureReason.serviceDisabled => l10n.locationServiceDisabled,
+          LocationFailureReason.permissionDenied =>
+            l10n.locationPermissionDenied,
+          LocationFailureReason.deniedForever => l10n.locationDeniedForever,
+        },
       _ => l10n.errorGeneric,
     };
 

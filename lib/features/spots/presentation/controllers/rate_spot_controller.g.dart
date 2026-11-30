@@ -54,7 +54,7 @@ final class RateSpotControllerProvider
 }
 
 String _$rateSpotControllerHash() =>
-    r'b98f5ea10c8b73cc395f4235f113bdccec0d8488';
+    r'1b6426a1766ac4b9a80a8d278cc6cfe4e0299c37';
 
 /// Publication de l'avis (note + commentaire facultatif) sur [spotId].
 

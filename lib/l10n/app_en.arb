@@ -160,5 +160,45 @@
         "type": "int"
       }
     }
+  },
+  "mapRadiusAll": "All",
+  "mapRadiusKm": "{km} km",
+  "myLocation": "My location",
+  "locationServiceDisabled": "Location services are turned off.",
+  "locationPermissionDenied": "Location permission denied.",
+  "locationDeniedForever": "Location is blocked for SpotShare. Enable it in the settings.",
+  "openSettings": "Settings",
+  "distanceMeters": "{meters} m",
+  "distanceKm": "{km} km",
+  "mapNoSpotsInRadius": "No spots in this area. Try a wider radius.",
+  "mapClusterSemantics": "{count} spots",
+  "mapAttribution": "© OpenStreetMap contributors",
+  "@mapRadiusKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "@distanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "@mapClusterSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

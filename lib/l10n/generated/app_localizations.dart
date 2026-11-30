@@ -649,6 +649,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Details'**
   String get openDetails;
+
+  /// No description provided for @mapRadiusAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get mapRadiusAll;
+
+  /// No description provided for @mapRadiusKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String mapRadiusKm(int km);
+
+  /// No description provided for @myLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get myLocation;
+
+  /// No description provided for @locationServiceDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are turned off.'**
+  String get locationServiceDisabled;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is blocked for SpotShare. Enable it in the settings.'**
+  String get locationDeniedForever;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get openSettings;
+
+  /// No description provided for @distanceMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'{meters} m'**
+  String distanceMeters(int meters);
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String distanceKm(String km);
+
+  /// No description provided for @mapNoSpotsInRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'No spots in this area. Try a wider radius.'**
+  String get mapNoSpotsInRadius;
+
+  /// No description provided for @mapClusterSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} spots'**
+  String mapClusterSemantics(int count);
+
+  /// No description provided for @mapAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap contributors'**
+  String get mapAttribution;
 }
 
 class _AppLocalizationsDelegate
