@@ -39,4 +39,17 @@ class SpotRemoteDataSource {
             .nonNulls
             .toList(),
       );
+
+  DocumentReference<Map<String, dynamic>> _review(String spotId, String uid) =>
+      _spots.doc(spotId).collection('reviews').doc(uid);
+
+  Stream<Review?> watchUserReview(String spotId, String uid) =>
+      _review(spotId, uid).snapshots().map(
+            (doc) => doc.exists
+                ? ReviewDto.fromFirestore(doc.id, doc.data()!)
+                : null,
+          );
+
+  Future<void> setReview(String spotId, Review review) =>
+      _review(spotId, review.authorId).set(ReviewDto.toFirestore(review));
 }
