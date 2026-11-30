@@ -31,9 +31,26 @@ class SpotRepositoryImpl implements SpotRepository {
       _remote.watchUserReview(spotId, uid).handleError(_rethrowAsFailure);
 
   @override
+  String newSpotId() => _remote.newId();
+
+  @override
+  Future<void> createSpot(Spot spot) => _guard(() => _remote.create(spot));
+
+  @override
+  Future<void> updateSpot(Spot spot) => _guard(() => _remote.update(spot));
+
+  @override
   Future<void> submitReview(String spotId, Review review) async {
     try {
       await _remote.setReview(spotId, review);
+    } on Object catch (error) {
+      throw mapFirestoreError(error);
+    }
+  }
+
+  static Future<void> _guard(Future<void> Function() action) async {
+    try {
+      await action();
     } on Object catch (error) {
       throw mapFirestoreError(error);
     }

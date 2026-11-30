@@ -5,11 +5,7 @@ import '../../../spots/presentation/spot_category_ui.dart';
 
 /// Épingle d'un spot sur la carte, avec l'icône de sa catégorie.
 class SpotMarker extends StatelessWidget {
-  const SpotMarker({
-    required this.category,
-    this.selected = false,
-    super.key,
-  });
+  const SpotMarker({required this.category, this.selected = false, super.key});
 
   final SpotCategory category;
   final bool selected;

@@ -95,3 +95,140 @@ final class DemoSpotSeederProvider
 }
 
 String _$demoSpotSeederHash() => r'4654caf8342d63a50b183ca754c1225cb8d3c0a6';
+
+@ProviderFor(photoStorageRepository)
+final photoStorageRepositoryProvider = PhotoStorageRepositoryProvider._();
+
+final class PhotoStorageRepositoryProvider
+    extends
+        $FunctionalProvider<
+          PhotoStorageRepository,
+          PhotoStorageRepository,
+          PhotoStorageRepository
+        >
+    with $Provider<PhotoStorageRepository> {
+  PhotoStorageRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'photoStorageRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$photoStorageRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<PhotoStorageRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PhotoStorageRepository create(Ref ref) {
+    return photoStorageRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PhotoStorageRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PhotoStorageRepository>(value),
+    );
+  }
+}
+
+String _$photoStorageRepositoryHash() =>
+    r'aef2b3a0146409baf1984402c4c2709ce9057b23';
+
+@ProviderFor(geocodingRepository)
+final geocodingRepositoryProvider = GeocodingRepositoryProvider._();
+
+final class GeocodingRepositoryProvider
+    extends
+        $FunctionalProvider<
+          GeocodingRepository,
+          GeocodingRepository,
+          GeocodingRepository
+        >
+    with $Provider<GeocodingRepository> {
+  GeocodingRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geocodingRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geocodingRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<GeocodingRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  GeocodingRepository create(Ref ref) {
+    return geocodingRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GeocodingRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GeocodingRepository>(value),
+    );
+  }
+}
+
+String _$geocodingRepositoryHash() =>
+    r'ea4d2c24c7a34cf9784c8dd7f21de04a72b36c16';
+
+@ProviderFor(photoPicker)
+final photoPickerProvider = PhotoPickerProvider._();
+
+final class PhotoPickerProvider
+    extends $FunctionalProvider<PhotoPicker, PhotoPicker, PhotoPicker>
+    with $Provider<PhotoPicker> {
+  PhotoPickerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'photoPickerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$photoPickerHash();
+
+  @$internal
+  @override
+  $ProviderElement<PhotoPicker> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PhotoPicker create(Ref ref) {
+    return photoPicker(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PhotoPicker value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PhotoPicker>(value),
+    );
+  }
+}
+
+String _$photoPickerHash() => r'b71d30bec047cf99e031ecba15124a094c433ac0';

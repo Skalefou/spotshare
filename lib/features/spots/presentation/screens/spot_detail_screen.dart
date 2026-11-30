@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/layout/breakpoints.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/async_value_widget.dart';
+import '../../../auth/presentation/auth_providers.dart';
 import '../../../social/presentation/widgets/comments_sheet.dart';
 import '../../../social/presentation/widgets/favorite_button.dart';
 import '../../domain/spot.dart';
@@ -132,6 +135,7 @@ class _WideLayout extends StatelessWidget {
 
 /// Actions de l'AppBar de la fiche (communes aux deux layouts).
 List<Widget> _actions(BuildContext context, Spot spot) => [
+      _EditSpotButton(spot: spot),
       FavoriteButton(spotId: spot.id),
       IconButton(
         tooltip: context.l10n.commentsAction,
@@ -139,3 +143,24 @@ List<Widget> _actions(BuildContext context, Spot spot) => [
         onPressed: () => showCommentsSheet(context, spot.id),
       ),
     ];
+
+/// Bouton « Modifier », visible uniquement par l'auteur du spot.
+/// (Les règles Firestore refusent de toute façon l'édition aux autres.)
+class _EditSpotButton extends ConsumerWidget {
+  const _EditSpotButton({required this.spot});
+
+  final Spot spot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isAuthor = ref.watch(
+      authStateProvider.select((s) => s.value?.uid == spot.authorId),
+    );
+    if (!isAuthor) return const SizedBox.shrink();
+    return IconButton(
+      tooltip: context.l10n.editAction,
+      icon: const Icon(Icons.edit_outlined),
+      onPressed: () => context.push(AppRoutes.editSpot(spot.id)),
+    );
+  }
+}

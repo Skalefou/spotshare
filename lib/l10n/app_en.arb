@@ -200,5 +200,63 @@
         "type": "int"
       }
     }
+  },
+  "createSpotTitle": "New spot",
+  "editSpotTitle": "Edit spot",
+  "editAction": "Edit",
+  "spotTitleLabel": "Title",
+  "spotDescriptionLabel": "Description",
+  "spotCategoryLabel": "Category",
+  "spotPhotosLabel": "Photos",
+  "spotLocationLabel": "Location",
+  "spotTagsLabel": "Tags",
+  "tagHint": "Add a tag and press Enter",
+  "takePhoto": "Camera",
+  "pickFromGallery": "Gallery",
+  "removePhoto": "Remove photo",
+  "annotatePhoto": "Draw on photo",
+  "titleEmpty": "Please enter a title.",
+  "textTooShort": "At least {min} characters.",
+  "descriptionEmpty": "Please describe this spot.",
+  "categoryRequired": "Choose a category.",
+  "photosRequired": "Add at least one photo.",
+  "photosMax": "{max} photos maximum.",
+  "locationRequired": "Set the location of the spot.",
+  "useMyLocation": "Use my location",
+  "searchAddress": "Search an address",
+  "searchAddressHint": "Address, place…",
+  "noAddressFound": "No address found.",
+  "tagDuplicate": "This tag is already added.",
+  "tagsTooMany": "{max} tags maximum.",
+  "publishSpot": "Publish spot",
+  "saveChanges": "Save changes",
+  "spotPublished": "Spot published!",
+  "spotUpdated": "Spot updated.",
+  "annotationTitle": "Draw on photo",
+  "undo": "Undo",
+  "clearDrawing": "Clear drawing",
+  "done": "Done",
+  "brushColor": "Brush color",
+  "brushSize": "Brush size",
+  "@textTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "@photosMax": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@tagsTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -18,13 +18,16 @@ List<NearbySpot> filterNearbySpots(
   if (origin == null) {
     return [for (final spot in spots) (spot: spot, distanceMeters: null)];
   }
-  final withDistance = [
-    for (final spot in spots)
-      (spot: spot, distanceMeters: origin.distanceTo(spot.position)),
-  ]
-      .where((s) => radiusMeters == null || s.distanceMeters <= radiusMeters)
-      .toList()
-    ..sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+  final withDistance =
+      [
+            for (final spot in spots)
+              (spot: spot, distanceMeters: origin.distanceTo(spot.position)),
+          ]
+          .where(
+            (s) => radiusMeters == null || s.distanceMeters <= radiusMeters,
+          )
+          .toList()
+        ..sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
   return [
     for (final s in withDistance)
       (spot: s.spot, distanceMeters: s.distanceMeters),

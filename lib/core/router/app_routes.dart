@@ -13,6 +13,9 @@ abstract final class AppRoutes {
   /// Fiche d'un spot. Sert aussi de cible aux deep links (axe 5).
   static String spot(String spotId) => '/spot/$spotId';
 
+  /// Édition d'un spot (réservée à son auteur).
+  static String editSpot(String spotId) => '/spot/$spotId/edit';
+
   /// Galerie plein écran, ouverte sur la photo [index].
   static String spotPhotos(String spotId, {int index = 0}) =>
       '/spot/$spotId/photos?index=$index';

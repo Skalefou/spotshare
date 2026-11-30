@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Règles de sécurité Firebase Storage de SpotShare.
+// Déploiement : firebase deploy --only storage
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Photos des spots : users/{uid}/spots/{spotId}/{fichier}
+    match /users/{uid}/spots/{spotId}/{fileName} {
+      // Visibles par tout utilisateur connecté.
+      allow read: if request.auth != null;
+
+      // Écriture uniquement dans SON dossier, images de moins de 5 Mo.
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png)');
+
+      // Pas de remplacement ; suppression par le propriétaire.
+      allow update: if false;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Tout le reste est interdit.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

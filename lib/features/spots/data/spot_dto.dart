@@ -38,6 +38,30 @@ abstract final class SpotDto {
     );
   }
 
+  /// Champs modifiables par l'auteur (création et édition).
+  static Map<String, Object?> editableFields(Spot spot) => {
+        'title': spot.title,
+        'description': spot.description,
+        'category': spot.category.name,
+        'address': spot.address,
+        'location': GeoPoint(spot.position.latitude, spot.position.longitude),
+        'photoUrls': spot.photoUrls,
+        'tags': spot.tags,
+      };
+
+  /// Document complet à la création : compteurs à 0 (les règles l'exigent)
+  /// et date fixée par le serveur.
+  static Map<String, Object?> toCreateMap(Spot spot) => {
+        ...editableFields(spot),
+        'authorId': spot.authorId,
+        'authorName': spot.authorName,
+        'ratingSum': 0,
+        'ratingCount': 0,
+        'favoriteCount': 0,
+        'commentCount': 0,
+        'createdAt': FieldValue.serverTimestamp(),
+      };
+
   static List<String> _stringList(Object? value) =>
       List<String>.from(value as List<dynamic>? ?? const <String>[]);
 }

@@ -52,6 +52,12 @@ final class LocationFailure extends Failure {
 
 enum LocationFailureReason { serviceDisabled, permissionDenied, deniedForever }
 
+/// Données saisies invalides (vérifiées aussi côté domaine, pas
+/// seulement dans le formulaire).
+final class ValidationFailure extends Failure {
+  const ValidationFailure([super.debugMessage]);
+}
+
 /// Toute autre erreur imprévue.
 final class UnknownFailure extends Failure {
   const UnknownFailure([super.debugMessage]);

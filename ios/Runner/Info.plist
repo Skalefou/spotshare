@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>SpotShare utilise l'appareil photo pour photographier vos spots.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SpotShare accède à vos photos pour illustrer vos spots.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>SpotShare utilise votre position pour afficher les spots à proximité.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
