@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/features/auth/domain/auth_repository.dart';
 import 'package:spotshare/features/auth/domain/auth_user.dart';
@@ -6,6 +9,9 @@ import 'package:spotshare/features/profile/domain/user_profile.dart';
 import 'package:spotshare/features/social/domain/comment.dart';
 import 'package:spotshare/features/social/domain/social_repositories.dart';
 import 'package:spotshare/features/spots/domain/geo_position.dart';
+import 'package:spotshare/features/spots/domain/geocoding_repository.dart';
+import 'package:spotshare/features/spots/domain/photo_picker.dart';
+import 'package:spotshare/features/spots/domain/photo_storage_repository.dart';
 import 'package:spotshare/features/spots/domain/review.dart';
 import 'package:spotshare/features/spots/domain/spot.dart';
 import 'package:spotshare/features/spots/domain/spot_category.dart';
@@ -34,6 +40,9 @@ void registerFallbacks() {
   registerFallbackValue(testProfile);
   registerFallbackValue(testComment());
   registerFallbackValue(testReview());
+  registerFallbackValue(testSpot);
+  registerFallbackValue(Uint8List(0));
+  registerFallbackValue(const GeoPosition(latitude: 0, longitude: 0));
 }
 
 final testSpot = Spot(
@@ -79,3 +88,18 @@ Comment testComment({String id = 'c1', String text = 'Trop bien !'}) =>
       text: text,
       createdAt: DateTime(2026, 11, 30),
     );
+
+class MockPhotoStorageRepository extends Mock
+    implements PhotoStorageRepository {}
+
+class MockGeocodingRepository extends Mock implements GeocodingRepository {}
+
+class FakePhotoPicker implements PhotoPicker {
+  @override
+  Future<Uint8List?> pick(PhotoSource source) async => tinyPng;
+}
+
+/// Image PNG valide de 1×1 pixel (pour les tests de photos).
+final Uint8List tinyPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+);
