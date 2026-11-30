@@ -29,10 +29,11 @@ Projet de fin de module *Flutter programmation multiplateforme*.
 | Axe | État |
 |---|---|
 | 1. Authentification (e-mail + Google) et profil (bio, catégories préférées, tableau de bord) | ✅ |
-| 2. Feed immersif et carte (clustering, géolocalisation) | ⏳ |
+| 2. Feed immersif plein écran (favori, note, commentaires depuis la carte) | ✅ |
+| 2 bis. Carte (clustering, géolocalisation) | ⏳ |
 | 3. Fiche spot (infos, galerie carrousel + zoom plein écran, avis, note moyenne calculée côté serveur) | ✅ |
 | 4. Création de spot (formulaire, photo + annotation, GPS / adresse) | ⏳ |
-| 5. Social (favoris, commentaires, partage) | ⏳ |
+| 5. Social : favoris et commentaires ✅, partage externe ⏳ | 🟡 |
 | 6. Mode hors-ligne (base locale Drift, synchronisation différée) | ⏳ |
 
 Socle transversal : thème Material 3 clair/sombre, FR/EN avec persistance du choix, navigation adaptative téléphone / tablette.
@@ -71,7 +72,9 @@ lib/
 ├── core/                       # transversal : thème, router, l10n, erreurs, widgets
 └── features/
     ├── auth/      {domain, data, presentation}
+    ├── feed/      {presentation}
     ├── profile/   {domain, data, presentation}
+    ├── social/    {domain, data, presentation}
     ├── settings/  {domain, data, presentation}
     └── spots/     {domain, data, presentation}
 functions/                      # Cloud Functions (TypeScript)
@@ -79,7 +82,11 @@ functions/                      # Cloud Functions (TypeScript)
 
 **Navigation** : `go_router` avec `StatefulShellRoute` (chaque onglet garde son état). Une redirection, fonction pure testée dans `core/router/auth_redirect.dart`, envoie l'utilisateur vers la connexion ou le feed selon l'état de `authStateProvider`.
 
-**Rebuilds ciblés** : `ref.watch(provider.select(...))` et `Consumer` locaux. Par exemple, l'écran Paramètres ne reconstruit que le sélecteur modifié, et `MaterialApp` ne se reconstruit que si la langue ou le thème change.
+**Rebuilds ciblés** : `ref.watch(provider.select(...))` et `Consumer` locaux. Par exemple, l'écran Paramètres ne reconstruit que le sélecteur modifié, et `MaterialApp` ne se reconstruit que si la langue ou le thème change. Pour les favoris, `isFavoriteProvider(spotId)` expose un simple booléen par spot : liker un spot ne reconstruit que **son** cœur, ce que vérifie un test de widget (`favorite_button_test.dart`).
+
+**Mise à jour optimiste** : Firestore applique chaque écriture d'abord dans son cache local et notifie aussitôt les flux. Le cœur change donc instantanément, même hors-ligne, sans état optimiste écrit à la main.
+
+**Riverpod 3 et providers en pause** : un provider sans écouteur est mis en pause. Les controllers attendent donc une valeur asynchrone avec `ref.readFuture(...)` (`core/riverpod/ref_extensions.dart`), qui garde le provider écouté pendant l'attente.
 
 ## Modèle de données
 
@@ -151,8 +158,10 @@ Firestore :
 | Collection | Document | Champs |
 |---|---|---|
 | `users` | `{uid}` | `displayName`, `bio`, `avatarUrl`, `favoriteCategories[]`, `createdAt` |
-| `spots` | `{spotId}` | `title`, `description`, `category`, `address`, `location` (GeoPoint), `photoUrls[]`, `tags[]`, `authorId`, `authorName`, `ratingSum`, `ratingCount`, `createdAt` |
+| `spots` | `{spotId}` | `title`, `description`, `category`, `address`, `location` (GeoPoint), `photoUrls[]`, `tags[]`, `authorId`, `authorName`, `ratingSum`, `ratingCount`, `favoriteCount`, `commentCount`, `createdAt` |
 | `spots/{spotId}/reviews` | `{authorUid}` | `authorName`, `authorAvatarUrl`, `rating` (1-5), `comment`, `createdAt` |
+| `spots/{spotId}/comments` | `{autoId}` | `authorId`, `authorName`, `authorAvatarUrl`, `text` (1-500), `createdAt` |
+| `users/{uid}/favorites` | `{spotId}` | `createdAt` (privé : seul le propriétaire lit et écrit) |
 
 Les règles de sécurité (`firestore.rules`) n'autorisent la lecture qu'aux utilisateurs connectés. Chacun ne peut créer ou modifier que ses propres documents (profil, spots, avis), avec validation des champs. L'id d'un avis est l'uid de son auteur, donc un seul avis par personne et par spot.
 
@@ -161,6 +170,10 @@ Les règles de sécurité (`firestore.rules`) n'autorisent la lecture qu'aux uti
 | Fonction | Déclencheur | Rôle |
 |---|---|---|
 | `onReviewWritten` | écriture dans `spots/{id}/reviews/{uid}` | Met à jour `ratingSum` et `ratingCount` du spot avec un `increment` atomique. Les clients ne peuvent pas modifier ces champs (règles), ce qui rend la note infalsifiable. |
+| `onFavoriteWritten` | écriture dans `users/{uid}/favorites/{spotId}` | Maintient `favoriteCount` du spot (+1 / -1). |
+| `onCommentWritten` | écriture dans `spots/{id}/comments/{id}` | Maintient `commentCount` du spot (+1 / -1). |
+
+Avis et commentaires sont distincts : un **avis** porte une note et il n'y en a qu'un par personne (modifiable) ; les **commentaires** forment un fil de discussion libre.
 
 La note moyenne n'est pas stockée : elle est dérivée (`ratingSum / ratingCount`) dans l'entité `Spot`. Le calcul de la variation (`functions/src/rating.ts`) est une fonction pure, testée avec `node --test`.
 
@@ -253,8 +266,8 @@ npm --prefix functions test   # tests des Cloud Functions
 
 Couverture actuelle :
 
-- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition`), controllers Riverpod, redirection du router, persistance des paramètres, calcul de note de la Cloud Function.
-- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran), liste des spots, étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
+- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition`), use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router, persistance des paramètres, calcul de note et des compteurs des Cloud Functions.
+- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), feuille de notation, feuille de commentaires, étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
 
 ## Répartition des tâches
 
