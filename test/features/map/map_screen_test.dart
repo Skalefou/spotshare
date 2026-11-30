@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/map/presentation/map_providers.dart';
@@ -19,6 +20,7 @@ void main() {
     WidgetTester tester, {
     required List<Spot> spots,
     Future<GeoPosition> Function()? position,
+    Stream<List<Spot>> Function()? spotsStream,
   }) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
@@ -26,7 +28,9 @@ void main() {
     await tester.pumpApp(
       const MapScreen(),
       overrides: [
-        recentSpotsProvider.overrideWith((ref) => Stream.value(spots)),
+        recentSpotsProvider.overrideWith(
+          (ref) => spotsStream?.call() ?? Stream.value(spots),
+        ),
         currentPositionProvider.overrideWith(
           (ref) => position?.call() ?? Future.value(paris),
         ),
@@ -103,5 +107,19 @@ void main() {
     await tester.tap(find.text('All'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('No spots in this area. Try a wider radius.'), findsNothing);
+  });
+
+  testWidgets('keeps the map visible when spots cannot be loaded', (
+    tester,
+  ) async {
+    await pumpMap(
+      tester,
+      spots: const [],
+      spotsStream: () => Stream.error(const PermissionFailure()),
+    );
+
+    expect(find.byType(FlutterMap), findsOneWidget);
+    expect(find.text('You are not allowed to do this.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
   });
 }
