@@ -3,10 +3,13 @@ import 'package:spotshare/features/auth/domain/auth_repository.dart';
 import 'package:spotshare/features/auth/domain/auth_user.dart';
 import 'package:spotshare/features/profile/domain/profile_repository.dart';
 import 'package:spotshare/features/profile/domain/user_profile.dart';
+import 'package:spotshare/features/social/domain/comment.dart';
+import 'package:spotshare/features/social/domain/social_repositories.dart';
 import 'package:spotshare/features/spots/domain/geo_position.dart';
 import 'package:spotshare/features/spots/domain/review.dart';
 import 'package:spotshare/features/spots/domain/spot.dart';
 import 'package:spotshare/features/spots/domain/spot_category.dart';
+import 'package:spotshare/features/spots/domain/spot_repository.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -29,6 +32,8 @@ const testProfile = UserProfile(
 void registerFallbacks() {
   registerFallbackValue(testUser);
   registerFallbackValue(testProfile);
+  registerFallbackValue(testComment());
+  registerFallbackValue(testReview());
 }
 
 final testSpot = Spot(
@@ -58,4 +63,19 @@ Review testReview({
       rating: rating,
       comment: comment,
       createdAt: DateTime(2026, 11, 29),
+    );
+
+class MockFavoriteRepository extends Mock implements FavoriteRepository {}
+
+class MockCommentRepository extends Mock implements CommentRepository {}
+
+class MockSpotRepository extends Mock implements SpotRepository {}
+
+Comment testComment({String id = 'c1', String text = 'Trop bien !'}) =>
+    Comment(
+      id: id,
+      authorId: 'uid-2',
+      authorName: 'Grace',
+      text: text,
+      createdAt: DateTime(2026, 11, 30),
     );
