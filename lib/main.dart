@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/riverpod/retry_policy.dart';
 import 'core/storage/shared_preferences_provider.dart';
 import 'firebase_options.dart';
 
@@ -20,6 +21,7 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      retry: appRetryPolicy,
       child: const SpotShareApp(),
     ),
   );
