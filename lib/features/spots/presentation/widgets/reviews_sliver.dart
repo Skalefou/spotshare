@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../spot_providers.dart';
+import 'rate_spot_sheet.dart';
 import 'review_tile.dart';
 
 /// Section « Avis de la communauté » sous forme de sliver.
@@ -24,10 +25,21 @@ class ReviewsSliver extends ConsumerWidget {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              l10n.reviewsTitle,
-              style: Theme.of(context).textTheme.titleMedium,
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.reviewsTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => showRateSpotSheet(context, spotId),
+                  icon: const Icon(Icons.star_outline_rounded),
+                  label: Text(l10n.rateAction),
+                ),
+              ],
             ),
           ),
         ),

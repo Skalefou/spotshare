@@ -130,5 +130,35 @@
         "type": "int"
       }
     }
+  },
+  "favoriteAdd": "Add to favorites",
+  "favoriteRemove": "Remove from favorites",
+  "rateAction": "Rate",
+  "rateSheetTitle": "Rate this spot",
+  "starSemantics": "{count, plural, =1{1 star} other{{count} stars}}",
+  "ratingRequired": "Choose a rating.",
+  "reviewCommentHint": "Share your experience (optional)",
+  "publish": "Publish",
+  "reviewSaved": "Thanks for your review!",
+  "commentsAction": "Comments",
+  "commentsEmpty": "No comments yet. Start the conversation!",
+  "commentHint": "Add a comment…",
+  "send": "Send",
+  "deleteComment": "Delete comment",
+  "textTooLong": "{max} characters maximum.",
+  "openDetails": "Details",
+  "@starSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@textTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }

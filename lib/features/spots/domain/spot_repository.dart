@@ -12,4 +12,10 @@ abstract interface class SpotRepository {
 
   /// Avis d'un spot, du plus récent au plus ancien.
   Stream<List<Review>> watchReviews(String spotId);
+
+  /// Avis de l'utilisateur [uid] sur ce spot (`null` s'il n'a pas noté).
+  Stream<Review?> watchUserReview(String spotId, String uid);
+
+  /// Crée ou remplace l'avis de son auteur (un avis par personne).
+  Future<void> submitReview(String spotId, Review review);
 }

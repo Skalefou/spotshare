@@ -32,6 +32,8 @@ abstract final class SpotDto {
       tags: _stringList(data['tags']),
       ratingSum: (data['ratingSum'] as num?)?.toInt() ?? 0,
       ratingCount: (data['ratingCount'] as num?)?.toInt() ?? 0,
+      favoriteCount: (data['favoriteCount'] as num?)?.toInt() ?? 0,
+      commentCount: (data['commentCount'] as num?)?.toInt() ?? 0,
       createdAt: _date(data['createdAt']),
     );
   }
@@ -54,6 +56,15 @@ abstract final class ReviewDto {
       createdAt: _date(data['createdAt']),
     );
   }
+
+  /// Document écrit (la date est fixée par le serveur, l'id = l'auteur).
+  static Map<String, Object?> toFirestore(Review review) => {
+        'authorName': review.authorName,
+        'authorAvatarUrl': review.authorAvatarUrl,
+        'rating': review.rating,
+        'comment': review.comment,
+        'createdAt': FieldValue.serverTimestamp(),
+      };
 }
 
 /// Un `serverTimestamp()` vaut `null` tant que l'écriture locale n'a pas

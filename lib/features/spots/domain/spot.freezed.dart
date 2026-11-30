@@ -17,7 +17,9 @@ mixin _$Spot {
 
  String get id; String get title; String get description; SpotCategory get category; String get address; GeoPosition get position; String get authorId; String get authorName; DateTime get createdAt; List<String> get photoUrls; List<String> get tags;/// Somme et nombre des notes, tenus à jour par une Cloud Function
 /// (jamais par le client) à chaque ajout/modification d'avis.
- int get ratingSum; int get ratingCount;
+ int get ratingSum; int get ratingCount;/// Compteurs dénormalisés, eux aussi maintenus par Cloud Functions :
+/// le feed les affiche sans compter les documents à chaque carte.
+ int get favoriteCount; int get commentCount;
 /// Create a copy of Spot
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +31,20 @@ $SpotCopyWith<Spot> get copyWith => _$SpotCopyWithImpl<Spot>(this as Spot, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Spot;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Spot&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.authorId, _this.authorId) || other.authorId == _this.authorId)&&(identical(other.authorName, _this.authorName) || other.authorName == _this.authorName)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&const DeepCollectionEquality().equals(other.photoUrls, _this.photoUrls)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.ratingSum, _this.ratingSum) || other.ratingSum == _this.ratingSum)&&(identical(other.ratingCount, _this.ratingCount) || other.ratingCount == _this.ratingCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Spot&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.authorId, _this.authorId) || other.authorId == _this.authorId)&&(identical(other.authorName, _this.authorName) || other.authorName == _this.authorName)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&const DeepCollectionEquality().equals(other.photoUrls, _this.photoUrls)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.ratingSum, _this.ratingSum) || other.ratingSum == _this.ratingSum)&&(identical(other.ratingCount, _this.ratingCount) || other.ratingCount == _this.ratingCount)&&(identical(other.favoriteCount, _this.favoriteCount) || other.favoriteCount == _this.favoriteCount)&&(identical(other.commentCount, _this.commentCount) || other.commentCount == _this.commentCount));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Spot;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.description,_this.category,_this.address,_this.position,_this.authorId,_this.authorName,_this.createdAt,const DeepCollectionEquality().hash(_this.photoUrls),const DeepCollectionEquality().hash(_this.tags),_this.ratingSum,_this.ratingCount);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.description,_this.category,_this.address,_this.position,_this.authorId,_this.authorName,_this.createdAt,const DeepCollectionEquality().hash(_this.photoUrls),const DeepCollectionEquality().hash(_this.tags),_this.ratingSum,_this.ratingCount,_this.favoriteCount,_this.commentCount);
 }
 
 @override
 String toString() {
   final _this = this as Spot;
-  return 'Spot(id: ${_this.id}, title: ${_this.title}, description: ${_this.description}, category: ${_this.category}, address: ${_this.address}, position: ${_this.position}, authorId: ${_this.authorId}, authorName: ${_this.authorName}, createdAt: ${_this.createdAt}, photoUrls: ${_this.photoUrls}, tags: ${_this.tags}, ratingSum: ${_this.ratingSum}, ratingCount: ${_this.ratingCount})';
+  return 'Spot(id: ${_this.id}, title: ${_this.title}, description: ${_this.description}, category: ${_this.category}, address: ${_this.address}, position: ${_this.position}, authorId: ${_this.authorId}, authorName: ${_this.authorName}, createdAt: ${_this.createdAt}, photoUrls: ${_this.photoUrls}, tags: ${_this.tags}, ratingSum: ${_this.ratingSum}, ratingCount: ${_this.ratingCount}, favoriteCount: ${_this.favoriteCount}, commentCount: ${_this.commentCount})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $SpotCopyWith<$Res>  {
   factory $SpotCopyWith(Spot value, $Res Function(Spot) _then) = _$SpotCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String description, SpotCategory category, String address, GeoPosition position, String authorId, String authorName, DateTime createdAt, List<String> photoUrls, List<String> tags, int ratingSum, int ratingCount
+ String id, String title, String description, SpotCategory category, String address, GeoPosition position, String authorId, String authorName, DateTime createdAt, List<String> photoUrls, List<String> tags, int ratingSum, int ratingCount, int favoriteCount, int commentCount
 });
 
 
@@ -70,7 +72,7 @@ class _$SpotCopyWithImpl<$Res>
 
 /// Create a copy of Spot
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? category = null,Object? address = null,Object? position = null,Object? authorId = null,Object? authorName = null,Object? createdAt = null,Object? photoUrls = null,Object? tags = null,Object? ratingSum = null,Object? ratingCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? category = null,Object? address = null,Object? position = null,Object? authorId = null,Object? authorName = null,Object? createdAt = null,Object? photoUrls = null,Object? tags = null,Object? ratingSum = null,Object? ratingCount = null,Object? favoriteCount = null,Object? commentCount = null,}) {
   return _then(Spot(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -85,6 +87,8 @@ as DateTime,photoUrls: null == photoUrls ? _self.photoUrls : photoUrls // ignore
 as List<String>,tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
 as List<String>,ratingSum: null == ratingSum ? _self.ratingSum : ratingSum // ignore: cast_nullable_to_non_nullable
 as int,ratingCount: null == ratingCount ? _self.ratingCount : ratingCount // ignore: cast_nullable_to_non_nullable
+as int,favoriteCount: null == favoriteCount ? _self.favoriteCount : favoriteCount // ignore: cast_nullable_to_non_nullable
+as int,commentCount: null == commentCount ? _self.commentCount : commentCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -179,10 +183,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  SpotCategory category,  String address,  GeoPosition position,  String authorId,  String authorName,  DateTime createdAt,  List<String> photoUrls,  List<String> tags,  int ratingSum,  int ratingCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  SpotCategory category,  String address,  GeoPosition position,  String authorId,  String authorName,  DateTime createdAt,  List<String> photoUrls,  List<String> tags,  int ratingSum,  int ratingCount,  int favoriteCount,  int commentCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Spot() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.category,_that.address,_that.position,_that.authorId,_that.authorName,_that.createdAt,_that.photoUrls,_that.tags,_that.ratingSum,_that.ratingCount);case _:
+return $default(_that.id,_that.title,_that.description,_that.category,_that.address,_that.position,_that.authorId,_that.authorName,_that.createdAt,_that.photoUrls,_that.tags,_that.ratingSum,_that.ratingCount,_that.favoriteCount,_that.commentCount);case _:
   return orElse();
 
 }
@@ -200,10 +204,10 @@ return $default(_that.id,_that.title,_that.description,_that.category,_that.addr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  SpotCategory category,  String address,  GeoPosition position,  String authorId,  String authorName,  DateTime createdAt,  List<String> photoUrls,  List<String> tags,  int ratingSum,  int ratingCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  SpotCategory category,  String address,  GeoPosition position,  String authorId,  String authorName,  DateTime createdAt,  List<String> photoUrls,  List<String> tags,  int ratingSum,  int ratingCount,  int favoriteCount,  int commentCount)  $default,) {final _that = this;
 switch (_that) {
 case _Spot():
-return $default(_that.id,_that.title,_that.description,_that.category,_that.address,_that.position,_that.authorId,_that.authorName,_that.createdAt,_that.photoUrls,_that.tags,_that.ratingSum,_that.ratingCount);case _:
+return $default(_that.id,_that.title,_that.description,_that.category,_that.address,_that.position,_that.authorId,_that.authorName,_that.createdAt,_that.photoUrls,_that.tags,_that.ratingSum,_that.ratingCount,_that.favoriteCount,_that.commentCount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -220,10 +224,10 @@ return $default(_that.id,_that.title,_that.description,_that.category,_that.addr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  SpotCategory category,  String address,  GeoPosition position,  String authorId,  String authorName,  DateTime createdAt,  List<String> photoUrls,  List<String> tags,  int ratingSum,  int ratingCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  SpotCategory category,  String address,  GeoPosition position,  String authorId,  String authorName,  DateTime createdAt,  List<String> photoUrls,  List<String> tags,  int ratingSum,  int ratingCount,  int favoriteCount,  int commentCount)?  $default,) {final _that = this;
 switch (_that) {
 case _Spot() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.category,_that.address,_that.position,_that.authorId,_that.authorName,_that.createdAt,_that.photoUrls,_that.tags,_that.ratingSum,_that.ratingCount);case _:
+return $default(_that.id,_that.title,_that.description,_that.category,_that.address,_that.position,_that.authorId,_that.authorName,_that.createdAt,_that.photoUrls,_that.tags,_that.ratingSum,_that.ratingCount,_that.favoriteCount,_that.commentCount);case _:
   return null;
 
 }
@@ -235,7 +239,7 @@ return $default(_that.id,_that.title,_that.description,_that.category,_that.addr
 
 
 class _Spot extends Spot {
-  const _Spot({required this.id, required this.title, required this.description, required this.category, required this.address, required this.position, required this.authorId, required this.authorName, required this.createdAt,  List<String> photoUrls = const <String>[],  List<String> tags = const <String>[], this.ratingSum = 0, this.ratingCount = 0}): _photoUrls = photoUrls,_tags = tags,super._();
+  const _Spot({required this.id, required this.title, required this.description, required this.category, required this.address, required this.position, required this.authorId, required this.authorName, required this.createdAt,  List<String> photoUrls = const <String>[],  List<String> tags = const <String>[], this.ratingSum = 0, this.ratingCount = 0, this.favoriteCount = 0, this.commentCount = 0}): _photoUrls = photoUrls,_tags = tags,super._();
   
 
 @override final  String id;
@@ -265,6 +269,10 @@ class _Spot extends Spot {
 /// (jamais par le client) à chaque ajout/modification d'avis.
 @override@JsonKey() final  int ratingSum;
 @override@JsonKey() final  int ratingCount;
+/// Compteurs dénormalisés, eux aussi maintenus par Cloud Functions :
+/// le feed les affiche sans compter les documents à chaque carte.
+@override@JsonKey() final  int favoriteCount;
+@override@JsonKey() final  int commentCount;
 
 /// Create a copy of Spot
 /// with the given fields replaced by the non-null parameter values.
@@ -276,18 +284,18 @@ _$SpotCopyWith<_Spot> get copyWith => __$SpotCopyWithImpl<_Spot>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Spot&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.category, category) || other.category == category)&&(identical(other.address, address) || other.address == address)&&(identical(other.position, position) || other.position == position)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.authorName, authorName) || other.authorName == authorName)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.photoUrls, _photoUrls)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.ratingSum, ratingSum) || other.ratingSum == ratingSum)&&(identical(other.ratingCount, ratingCount) || other.ratingCount == ratingCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Spot&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.category, category) || other.category == category)&&(identical(other.address, address) || other.address == address)&&(identical(other.position, position) || other.position == position)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.authorName, authorName) || other.authorName == authorName)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.photoUrls, _photoUrls)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.ratingSum, ratingSum) || other.ratingSum == ratingSum)&&(identical(other.ratingCount, ratingCount) || other.ratingCount == ratingCount)&&(identical(other.favoriteCount, favoriteCount) || other.favoriteCount == favoriteCount)&&(identical(other.commentCount, commentCount) || other.commentCount == commentCount));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,description,category,address,position,authorId,authorName,createdAt,const DeepCollectionEquality().hash(_photoUrls),const DeepCollectionEquality().hash(_tags),ratingSum,ratingCount);
+    return Object.hash(runtimeType,id,title,description,category,address,position,authorId,authorName,createdAt,const DeepCollectionEquality().hash(_photoUrls),const DeepCollectionEquality().hash(_tags),ratingSum,ratingCount,favoriteCount,commentCount);
 }
 
 @override
 String toString() {
-    return 'Spot(id: $id, title: $title, description: $description, category: $category, address: $address, position: $position, authorId: $authorId, authorName: $authorName, createdAt: $createdAt, photoUrls: $photoUrls, tags: $tags, ratingSum: $ratingSum, ratingCount: $ratingCount)';
+    return 'Spot(id: $id, title: $title, description: $description, category: $category, address: $address, position: $position, authorId: $authorId, authorName: $authorName, createdAt: $createdAt, photoUrls: $photoUrls, tags: $tags, ratingSum: $ratingSum, ratingCount: $ratingCount, favoriteCount: $favoriteCount, commentCount: $commentCount)';
 }
 
 
@@ -298,7 +306,7 @@ abstract mixin class _$SpotCopyWith<$Res> implements $SpotCopyWith<$Res> {
   factory _$SpotCopyWith(_Spot value, $Res Function(_Spot) _then) = __$SpotCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String description, SpotCategory category, String address, GeoPosition position, String authorId, String authorName, DateTime createdAt, List<String> photoUrls, List<String> tags, int ratingSum, int ratingCount
+ String id, String title, String description, SpotCategory category, String address, GeoPosition position, String authorId, String authorName, DateTime createdAt, List<String> photoUrls, List<String> tags, int ratingSum, int ratingCount, int favoriteCount, int commentCount
 });
 
 
@@ -315,7 +323,7 @@ class __$SpotCopyWithImpl<$Res>
 
 /// Create a copy of Spot
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? category = null,Object? address = null,Object? position = null,Object? authorId = null,Object? authorName = null,Object? createdAt = null,Object? photoUrls = null,Object? tags = null,Object? ratingSum = null,Object? ratingCount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? category = null,Object? address = null,Object? position = null,Object? authorId = null,Object? authorName = null,Object? createdAt = null,Object? photoUrls = null,Object? tags = null,Object? ratingSum = null,Object? ratingCount = null,Object? favoriteCount = null,Object? commentCount = null,}) {
   return _then(_Spot(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -330,6 +338,8 @@ as DateTime,photoUrls: null == photoUrls ? _self._photoUrls : photoUrls // ignor
 as List<String>,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
 as List<String>,ratingSum: null == ratingSum ? _self.ratingSum : ratingSum // ignore: cast_nullable_to_non_nullable
 as int,ratingCount: null == ratingCount ? _self.ratingCount : ratingCount // ignore: cast_nullable_to_non_nullable
+as int,favoriteCount: null == favoriteCount ? _self.favoriteCount : favoriteCount // ignore: cast_nullable_to_non_nullable
+as int,commentCount: null == commentCount ? _self.commentCount : commentCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

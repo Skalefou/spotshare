@@ -257,4 +257,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get close => 'Close';
+
+  @override
+  String get favoriteAdd => 'Add to favorites';
+
+  @override
+  String get favoriteRemove => 'Remove from favorites';
+
+  @override
+  String get rateAction => 'Rate';
+
+  @override
+  String get rateSheetTitle => 'Rate this spot';
+
+  @override
+  String starSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ratingRequired => 'Choose a rating.';
+
+  @override
+  String get reviewCommentHint => 'Share your experience (optional)';
+
+  @override
+  String get publish => 'Publish';
+
+  @override
+  String get reviewSaved => 'Thanks for your review!';
+
+  @override
+  String get commentsAction => 'Comments';
+
+  @override
+  String get commentsEmpty => 'No comments yet. Start the conversation!';
+
+  @override
+  String get commentHint => 'Add a comment…';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get deleteComment => 'Delete comment';
+
+  @override
+  String textTooLong(int max) {
+    return '$max characters maximum.';
+  }
+
+  @override
+  String get openDetails => 'Details';
 }

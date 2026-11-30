@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spotshare/core/l10n/l10n.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/features/social/presentation/social_providers.dart';
 import 'package:spotshare/features/spots/domain/review.dart';
 import 'package:spotshare/features/spots/domain/spot.dart';
 import 'package:spotshare/features/spots/presentation/screens/photo_viewer_screen.dart';
@@ -50,6 +51,9 @@ void main() {
       ProviderScope(
         overrides: [
           spotDetailsProvider.overrideWith((ref, id) => Stream.value(spot)),
+          favoriteSpotIdsProvider.overrideWith(
+            (ref) => Stream.value(const {}),
+          ),
           spotReviewsProvider.overrideWith(
             (ref, id) => Stream.value(reviews),
           ),

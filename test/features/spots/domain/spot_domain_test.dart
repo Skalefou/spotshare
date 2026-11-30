@@ -1,12 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/features/spots/domain/geo_position.dart';
-import 'package:spotshare/features/spots/domain/spot_repository.dart';
 import 'package:spotshare/features/spots/domain/usecases/watch_spot_reviews.dart';
 
 import '../../../helpers/fakes.dart';
-
-class MockSpotRepository extends Mock implements SpotRepository {}
 
 void main() {
   group('Spot', () {

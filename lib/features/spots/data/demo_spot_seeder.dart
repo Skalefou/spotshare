@@ -1,7 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../auth/domain/auth_user.dart';
-
 /// Outil de développement : insère quelques spots de démonstration.
 ///
 /// Utilisé uniquement en mode debug (bouton sur le feed vide), en attendant
@@ -12,7 +10,11 @@ class DemoSpotSeeder {
 
   final FirebaseFirestore _firestore;
 
-  Future<void> seed(AuthUser user, String authorName) async {
+  Future<void> seed({
+    required String uid,
+    required String authorName,
+    String? avatarUrl,
+  }) async {
     final batch = _firestore.batch();
     for (final demo in _demoSpots) {
       final spotRef = _firestore.collection('spots').doc();
@@ -28,16 +30,18 @@ class DemoSpotSeeder {
               'https://picsum.photos/id/$id/1200/800',
           ],
           'tags': demo.tags,
-          'authorId': user.uid,
+          'authorId': uid,
           'authorName': authorName,
           // La note est calculée par la Cloud Function à partir des avis.
           'ratingSum': 0,
           'ratingCount': 0,
+          'favoriteCount': 0,
+          'commentCount': 0,
           'createdAt': FieldValue.serverTimestamp(),
         })
-        ..set(spotRef.collection('reviews').doc(user.uid), {
+        ..set(spotRef.collection('reviews').doc(uid), {
           'authorName': authorName,
-          'authorAvatarUrl': user.photoUrl,
+          'authorAvatarUrl': avatarUrl,
           'rating': demo.rating,
           'comment': demo.review,
           'createdAt': FieldValue.serverTimestamp(),

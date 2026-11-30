@@ -24,6 +24,10 @@ abstract class Spot with _$Spot {
     /// (jamais par le client) à chaque ajout/modification d'avis.
     @Default(0) int ratingSum,
     @Default(0) int ratingCount,
+    /// Compteurs dénormalisés, eux aussi maintenus par Cloud Functions :
+    /// le feed les affiche sans compter les documents à chaque carte.
+    @Default(0) int favoriteCount,
+    @Default(0) int commentCount,
   }) = _Spot;
 
   const Spot._();

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/auth/domain/auth_user.dart';
+import '../../features/feed/presentation/feed_screen.dart';
 import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
@@ -10,7 +11,6 @@ import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/spots/presentation/screens/spot_detail_screen.dart';
-import '../../features/spots/presentation/screens/spot_list_screen.dart';
 import '../../features/spots/presentation/screens/spot_photos_route.dart';
 import '../l10n/l10n.dart';
 import '../widgets/coming_soon_view.dart';
@@ -69,7 +69,7 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.feed,
-                builder: (context, state) => const SpotListScreen(),
+                builder: (context, state) => const FeedScreen(),
               ),
             ],
           ),

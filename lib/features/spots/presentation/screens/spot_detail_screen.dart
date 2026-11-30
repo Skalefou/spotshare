@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/layout/breakpoints.dart';
 import '../../../../core/widgets/async_value_widget.dart';
+import '../../../social/presentation/widgets/comments_sheet.dart';
+import '../../../social/presentation/widgets/favorite_button.dart';
 import '../../domain/spot.dart';
 import '../spot_providers.dart';
 import '../widgets/reviews_sliver.dart';
@@ -71,6 +73,7 @@ class _CompactLayout extends StatelessWidget {
             pinned: true,
             expandedHeight: galleryHeight,
             title: Text(spot.title),
+            actions: _actions(context, spot),
             flexibleSpace: FlexibleSpaceBar(
               // Le titre n'apparaît qu'une fois la galerie repliée.
               collapseMode: CollapseMode.pin,
@@ -99,7 +102,10 @@ class _WideLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(spot.title)),
+      appBar: AppBar(
+        title: Text(spot.title),
+        actions: _actions(context, spot),
+      ),
       body: SafeArea(
         top: false,
         child: Row(
@@ -123,3 +129,13 @@ class _WideLayout extends StatelessWidget {
     );
   }
 }
+
+/// Actions de l'AppBar de la fiche (communes aux deux layouts).
+List<Widget> _actions(BuildContext context, Spot spot) => [
+      FavoriteButton(spotId: spot.id),
+      IconButton(
+        tooltip: context.l10n.commentsAction,
+        icon: const Icon(Icons.mode_comment_outlined),
+        onPressed: () => showCommentsSheet(context, spot.id),
+      ),
+    ];
