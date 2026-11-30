@@ -142,7 +142,12 @@ flutter pub get            # génère aussi les traductions (lib/l10n/generated)
 # 2. (Uniquement si vous modifiez des classes @freezed / @riverpod)
 dart run build_runner build -d
 
-# 3. Lancer l'application
+# 3. Ajouter la config Firebase Android (non versionnée, voir ci-dessous)
+#    Console Firebase > Paramètres du projet > votre app Android > google-services.json
+#    à placer dans android/app/google-services.json
+#    (modèle : android/app/google-services.json.example)
+
+# 4. Lancer l'application
 flutter run
 ```
 
@@ -163,7 +168,7 @@ Le dépôt est déjà relié au projet `spotshare-a403d`. Pour le relier à votr
 
 ## Variables d'environnement et secrets
 
-- Les identifiants **client** Firebase (`lib/firebase_options.dart`, `android/app/google-services.json`) sont publics par conception : ils identifient le projet sans donner de droits. La sécurité repose sur les règles Firestore et sur Firebase Auth.
+- Les identifiants **client** Firebase (`lib/firebase_options.dart`, `android/app/google-services.json`) identifient le projet sans donner de droits : la sécurité repose sur les règles Firestore et sur Firebase Auth. Par précaution, `google-services.json` n'est **pas versionné** (voir `.gitignore`) : chaque développeur le télécharge depuis la console Firebase. Le modèle [`google-services.json.example`](android/app/google-services.json.example) décrit sa structure. Il contient le SHA-1 de la clé de debug de chaque poste (à ajouter dans la console, voir ci-dessus).
 - Les **clés d'API sensibles** (géocodage / cartographie) ne sont **jamais** dans le code Flutter : elles seront stockées dans Secret Manager et utilisées uniquement par les Cloud Functions *(à venir)* :
   ```bash
   firebase functions:secrets:set GEOCODING_API_KEY
