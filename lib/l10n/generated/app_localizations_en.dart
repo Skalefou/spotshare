@@ -59,4 +59,138 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNetwork => 'No network connection.';
+
+  @override
+  String get errorPermission => 'You are not allowed to do this.';
+
+  @override
+  String get signInTitle => 'Welcome back';
+
+  @override
+  String get signInSubtitle => 'Discover and share the best spots around you.';
+
+  @override
+  String get signUpTitle => 'Create your account';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get displayNameLabel => 'Display name';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get signInButton => 'Sign in';
+
+  @override
+  String get signUpButton => 'Create account';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get orSeparator => 'or';
+
+  @override
+  String get noAccountPrompt => 'No account yet?';
+
+  @override
+  String get haveAccountPrompt => 'Already have an account?';
+
+  @override
+  String get emailEmpty => 'Please enter your email.';
+
+  @override
+  String get emailInvalid => 'This email address is not valid.';
+
+  @override
+  String get passwordEmpty => 'Please enter your password.';
+
+  @override
+  String passwordTooShort(int min) {
+    return 'At least $min characters.';
+  }
+
+  @override
+  String get displayNameEmpty => 'Please enter a name.';
+
+  @override
+  String displayNameTooLong(int max) {
+    return '$max characters maximum.';
+  }
+
+  @override
+  String get authInvalidCredentials => 'Incorrect email or password.';
+
+  @override
+  String get authEmailInUse => 'An account already exists with this email.';
+
+  @override
+  String get authWeakPassword => 'This password is too weak.';
+
+  @override
+  String get authUserDisabled => 'This account has been disabled.';
+
+  @override
+  String get authTooManyRequests =>
+      'Too many attempts. Please try again later.';
+
+  @override
+  String get profileEdit => 'Edit profile';
+
+  @override
+  String get bioLabel => 'Bio';
+
+  @override
+  String get bioPlaceholder => 'No bio yet.';
+
+  @override
+  String get favoriteCategoriesLabel => 'Favorite categories';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get profileSaved => 'Profile updated.';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get mySpots => 'My spots';
+
+  @override
+  String get myFavorites => 'Favorites';
+
+  @override
+  String get mySpotsEmpty => 'You haven\'t shared any spot yet.';
+
+  @override
+  String get myFavoritesEmpty => 'No favorites yet.';
+
+  @override
+  String get profileMissing => 'Your profile could not be loaded.';
+
+  @override
+  String get categoryCafe => 'Specialty coffee';
+
+  @override
+  String get categoryViewpoint => 'Viewpoint';
+
+  @override
+  String get categoryStreetArt => 'Street art';
+
+  @override
+  String get categoryRestaurant => 'Unusual restaurant';
+
+  @override
+  String get categoryPark => 'Urban park';
 }
