@@ -1,0 +1,7 @@
+# Configuration de `flutter gen-l10n` (lancé automatiquement par `flutter pub get`
+# grâce à `generate: true` dans pubspec.yaml).
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/generated
+output-localization-file: app_localizations.dart
+nullable-getter: false

@@ -1,0 +1,20 @@
+{
+  "@@locale": "fr",
+  "appTitle": "SpotShare",
+  "navFeed": "Feed",
+  "navMap": "Carte",
+  "navCreate": "Créer",
+  "navProfile": "Profil",
+  "settingsTitle": "Paramètres",
+  "settingsLanguage": "Langue",
+  "settingsTheme": "Thème",
+  "optionSystem": "Système",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "comingSoon": "Bientôt disponible",
+  "retry": "Réessayer",
+  "errorGeneric": "Une erreur est survenue. Veuillez réessayer.",
+  "errorNetwork": "Pas de connexion réseau."
+}
