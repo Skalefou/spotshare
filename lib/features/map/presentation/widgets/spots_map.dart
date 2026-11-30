@@ -44,11 +44,11 @@ class _SpotsMapState extends ConsumerState<SpotsMap> {
 
   /// Zoom qui fait tenir le rayon choisi à l'écran.
   static double _zoomFor(double? radiusKm) => switch (radiusKm) {
-        null => 11,
-        <= 1 => 14.5,
-        <= 5 => 12.3,
-        _ => 11.3,
-      };
+    null => 11,
+    <= 1 => 14.5,
+    <= 5 => 12.3,
+    _ => 11.3,
+  };
 
   void _recenter() {
     final position = ref.read(currentPositionProvider).value;
@@ -75,7 +75,6 @@ class _SpotsMapState extends ConsumerState<SpotsMap> {
 
     final position = ref.watch(currentPositionProvider).value;
     final radiusKm = ref.watch(mapRadiusProvider);
-    final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Stack(
@@ -83,8 +82,9 @@ class _SpotsMapState extends ConsumerState<SpotsMap> {
         FlutterMap(
           mapController: _mapController,
           options: MapOptions(
-            initialCenter:
-                position == null ? SpotsMap.defaultCenter : _latLng(position),
+            initialCenter: position == null
+                ? SpotsMap.defaultCenter
+                : _latLng(position),
             initialZoom: _zoomFor(radiusKm),
             onTap: (_, _) => _selected.value = null,
           ),
@@ -97,34 +97,79 @@ class _SpotsMapState extends ConsumerState<SpotsMap> {
               tileBuilder: isDark ? darkModeTileBuilder : null,
             ),
             if (position != null && radiusKm != null)
-              CircleLayer(
-                circles: [
-                  CircleMarker(
-                    point: _latLng(position),
-                    radius: radiusKm * 1000,
-                    useRadiusInMeter: true,
-                    color: colors.primary.withValues(alpha: 0.08),
-                    borderColor: colors.primary,
-                    borderStrokeWidth: 2,
-                  ),
-                ],
-              ),
-            if (position != null)
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    point: _latLng(position),
-                    width: 22,
-                    height: 22,
-                    child: const UserLocationDot(),
-                  ),
-                ],
-              ),
+              _RadiusCircleLayer(center: _latLng(position), radiusKm: radiusKm),
+            if (position != null) _UserMarkerLayer(point: _latLng(position)),
             _SpotClusterLayer(spots: widget.spots, onMarkerTap: _onMarkerTap),
             // Mention obligatoire des contributeurs OpenStreetMap.
             const _OsmAttribution(),
           ],
         ),
+        _MapControls(
+          selected: _selected,
+          onLocate: () => ref.invalidate(currentPositionProvider),
+        ),
+      ],
+    );
+  }
+}
+
+/// Cercle du rayon de recherche autour de l'utilisateur.
+class _RadiusCircleLayer extends StatelessWidget {
+  const _RadiusCircleLayer({required this.center, required this.radiusKm});
+
+  final LatLng center;
+  final double radiusKm;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return CircleLayer(
+      circles: [
+        CircleMarker(
+          point: center,
+          radius: radiusKm * 1000,
+          useRadiusInMeter: true,
+          color: colors.primary.withValues(alpha: 0.08),
+          borderColor: colors.primary,
+          borderStrokeWidth: 2,
+        ),
+      ],
+    );
+  }
+}
+
+/// Point bleu de l'utilisateur.
+class _UserMarkerLayer extends StatelessWidget {
+  const _UserMarkerLayer({required this.point});
+
+  final LatLng point;
+
+  @override
+  Widget build(BuildContext context) {
+    return MarkerLayer(
+      markers: [
+        Marker(
+          point: point,
+          width: 22,
+          height: 22,
+          child: const UserLocationDot(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Bouton « Ma position » et aperçu du spot sélectionné.
+class _MapControls extends StatelessWidget {
+  const _MapControls({required this.selected, required this.onLocate});
+
+  final ValueNotifier<NearbySpot?> selected;
+  final VoidCallback onLocate;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
         Positioned(
           right: 16,
           bottom: 16,
@@ -132,7 +177,7 @@ class _SpotsMapState extends ConsumerState<SpotsMap> {
             child: FloatingActionButton.small(
               heroTag: null,
               tooltip: context.l10n.myLocation,
-              onPressed: () => ref.invalidate(currentPositionProvider),
+              onPressed: onLocate,
               child: const Icon(Icons.my_location),
             ),
           ),
@@ -143,14 +188,14 @@ class _SpotsMapState extends ConsumerState<SpotsMap> {
           bottom: 16,
           child: SafeArea(
             child: ValueListenableBuilder<NearbySpot?>(
-              valueListenable: _selected,
-              builder: (context, selected, _) => AnimatedSwitcher(
+              valueListenable: selected,
+              builder: (context, spot, _) => AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                child: selected == null
+                child: spot == null
                     ? const SizedBox.shrink()
                     : SelectedSpotCard(
-                        key: ValueKey(selected.spot.id),
-                        nearby: selected,
+                        key: ValueKey(spot.spot.id),
+                        nearby: spot,
                       ),
               ),
             ),
