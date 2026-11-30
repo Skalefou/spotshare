@@ -52,4 +52,12 @@ class SpotRemoteDataSource {
 
   Future<void> setReview(String spotId, Review review) =>
       _review(spotId, review.authorId).set(ReviewDto.toFirestore(review));
+
+  String newId() => _spots.doc().id;
+
+  Future<void> create(Spot spot) =>
+      _spots.doc(spot.id).set(SpotDto.toCreateMap(spot));
+
+  Future<void> update(Spot spot) =>
+      _spots.doc(spot.id).update(SpotDto.editableFields(spot));
 }
