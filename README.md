@@ -32,7 +32,7 @@ Projet de fin de module *Flutter programmation multiplateforme*.
 | 2. Feed immersif plein écran (favori, note, commentaires depuis la carte) | ✅ |
 | 2 bis. Carte OpenStreetMap (spots à proximité, filtre par rayon, clustering, position GPS) | ✅ |
 | 3. Fiche spot (infos, galerie carrousel + zoom plein écran, avis, note moyenne calculée côté serveur) | ✅ |
-| 4. Création de spot (formulaire, photo + annotation, GPS / adresse) | ⏳ |
+| 4. Création et édition de spot (validation en temps réel, photo appareil/galerie + annotation au doigt, GPS ou recherche d'adresse) | ✅ |
 | 5. Social : favoris et commentaires ✅, partage externe ⏳ | 🟡 |
 | 6. Mode hors-ligne (base locale Drift, synchronisation différée) | ⏳ |
 
@@ -175,6 +175,12 @@ Les règles de sécurité (`firestore.rules`) n'autorisent la lecture qu'aux uti
 | `onReviewWritten` | écriture dans `spots/{id}/reviews/{uid}` | Met à jour `ratingSum` et `ratingCount` du spot avec un `increment` atomique. Les clients ne peuvent pas modifier ces champs (règles), ce qui rend la note infalsifiable. |
 | `onFavoriteWritten` | écriture dans `users/{uid}/favorites/{spotId}` | Maintient `favoriteCount` du spot (+1 / -1). |
 | `onCommentWritten` | écriture dans `spots/{id}/comments/{id}` | Maintient `commentCount` du spot (+1 / -1). |
+| `geocodeSearch` | appel HTTPS (callable), utilisateur connecté | Recherche d'adresse (autocomplétion Geoapify). La clé d'API vient de Secret Manager et n'est jamais envoyée au client. |
+| `geocodeReverse` | appel HTTPS (callable), utilisateur connecté | Adresse lisible d'une position GPS. |
+
+### Firebase Storage
+
+Les photos sont rangées dans `users/{uid}/spots/{spotId}/…` (`storage.rules`). Chacun n'écrit que dans son propre dossier, uniquement des images JPEG ou PNG de moins de 5 Mo ; la lecture est réservée aux utilisateurs connectés. Les photos sont redimensionnées à 1600 px avant l'envoi.
 
 Avis et commentaires sont distincts : un **avis** porte une note et il n'y en a qu'un par personne (modifiable) ; les **commentaires** forment un fil de discussion libre.
 
@@ -217,7 +223,7 @@ Les fichiers générés (`*.g.dart`, `*.freezed.dart`, traductions) sont version
 Le dépôt est déjà relié au projet `spotshare-a403d`. Pour le relier à votre propre projet :
 
 1. Dans la console Firebase, créez un projet en forfait **Blaze**, nécessaire pour Cloud Functions et Storage (configurez une alerte de budget).
-2. Activez **Authentication** (fournisseurs *E-mail/Mot de passe* et *Google*) et **Cloud Firestore**.
+2. Activez **Authentication** (fournisseurs *E-mail/Mot de passe* et *Google*), **Cloud Firestore** et **Storage**.
 3. `firebase login` puis `flutterfire configure --project=<id> --platforms=android,ios`.
 4. Ajoutez l'empreinte SHA-1 de votre clé de debug (requise pour Google Sign-In) dans les paramètres de l'app Android, puis relancez l'étape 3 :
    ```bash
@@ -226,7 +232,8 @@ Le dépôt est déjà relié au projet `spotshare-a403d`. Pour le relier à votr
 5. Déployez les règles de sécurité et les Cloud Functions (région `europe-west1`, même zone que la base `eur3`) :
    ```bash
    npm --prefix functions ci
-   firebase deploy --only firestore:rules,functions
+   firebase functions:secrets:set GEOCODING_API_KEY   # clé Geoapify (voir plus bas)
+   firebase deploy --only firestore:rules,storage,functions
    ```
 
 ### Données de démonstration
@@ -236,11 +243,12 @@ En mode debug, l'onglet Feed vide propose un bouton **« Charger des spots de d�
 ## Variables d'environnement et secrets
 
 - Les identifiants **client** Firebase (`lib/firebase_options.dart`, `android/app/google-services.json`) identifient le projet sans donner de droits : la sécurité repose sur les règles Firestore et sur Firebase Auth. Par précaution, `google-services.json` n'est **pas versionné** (voir `.gitignore`) : chaque développeur le télécharge depuis la console Firebase. Le modèle [`google-services.json.example`](android/app/google-services.json.example) décrit sa structure. Il contient le SHA-1 de la clé de debug de chaque poste (à ajouter dans la console, voir ci-dessus).
-- Les **clés d'API sensibles** (géocodage / cartographie) ne sont **jamais** dans le code Flutter : elles seront stockées dans Secret Manager et utilisées uniquement par les Cloud Functions *(à venir)* :
+- La carte utilise les tuiles OpenStreetMap, qui **ne demandent aucune clé**.
+- La **clé de géocodage** (recherche d'adresse, [Geoapify](https://www.geoapify.com/), offre gratuite) n'est **jamais** dans le code Flutter. Elle est stockée dans Secret Manager et lue uniquement par les Cloud Functions `geocodeSearch` et `geocodeReverse` (`defineSecret`), qui vérifient aussi que l'appelant est connecté :
   ```bash
   firebase functions:secrets:set GEOCODING_API_KEY
   ```
-- Le fichier [`.env.example`](.env.example) documente les variables attendues. Copiez-le en `.env` (non versionné) pour l'émulateur local des Functions.
+- Le fichier [`.env.example`](.env.example) documente les secrets attendus. Pour l'émulateur local des Functions, copiez-le en `functions/.secret.local` (non versionné) et renseignez la clé.
 
 ## Choix techniques et packages
 
@@ -256,10 +264,13 @@ En mode debug, l'onglet Feed vide propose un bouton **« Charger des spots de d�
 | Images distantes | `cached_network_image` | Cache disque et décodage à la taille affichée (`memCacheWidth`). |
 | Carte | `flutter_map`, `latlong2`, `flutter_map_marker_cluster` | Tuiles OpenStreetMap **sans clé d'API**, clustering des marqueurs, thème sombre via `darkModeTileBuilder`. |
 | Géolocalisation | `geolocator` | Permission, GPS et dernière position connue en secours, sur Android et iOS. |
+| Photos | `image_picker` | Appareil photo et galerie, redimensionnement natif (1600 px, JPEG 80 %). |
+| Stockage / serveur | `firebase_storage`, `cloud_functions` | Upload des photos ; appel des fonctions de géocodage. |
+| Annotation | `CustomPainter` + `dart:ui` (aucun package) | Dessin au doigt et export PNG en pleine résolution. |
 | Serveur | `firebase-functions` v2, `firebase-admin` (TypeScript, Node 22) | Logique critique hors du client (note des spots) ; secrets en Secret Manager. |
 | Tests | `mocktail`, `fake_cloud_firestore` | Mocks sans génération de code ; Firestore en mémoire pour tester les vrais mappings. |
 
-À venir : `image_picker`, `drift`, `connectivity_plus`, `share_plus`.
+À venir : `drift`, `connectivity_plus`, `share_plus`.
 
 ## Tests et qualité
 
@@ -271,8 +282,8 @@ npm --prefix functions test   # tests des Cloud Functions
 
 Couverture actuelle :
 
-- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition.distanceTo`), filtre de proximité et `nearbySpotsProvider`, use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router, persistance des paramètres, calcul de note et des compteurs des Cloud Functions.
-- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), feuille de notation, feuille de commentaires, **carte** (marqueurs, clustering, aperçu au tap, permission refusée, rayon vide), étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
+- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition.distanceTo`), filtre de proximité et `nearbySpotsProvider`, `SaveSpot` (upload, création, édition, photos retirées) et `SpotValidators`, écriture des spots, géocodage via Cloud Function (mocks), contrôleur de dessin et export de l'image annotée, use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router, persistance des paramètres, calcul de note, compteurs et mise en forme du géocodage des Cloud Functions.
+- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), feuille de notation, feuille de commentaires, **carte** (marqueurs, clustering, aperçu au tap, permission refusée, rayon vide), **formulaire de spot** (erreurs de chaque champ, validation en temps réel, tags, publication complète de bout en bout, édition préremplie), étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
 
 ## Répartition des tâches
 
