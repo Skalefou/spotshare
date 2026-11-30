@@ -19,7 +19,8 @@ class LocationStatusBanner extends ConsumerWidget {
     if (error == null) return const SizedBox.shrink();
 
     // Permission bloquée ou GPS coupé : seul un réglage système peut aider.
-    final needsSettings = error is LocationFailure &&
+    final needsSettings =
+        error is LocationFailure &&
         error.reason != LocationFailureReason.permissionDenied;
     return Card(
       color: Theme.of(context).colorScheme.errorContainer,
@@ -33,8 +34,11 @@ class LocationStatusBanner extends ConsumerWidget {
             TextButton(
               onPressed: () async {
                 if (needsSettings) {
-                  await ref.read(locationRepositoryProvider).openSettings(
-                        locationServices: error.reason ==
+                  await ref
+                      .read(locationRepositoryProvider)
+                      .openSettings(
+                        locationServices:
+                            error.reason ==
                             LocationFailureReason.serviceDisabled,
                       );
                 }

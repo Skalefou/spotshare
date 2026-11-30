@@ -25,8 +25,8 @@ class GeolocatorLocationRepository implements LocationRepository {
       case LocationPermission.deniedForever:
         throw const LocationFailure(LocationFailureReason.deniedForever);
       case LocationPermission.whileInUse ||
-            LocationPermission.always ||
-            LocationPermission.unableToDetermine:
+          LocationPermission.always ||
+          LocationPermission.unableToDetermine:
         break;
     }
 
