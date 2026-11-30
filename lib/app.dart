@@ -1,6 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,17 +26,7 @@ class SpotShareApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
       locale: locale,
-      // On liste les délégués à la main au lieu de
-      // `AppLocalizations.localizationsDelegates` : le code généré pointe vers
-      // les traductions de l'ancien `flutter/material`, alors que l'app
-      // utilise le package `material_ui` (ses propres textes : « Annuler »,
-      // « Coller », sélecteur de date…).
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate, // material_ui
-        GlobalCupertinoLocalizations.delegate, // cupertino_ui
-        GlobalWidgetsLocalizations.delegate,
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(appRouterProvider),
     );
