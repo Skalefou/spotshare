@@ -56,13 +56,13 @@ class DefaultFirebaseOptions {
     projectId: 'spotshare-a403d',
     storageBucket: 'spotshare-a403d.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyA63zcV7z9bz654Njh4a5NgUJhHefSkMtI',
     appId: '1:718693232150:ios:d85e37bfba2cbea5a34f37',
     messagingSenderId: '718693232150',
     projectId: 'spotshare-a403d',
     storageBucket: 'spotshare-a403d.firebasestorage.app',
+    androidClientId: '718693232150-cd7mhgksa0qkomnf95gpsslmkj0033ni.apps.googleusercontent.com',
     iosClientId: '718693232150-5qq6ltkpsamapv6temnan07q7oc79na6.apps.googleusercontent.com',
     iosBundleId: 'com.esgi.spotshare',
   );
