@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spotshare/app.dart';
 import 'package:spotshare/core/storage/shared_preferences_provider.dart';
 import 'package:spotshare/features/auth/presentation/auth_providers.dart';
+import 'package:spotshare/features/spots/presentation/spot_providers.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -22,6 +23,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           // Utilisateur déjà connecté : le router affiche directement le feed.
           authStateProvider.overrideWith((ref) => Stream.value(testUser)),
+          recentSpotsProvider.overrideWith((ref) => Stream.value(const [])),
         ],
         child: const SpotShareApp(),
       ),
