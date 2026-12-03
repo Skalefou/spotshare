@@ -5,6 +5,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../data/social_data_providers.dart';
 import '../domain/comment.dart';
 import '../domain/usecases/add_comment.dart';
+import '../domain/usecases/share_spot.dart';
 import '../domain/usecases/toggle_favorite.dart';
 
 part 'social_providers.g.dart';
@@ -40,3 +41,6 @@ ToggleFavorite toggleFavorite(Ref ref) =>
 @riverpod
 AddComment addComment(Ref ref) =>
     AddComment(ref.watch(commentRepositoryProvider));
+
+@riverpod
+ShareSpot shareSpot(Ref ref) => ShareSpot(ref.watch(shareServiceProvider));

@@ -258,5 +258,19 @@
         "type": "int"
       }
     }
-  }
+  },
+  "shareAction": "Share",
+  "shareSpotMessage": "Check out “{title}” on SpotShare: {link}",
+  "@shareSpotMessage": {
+    "description": "Text sent through the native share sheet",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "backToFeed": "Back to feed"
 }

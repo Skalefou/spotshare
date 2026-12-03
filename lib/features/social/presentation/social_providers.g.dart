@@ -313,3 +313,44 @@ final class AddCommentProvider
 }
 
 String _$addCommentHash() => r'fe784e64dcdd295f9315440853e535340783cf5f';
+
+@ProviderFor(shareSpot)
+final shareSpotProvider = ShareSpotProvider._();
+
+final class ShareSpotProvider
+    extends $FunctionalProvider<ShareSpot, ShareSpot, ShareSpot>
+    with $Provider<ShareSpot> {
+  ShareSpotProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'shareSpotProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$shareSpotHash();
+
+  @$internal
+  @override
+  $ProviderElement<ShareSpot> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ShareSpot create(Ref ref) {
+    return shareSpot(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ShareSpot value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ShareSpot>(value),
+    );
+  }
+}
+
+String _$shareSpotHash() => r'55eeaa51a49da2a5a09e964b73abf06629f0d88d';

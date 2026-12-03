@@ -7,6 +7,7 @@ import 'package:spotshare/features/auth/domain/auth_user.dart';
 import 'package:spotshare/features/profile/domain/profile_repository.dart';
 import 'package:spotshare/features/profile/domain/user_profile.dart';
 import 'package:spotshare/features/social/domain/comment.dart';
+import 'package:spotshare/features/social/domain/share_service.dart';
 import 'package:spotshare/features/social/domain/social_repositories.dart';
 import 'package:spotshare/features/spots/domain/geo_position.dart';
 import 'package:spotshare/features/spots/domain/geocoding_repository.dart';
@@ -93,6 +94,8 @@ class MockPhotoStorageRepository extends Mock
     implements PhotoStorageRepository {}
 
 class MockGeocodingRepository extends Mock implements GeocodingRepository {}
+
+class MockShareService extends Mock implements ShareService {}
 
 class FakePhotoPicker implements PhotoPicker {
   @override
