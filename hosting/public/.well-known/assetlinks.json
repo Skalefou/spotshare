@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.esgi.spotshare",
+      "sha256_cert_fingerprints": [
+        "2C:B0:30:E9:D8:1F:39:5F:06:BE:AB:77:7D:88:E5:E5:13:18:88:5B:C5:56:CB:EB:99:26:6E:98:B2:05:AC:35"
+      ]
+    }
+  }
+]
