@@ -6,6 +6,20 @@
 	<string>SpotShare utilise l'appareil photo pour photographier vos spots.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>SpotShare accède à vos photos pour illustrer vos spots.</string>
+	<!-- Deep links (axe 5) : schéma spotshare://app/spot/<id>, transmis à go_router. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.esgi.spotshare</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>spotshare</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>SpotShare utilise votre position pour afficher les spots à proximité.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

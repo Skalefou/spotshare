@@ -46,7 +46,7 @@ GoRouter appRouter(Ref ref) {
     refreshListenable: authListenable,
     redirect: (context, state) => authRedirect(
       authState: authListenable.value,
-      location: state.matchedLocation,
+      uri: state.uri,
     ),
     routes: [
       GoRoute(
