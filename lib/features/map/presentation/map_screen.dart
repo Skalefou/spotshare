@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/widgets/async_value_widget.dart';
+import '../../../core/error/failure_message.dart';
 import 'map_providers.dart';
 import 'widgets/location_status_banner.dart';
 import 'widgets/radius_filter_bar.dart';
@@ -20,11 +20,11 @@ class MapScreen extends StatelessWidget {
         children: [
           // Seul ce Consumer écoute la liste des spots : changer de rayon
           // ne reconstruit ni l'AppBar ni la barre de filtres.
+          // La carte reste affichée même si les spots ne chargent pas
+          // (erreur ou chargement indiqués par-dessus, voir _SpotsStatus).
           Consumer(
-            builder: (context, ref, _) => AsyncValueWidget(
-              value: ref.watch(nearbySpotsProvider),
-              onRetry: () => ref.invalidate(nearbySpotsProvider),
-              data: (spots) => SpotsMap(spots: spots),
+            builder: (context, ref, _) => SpotsMap(
+              spots: ref.watch(nearbySpotsProvider).value ?? const [],
             ),
           ),
           const Positioned(
@@ -35,6 +35,7 @@ class MapScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 RadiusFilterBar(),
+                _SpotsStatus(),
                 LocationStatusBanner(),
                 _EmptyAreaHint(),
               ],
@@ -60,6 +61,42 @@ class _EmptyAreaHint extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Text(context.l10n.mapNoSpotsInRadius),
+      ),
+    );
+  }
+}
+
+/// État du chargement des spots : barre de progression, ou erreur avec
+/// bouton « Réessayer ». Rien quand les spots sont chargés.
+class _SpotsStatus extends ConsumerWidget {
+  const _SpotsStatus();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final spots = ref.watch(nearbySpotsProvider);
+    if (spots.isLoading && !spots.hasValue) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 4),
+        child: LinearProgressIndicator(),
+      );
+    }
+    final error = spots.error;
+    if (error == null) return const SizedBox.shrink();
+    return Card(
+      color: Theme.of(context).colorScheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        child: Row(
+          children: [
+            const Icon(Icons.cloud_off_outlined),
+            const SizedBox(width: 12),
+            Expanded(child: Text(failureMessage(error, context.l10n))),
+            TextButton(
+              onPressed: () => ref.invalidate(nearbySpotsProvider),
+              child: Text(context.l10n.retry),
+            ),
+          ],
+        ),
       ),
     );
   }
