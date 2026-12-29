@@ -11,19 +11,20 @@ class ImagePickerPhotoPicker implements PhotoPicker {
 
   final ImagePicker _picker;
 
-  /// Taille maximale : suffisante pour un plein écran, et ~300 Ko en JPEG
+  /// Par défaut 1600 px : suffisant pour un plein écran, et ~300 Ko en JPEG
   /// au lieu de plusieurs Mo (upload plus rapide, moins de data mobile).
-  static const double _maxDimension = 1600;
-
   @override
-  Future<Uint8List?> pick(PhotoSource source) async {
+  Future<Uint8List?> pick(
+    PhotoSource source, {
+    double maxDimension = 1600,
+  }) async {
     final file = await _picker.pickImage(
       source: switch (source) {
         PhotoSource.camera => ImageSource.camera,
         PhotoSource.gallery => ImageSource.gallery,
       },
-      maxWidth: _maxDimension,
-      maxHeight: _maxDimension,
+      maxWidth: maxDimension,
+      maxHeight: maxDimension,
       imageQuality: 80,
     );
     return file?.readAsBytes();

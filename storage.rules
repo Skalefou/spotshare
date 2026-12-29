@@ -21,6 +21,20 @@ service firebase.storage {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Photos de profil : users/{uid}/avatar/{fichier}
+    match /users/{uid}/avatar/{fileName} {
+      allow read: if request.auth != null;
+
+      // Seul le propriétaire écrit son avatar : image de moins de 2 Mo.
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png)');
+
+      allow update: if false;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Tout le reste est interdit.
     match /{allPaths=**} {
       allow read, write: if false;
