@@ -52,3 +52,5 @@ app.*.map.json
 .env.*
 !.env.example
 android/app/google-services.json
+# Cache local de Firebase Hosting
+.firebase/
