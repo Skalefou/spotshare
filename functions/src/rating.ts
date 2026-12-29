@@ -1,31 +1,26 @@
 /**
- * Calcul de la variation de note d'un spot quand un avis change.
+ * Note d'un spot, recalculée à partir de TOUS ses avis.
  *
- * Fonction pure (sans Firebase) : facile à tester. On ne relit pas tous
- * les avis à chaque fois : on applique seulement la différence
- * avant/après, ce qui coûte une seule écriture quel que soit le
- * nombre d'avis.
+ * Pourquoi recalculer plutôt qu'appliquer une différence (+4, -1…) ?
+ * - les déclencheurs Firestore peuvent être livrés deux fois : un
+ *   `increment` compterait alors l'avis en double ;
+ * - les avis écrits quand la fonction n'était pas déployée seraient
+ *   oubliés pour toujours.
+ * Un recalcul est idempotent : il « répare » la note à chaque avis écrit.
+ * Il coûte une requête d'agrégation (sum + count), lue côté serveur.
  */
-export interface RatingDelta {
-  sum: number;
-  count: number;
-}
-
-/** Note valide = entier de 1 à 5 ; tout le reste est ignoré. */
-function validRating(value: unknown): number | null {
-  return typeof value === 'number' && Number.isInteger(value) &&
-    value >= 1 && value <= 5 ? value : null;
+export interface RatingTotals {
+  ratingSum: number;
+  ratingCount: number;
 }
 
 /**
- * @param before note avant l'écriture (undefined si l'avis est créé)
- * @param after note après l'écriture (undefined si l'avis est supprimé)
+ * Met en forme le résultat de l'agrégation Firestore. `sum` vaut `null`
+ * quand il n'y a aucun avis (Firestore ne renvoie pas 0).
  */
-export function ratingDelta(before: unknown, after: unknown): RatingDelta {
-  const oldRating = validRating(before);
-  const newRating = validRating(after);
-  return {
-    sum: (newRating ?? 0) - (oldRating ?? 0),
-    count: (newRating === null ? 0 : 1) - (oldRating === null ? 0 : 1),
-  };
+export function toRatingTotals(
+  sum: number | null | undefined,
+  count: number,
+): RatingTotals {
+  return { ratingSum: count === 0 ? 0 : (sum ?? 0), ratingCount: count };
 }

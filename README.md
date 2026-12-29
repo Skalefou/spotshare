@@ -172,7 +172,7 @@ Les règles de sécurité (`firestore.rules`) n'autorisent la lecture qu'aux uti
 
 | Fonction | Déclencheur | Rôle |
 |---|---|---|
-| `onReviewWritten` | écriture dans `spots/{id}/reviews/{uid}` | Met à jour `ratingSum` et `ratingCount` du spot avec un `increment` atomique. Les clients ne peuvent pas modifier ces champs (règles), ce qui rend la note infalsifiable. |
+| `onReviewWritten` | écriture dans `spots/{id}/reviews/{uid}` | Recalcule `ratingSum` et `ratingCount` du spot avec une agrégation (`sum` + `count`) sur ses avis. Recalculer plutôt qu'incrémenter rend la fonction idempotente : un déclencheur livré deux fois ne compte pas l'avis en double, et les avis écrits avant le déploiement sont rattrapés. Les clients ne peuvent pas modifier ces champs (règles), ce qui rend la note infalsifiable. |
 | `onFavoriteWritten` | écriture dans `users/{uid}/favorites/{spotId}` | Maintient `favoriteCount` du spot (+1 / -1). |
 | `onCommentWritten` | écriture dans `spots/{id}/comments/{id}` | Maintient `commentCount` du spot (+1 / -1). |
 | `geocodeSearch` | appel HTTPS (callable), utilisateur connecté | Recherche d'adresse (autocomplétion Geoapify). La clé d'API vient de Secret Manager et n'est jamais envoyée au client. |
@@ -184,7 +184,7 @@ Les photos des spots sont rangées dans `users/{uid}/spots/{spotId}/…` et les 
 
 Avis et commentaires sont distincts : un **avis** porte une note et il n'y en a qu'un par personne (modifiable) ; les **commentaires** forment un fil de discussion libre.
 
-La note moyenne n'est pas stockée : elle est dérivée (`ratingSum / ratingCount`) dans l'entité `Spot`. Le calcul de la variation (`functions/src/rating.ts`) est une fonction pure, testée avec `node --test`.
+La note moyenne n'est pas stockée : elle est dérivée (`ratingSum / ratingCount`) dans l'entité `Spot`. La mise en forme du résultat (`functions/src/rating.ts`) est une fonction pure, testée avec `node --test`.
 
 ## Installation et build
 

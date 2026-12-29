@@ -6,7 +6,7 @@
  * SDK Admin, la met à jour. Impossible donc de tricher sur une note.
  */
 import { initializeApp } from 'firebase-admin/app';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { AggregateField, FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { logger, setGlobalOptions } from 'firebase-functions/v2';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -14,30 +14,34 @@ import { defineSecret } from 'firebase-functions/params';
 
 import { counterDelta } from './counters.js';
 import { isValidCoordinates, isValidQuery, Place, toPlaces } from './geocoding.js';
-import { ratingDelta } from './rating.js';
+import { toRatingTotals } from './rating.js';
 
 initializeApp();
 
 // Même région que la base Firestore (eur3 → europe-west1).
 setGlobalOptions({ region: 'europe-west1', maxInstances: 10 });
 
-/** Met à jour ratingSum / ratingCount du spot à chaque avis écrit. */
+/**
+ * Recalcule ratingSum / ratingCount du spot à chaque avis écrit
+ * (création, modification ou suppression). Voir rating.ts pour le choix
+ * du recalcul plutôt que de l'incrément.
+ */
 export const onReviewWritten = onDocumentWritten(
   'spots/{spotId}/reviews/{authorId}',
   async (event) => {
-    const before = event.data?.before.data()?.rating;
-    const after = event.data?.after.data()?.rating;
-    const delta = ratingDelta(before, after);
-    if (delta.sum === 0 && delta.count === 0) return;
-
     const spotRef = getFirestore().doc(`spots/${event.params.spotId}`);
     try {
-      // increment() est atomique : pas de conflit si deux avis arrivent
-      // en même temps.
-      await spotRef.update({
-        ratingSum: FieldValue.increment(delta.sum),
-        ratingCount: FieldValue.increment(delta.count),
-      });
+      // Agrégation côté serveur : Firestore renvoie seulement la somme
+      // et le nombre, sans lire chaque avis dans la fonction.
+      const snapshot = await spotRef
+        .collection('reviews')
+        .aggregate({
+          sum: AggregateField.sum('rating'),
+          count: AggregateField.count(),
+        })
+        .get();
+      const { sum, count } = snapshot.data();
+      await spotRef.update({ ...toRatingTotals(sum, count) });
     } catch (error) {
       // Le spot a pu être supprimé entre-temps : rien à mettre à jour.
       logger.warn('Rating update skipped', { spotId: event.params.spotId, error });
