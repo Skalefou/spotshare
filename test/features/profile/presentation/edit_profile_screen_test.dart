@@ -11,18 +11,26 @@ import 'package:spotshare/features/profile/data/profile_data_providers.dart';
 import 'package:spotshare/features/profile/domain/user_profile.dart';
 import 'package:spotshare/features/profile/presentation/profile_providers.dart';
 import 'package:spotshare/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:spotshare/features/spots/data/spot_data_providers.dart';
 import 'package:spotshare/features/spots/domain/spot_category.dart';
 
 import '../../../helpers/fakes.dart';
 
 void main() {
   late MockProfileRepository profiles;
+  late MockAvatarStorageRepository avatars;
 
   setUpAll(registerFallbacks);
-  setUp(() => profiles = MockProfileRepository());
+  setUp(() {
+    profiles = MockProfileRepository();
+    avatars = MockAvatarStorageRepository();
+  });
 
   /// L'écran fait `context.pop()` après succès : il faut un vrai GoRouter.
-  Future<void> pumpEditScreen(WidgetTester tester) async {
+  Future<void> pumpEditScreen(
+    WidgetTester tester, {
+    UserProfile profile = testProfile,
+  }) async {
     // Écran haut : tout le formulaire est visible sans défiler.
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
@@ -39,8 +47,10 @@ void main() {
       ProviderScope(
         overrides: [
           profileRepositoryProvider.overrideWithValue(profiles),
+          avatarStorageRepositoryProvider.overrideWithValue(avatars),
+          photoPickerProvider.overrideWithValue(FakePhotoPicker()),
           currentProfileProvider.overrideWith(
-            (ref) => Stream.value(testProfile),
+            (ref) => Stream.value(profile),
           ),
         ],
         child: MaterialApp.router(
@@ -87,9 +97,9 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    final saved = verify(() => profiles.updateProfile(captureAny()))
-        .captured
-        .single as UserProfile;
+    final saved =
+        verify(() => profiles.updateProfile(captureAny())).captured.single
+            as UserProfile;
     expect(saved.displayName, 'Ada L.');
     expect(saved.favoriteCategories, [SpotCategory.park]);
     expect(find.text('home'), findsOneWidget);
@@ -107,5 +117,68 @@ void main() {
 
     expect(find.text('You are not allowed to do this.'), findsOneWidget);
     expect(find.byType(EditProfileScreen), findsOneWidget);
+  });
+
+  testWidgets('uploads a new avatar picked from the gallery on save', (
+    tester,
+  ) async {
+    when(() => profiles.updateProfile(any())).thenAnswer((_) async {});
+    when(
+      () => avatars.uploadAvatar(
+        uid: any(named: 'uid'),
+        bytes: any(named: 'bytes'),
+        contentType: any(named: 'contentType'),
+      ),
+    ).thenAnswer((_) async => 'https://example.com/new.jpg');
+    await pumpEditScreen(tester);
+
+    await tester.tap(find.byTooltip('Change profile photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gallery'));
+    await tester.pumpAndSettle();
+    // Aperçu local, rien n'est envoyé avant « Enregistrer ».
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is CircleAvatar && w.backgroundImage is MemoryImage,
+      ),
+      findsOneWidget,
+    );
+    verifyNever(
+      () => avatars.uploadAvatar(
+        uid: any(named: 'uid'),
+        bytes: any(named: 'bytes'),
+        contentType: any(named: 'contentType'),
+      ),
+    );
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final saved = verify(() => profiles.updateProfile(captureAny()))
+        .captured
+        .single as UserProfile;
+    expect(saved.avatarUrl, 'https://example.com/new.jpg');
+  });
+
+  testWidgets('removing the avatar saves a profile without photo', (
+    tester,
+  ) async {
+    when(() => profiles.updateProfile(any())).thenAnswer((_) async {});
+    await pumpEditScreen(
+      tester,
+      profile: testProfile.copyWith(avatarUrl: 'https://example.com/a.jpg'),
+    );
+
+    await tester.tap(find.byTooltip('Change profile photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final saved = verify(() => profiles.updateProfile(captureAny()))
+        .captured
+        .single as UserProfile;
+    expect(saved.avatarUrl, isNull);
   });
 }

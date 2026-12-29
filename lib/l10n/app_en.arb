@@ -258,5 +258,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "changeAvatar": "Change profile photo",
+  "removeAvatar": "Remove photo"
 }

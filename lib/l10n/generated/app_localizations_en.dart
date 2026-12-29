@@ -477,4 +477,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brushSize => 'Brush size';
+
+  @override
+  String get changeAvatar => 'Change profile photo';
+
+  @override
+  String get removeAvatar => 'Remove photo';
 }

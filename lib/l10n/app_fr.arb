@@ -140,5 +140,7 @@
   "clearDrawing": "Tout effacer",
   "done": "Terminé",
   "brushColor": "Couleur du pinceau",
-  "brushSize": "Épaisseur du pinceau"
+  "brushSize": "Épaisseur du pinceau",
+  "changeAvatar": "Changer la photo de profil",
+  "removeAvatar": "Retirer la photo"
 }
