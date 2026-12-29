@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/features/auth/domain/auth_repository.dart';
 import 'package:spotshare/features/auth/domain/auth_user.dart';
+import 'package:spotshare/features/profile/domain/avatar_storage_repository.dart';
 import 'package:spotshare/features/profile/domain/profile_repository.dart';
 import 'package:spotshare/features/profile/domain/user_profile.dart';
 import 'package:spotshare/features/social/domain/comment.dart';
@@ -97,9 +98,16 @@ class MockGeocodingRepository extends Mock implements GeocodingRepository {}
 
 class MockShareService extends Mock implements ShareService {}
 
+class MockAvatarStorageRepository extends Mock
+    implements AvatarStorageRepository {}
+
 class FakePhotoPicker implements PhotoPicker {
   @override
-  Future<Uint8List?> pick(PhotoSource source) async => tinyPng;
+  Future<Uint8List?> pick(
+    PhotoSource source, {
+    double maxDimension = 1600,
+  }) async =>
+      tinyPng;
 }
 
 /// Image PNG valide de 1×1 pixel (pour les tests de photos).

@@ -491,4 +491,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backToFeed => 'Retour au feed';
+
+  @override
+  String get changeAvatar => 'Changer la photo de profil';
+
+  @override
+  String get removeAvatar => 'Retirer la photo';
 }

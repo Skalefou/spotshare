@@ -28,7 +28,7 @@ Projet de fin de module *Flutter programmation multiplateforme*.
 
 | Axe | État |
 |---|---|
-| 1. Authentification (e-mail + Google) et profil (bio, catégories préférées, tableau de bord) | ✅ |
+| 1. Authentification (e-mail + Google) et profil (photo depuis l'appareil ou la galerie, bio, catégories préférées, tableau de bord) | ✅ |
 | 2. Feed immersif plein écran (favori, note, commentaires depuis la carte) | ✅ |
 | 2 bis. Carte OpenStreetMap (spots à proximité, filtre par rayon, clustering, position GPS) | ✅ |
 | 3. Fiche spot (infos, galerie carrousel + zoom plein écran, avis, note moyenne calculée côté serveur) | ✅ |
@@ -180,7 +180,7 @@ Les règles de sécurité (`firestore.rules`) n'autorisent la lecture qu'aux uti
 
 ### Firebase Storage
 
-Les photos sont rangées dans `users/{uid}/spots/{spotId}/…` (`storage.rules`). Chacun n'écrit que dans son propre dossier, uniquement des images JPEG ou PNG de moins de 5 Mo ; la lecture est réservée aux utilisateurs connectés. Les photos sont redimensionnées à 1600 px avant l'envoi.
+Les photos des spots sont rangées dans `users/{uid}/spots/{spotId}/…` et les photos de profil dans `users/{uid}/avatar/…` (`storage.rules`, 2 Mo max, réduites à 512 px). Chacun n'écrit que dans son propre dossier, uniquement des images JPEG ou PNG de moins de 5 Mo ; la lecture est réservée aux utilisateurs connectés. Les photos sont redimensionnées à 1600 px avant l'envoi.
 
 Avis et commentaires sont distincts : un **avis** porte une note et il n'y en a qu'un par personne (modifiable) ; les **commentaires** forment un fil de discussion libre.
 

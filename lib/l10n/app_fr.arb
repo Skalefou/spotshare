@@ -143,5 +143,7 @@
   "brushSize": "Épaisseur du pinceau",
   "shareAction": "Partager",
   "shareSpotMessage": "Découvre « {title} » sur SpotShare : {link}",
-  "backToFeed": "Retour au feed"
+  "backToFeed": "Retour au feed",
+  "changeAvatar": "Changer la photo de profil",
+  "removeAvatar": "Retirer la photo"
 }

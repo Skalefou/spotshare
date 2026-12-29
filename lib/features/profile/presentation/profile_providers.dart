@@ -22,7 +22,10 @@ Stream<UserProfile?> currentProfile(Ref ref) {
 
 @riverpod
 UpdateProfile updateProfile(Ref ref) =>
-    UpdateProfile(ref.watch(profileRepositoryProvider));
+    UpdateProfile(
+      ref.watch(profileRepositoryProvider),
+      ref.watch(avatarStorageRepositoryProvider),
+    );
 
 @riverpod
 EnsureProfile ensureProfile(Ref ref) =>

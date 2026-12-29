@@ -97,7 +97,7 @@ final class UpdateProfileProvider
   }
 }
 
-String _$updateProfileHash() => r'857952b1ce8a31371be354992d0c4eab1276dce0';
+String _$updateProfileHash() => r'27c6704416048b07ae8dfb54212fd9e92d2e6c01';
 
 @ProviderFor(ensureProfile)
 final ensureProfileProvider = EnsureProfileProvider._();

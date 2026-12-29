@@ -8,13 +8,14 @@ import '../../../../core/widgets/loading_button.dart';
 import '../../../../core/widgets/snackbars.dart';
 import '../../../auth/presentation/widgets/auth_fields.dart';
 import '../../../spots/domain/spot_category.dart';
+import '../../domain/avatar_change.dart';
 import '../../domain/usecases/update_profile.dart';
 import '../../domain/user_profile.dart';
 import '../controllers/edit_profile_controller.dart';
 import '../profile_providers.dart';
+import '../widgets/avatar_form_field.dart';
 import '../widgets/category_picker_field.dart';
 import '../widgets/profile_header.dart';
-import '../widgets/user_avatar.dart';
 
 class EditProfileScreen extends ConsumerWidget {
   const EditProfileScreen({super.key});
@@ -53,6 +54,7 @@ class _EditProfileFormState extends ConsumerState<EditProfileForm> {
   late final _bio = TextEditingController(text: widget.profile.bio);
   late Set<SpotCategory> _categories = widget.profile.favoriteCategories
       .toSet();
+  AvatarChange _avatar = const KeepAvatar();
 
   @override
   void dispose() {
@@ -64,13 +66,14 @@ class _EditProfileFormState extends ConsumerState<EditProfileForm> {
   Future<void> _submit() async {
     final form = _formKey.currentState;
     if (form == null || !form.validate()) return;
-    form.save(); // déclenche onSaved du CategoryPickerField
+    form.save(); // déclenche les onSaved (avatar, catégories)
     final saved = await ref.read(editProfileControllerProvider.notifier).save(
           widget.profile.copyWith(
             displayName: _name.text,
             bio: _bio.text,
             favoriteCategories: _categories.toList(),
           ),
+          avatar: _avatar,
         );
     if (saved && mounted) {
       showInfoSnackBar(context, context.l10n.profileSaved);
@@ -98,15 +101,11 @@ class _EditProfileFormState extends ConsumerState<EditProfileForm> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Center(
-                child: Hero(
-                  tag: ProfileHeader.avatarHeroTag(widget.profile.uid),
-                  child: UserAvatar(
-                    name: widget.profile.displayName,
-                    imageUrl: widget.profile.avatarUrl,
-                    radius: 48,
-                  ),
-                ),
+              AvatarFormField(
+                name: widget.profile.displayName,
+                currentUrl: widget.profile.avatarUrl,
+                heroTag: ProfileHeader.avatarHeroTag(widget.profile.uid),
+                onSaved: (value) => _avatar = value ?? const KeepAvatar(),
               ),
               const SizedBox(height: 24),
               DisplayNameField(controller: _name),

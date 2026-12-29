@@ -40,7 +40,7 @@ final class EditProfileControllerProvider
 }
 
 String _$editProfileControllerHash() =>
-    r'036d4412cbe2bcf5afa26baf534a0ea75c1b2e27';
+    r'76fd27e810a694fae52266287522d713cacf53b8';
 
 /// Enregistrement du profil. `AsyncData` au repos, `AsyncLoading` pendant
 /// l'envoi, `AsyncError` en cas d'échec.

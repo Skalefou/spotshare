@@ -272,5 +272,7 @@
       }
     }
   },
-  "backToFeed": "Back to feed"
+  "backToFeed": "Back to feed",
+  "changeAvatar": "Change profile photo",
+  "removeAvatar": "Remove photo"
 }
