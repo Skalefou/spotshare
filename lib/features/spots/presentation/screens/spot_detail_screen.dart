@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -62,37 +63,113 @@ class _SpotDetailLayout extends StatelessWidget {
 }
 
 /// Téléphone : la galerie se replie dans l'AppBar en défilant.
-class _CompactLayout extends StatelessWidget {
+///
+/// Tant que la photo est dépliée, les icônes passent en blanc sur un
+/// dégradé sombre (lisibles quelle que soit la photo) ; une fois repliée,
+/// l'AppBar reprend les couleurs du thème et affiche le titre.
+class _CompactLayout extends StatefulWidget {
   const _CompactLayout({required this.spot});
 
   final Spot spot;
 
   @override
+  State<_CompactLayout> createState() => _CompactLayoutState();
+}
+
+class _CompactLayoutState extends State<_CompactLayout> {
+  /// `ValueNotifier` plutôt que `setState` : seule l'AppBar se reconstruit
+  /// quand la galerie se replie, pas toute la fiche.
+  final _collapsed = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _collapsed.dispose();
+    super.dispose();
+  }
+
+  bool _onScroll(ScrollNotification notification, double collapseOffset) {
+    // Seul le défilement vertical principal compte (pas la galerie).
+    if (notification.depth == 0 &&
+        notification.metrics.axis == Axis.vertical) {
+      _collapsed.value = notification.metrics.pixels >= collapseOffset;
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final spot = widget.spot;
     final galleryHeight = MediaQuery.sizeOf(context).width * 0.75;
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final collapseOffset = galleryHeight - kToolbarHeight - topPadding;
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            leading: const _BackOrHomeButton(),
-            expandedHeight: galleryHeight,
-            title: Text(spot.title),
-            actions: _actions(context, spot),
-            flexibleSpace: FlexibleSpaceBar(
-              // Le titre n'apparaît qu'une fois la galerie repliée.
-              collapseMode: CollapseMode.pin,
-              background: SpotGallery(
-                spotId: spot.id,
-                photoUrls: spot.photoUrls,
+      body: NotificationListener<ScrollNotification>(
+        onNotification: (n) => _onScroll(n, collapseOffset),
+        child: CustomScrollView(
+          slivers: [
+            ValueListenableBuilder(
+              valueListenable: _collapsed,
+              builder: (context, collapsed, _) => SliverAppBar(
+                pinned: true,
+                expandedHeight: galleryHeight,
+                // null = couleurs du thème une fois repliée.
+                foregroundColor: collapsed ? null : Colors.white,
+                systemOverlayStyle: collapsed
+                    ? null
+                    : SystemUiOverlayStyle.light, // barre d'état claire
+                leading: const _BackOrHomeButton(),
+                title: AnimatedOpacity(
+                  opacity: collapsed ? 1 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: Text(spot.title),
+                ),
+                actions: _actions(context, spot),
+                flexibleSpace: FlexibleSpaceBar(
+                  collapseMode: CollapseMode.pin,
+                  background: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      SpotGallery(spotId: spot.id, photoUrls: spot.photoUrls),
+                      const _TopScrim(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: SafeArea(top: false, child: SpotInfoSection(spot: spot)),
+            ),
+            SliverSafeArea(top: false, sliver: ReviewsSliver(spotId: spot.id)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Dégradé sombre en haut de la photo, sous la barre d'état et l'AppBar.
+/// `IgnorePointer` : le tap traverse jusqu'à la galerie (plein écran).
+class _TopScrim extends StatelessWidget {
+  const _TopScrim();
+
+  @override
+  Widget build(BuildContext context) {
+    return const IgnorePointer(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          height: 140,
+          width: double.infinity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x99000000), Color(0x00000000)],
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: SafeArea(top: false, child: SpotInfoSection(spot: spot)),
-          ),
-          SliverSafeArea(top: false, sliver: ReviewsSliver(spotId: spot.id)),
-        ],
+        ),
       ),
     );
   }

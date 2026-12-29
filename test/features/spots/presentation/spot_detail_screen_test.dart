@@ -129,6 +129,32 @@ void main() {
     expect(find.byTooltip('Share'), findsOneWidget);
   });
 
+  testWidgets('app bar is readable over the photo, themed once collapsed',
+      (tester) async {
+    // Écran bas : assez de contenu pour replier entièrement la galerie.
+    await pumpDetail(tester, spot: testSpot, size: const Size(400, 500));
+    SliverAppBar appBar() =>
+        tester.widget<SliverAppBar>(find.byType(SliverAppBar));
+    double titleOpacity() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.text('Café des Volcans').first,
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+
+    // Galerie dépliée : icônes blanches, titre masqué.
+    expect(appBar().foregroundColor, Colors.white);
+    expect(titleOpacity(), 0);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+
+    expect(appBar().foregroundColor, isNull);
+    expect(titleOpacity(), 1);
+  });
+
   testWidgets('shows a message when the spot does not exist', (tester) async {
     await pumpDetail(tester);
     expect(find.text('This spot no longer exists.'), findsOneWidget);
