@@ -480,4 +480,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get brushSize => 'Épaisseur du pinceau';
+
+  @override
+  String get shareAction => 'Partager';
+
+  @override
+  String shareSpotMessage(String title, String link) {
+    return 'Découvre « $title » sur SpotShare : $link';
+  }
+
+  @override
+  String get backToFeed => 'Retour au feed';
 }

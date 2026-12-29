@@ -477,4 +477,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brushSize => 'Brush size';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String shareSpotMessage(String title, String link) {
+    return 'Check out “$title” on SpotShare: $link';
+  }
+
+  @override
+  String get backToFeed => 'Back to feed';
 }

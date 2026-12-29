@@ -118,6 +118,17 @@ void main() {
     expect(find.text('No reviews yet.'), findsOneWidget);
   });
 
+  testWidgets('offers a way home when opened from a deep link',
+      (tester) async {
+    // La fiche est la première page de la pile (comme après un deep link) :
+    // pas de flèche retour, mais un bouton vers le feed.
+    await pumpDetail(tester, spot: testSpot);
+
+    expect(find.byType(BackButton), findsNothing);
+    expect(find.byTooltip('Back to feed'), findsOneWidget);
+    expect(find.byTooltip('Share'), findsOneWidget);
+  });
+
   testWidgets('shows a message when the spot does not exist', (tester) async {
     await pumpDetail(tester);
     expect(find.text('This spot no longer exists.'), findsOneWidget);

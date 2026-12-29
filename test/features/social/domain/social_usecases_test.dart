@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/features/social/domain/comment.dart';
 import 'package:spotshare/features/social/domain/comment_validators.dart';
+import 'package:spotshare/features/social/domain/spot_links.dart';
 import 'package:spotshare/features/social/domain/usecases/add_comment.dart';
+import 'package:spotshare/features/social/domain/usecases/share_spot.dart';
 import 'package:spotshare/features/social/domain/usecases/toggle_favorite.dart';
 import 'package:spotshare/features/spots/domain/review.dart';
 import 'package:spotshare/features/spots/domain/usecases/submit_review.dart';
@@ -81,6 +83,47 @@ void main() {
         () => SubmitReview(spots)('s1', testReview(comment: 'a' * 501)),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('SpotLinks', () {
+    test('builds the public https link of a spot', () {
+      expect(
+        SpotLinks.web('abc').toString(),
+        'https://spotshare-a403d.web.app/spot/abc',
+      );
+    });
+
+    test('builds the custom scheme link whose path is the app route', () {
+      final link = SpotLinks.app('abc');
+      expect(link.toString(), 'spotshare://app/spot/abc');
+      // go_router ne garde que le chemin : c'est la route de la fiche.
+      expect(link.path, '/spot/abc');
+    });
+  });
+
+  group('ShareSpot', () {
+    test('shares a message containing the spot link', () async {
+      final service = MockShareService();
+      when(
+        () => service.shareText(
+          any(),
+          subject: any(named: 'subject'),
+          origin: any(named: 'origin'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await ShareSpot(service)(
+        spot: testSpot,
+        message: (link) => 'Regarde $link',
+      );
+
+      verify(
+        () => service.shareText(
+          'Regarde https://spotshare-a403d.web.app/spot/${testSpot.id}',
+          subject: testSpot.title,
+        ),
+      ).called(1);
     });
   });
 }

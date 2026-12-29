@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+  Page de secours d'un lien partagé (https://spotshare-a403d.web.app/spot/<id>).
+  Affichée seulement si l'app n'a pas intercepté le lien (app non installée,
+  App Link non vérifié, iOS…). Le bouton ouvre l'app via le schéma
+  personnalisé spotshare://app/spot/<id>.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpotShare</title>
+  <style>
+    :root { color-scheme: light dark; --accent: #00897b; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+           font-family: system-ui, sans-serif; text-align: center; padding: 16px; }
+    a.button { display: inline-block; margin-top: 16px; padding: 12px 24px;
+               border-radius: 24px; background: var(--accent); color: #fff;
+               text-decoration: none; font-weight: 600; }
+    p { opacity: .75; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>SpotShare</h1>
+    <p>Un spot vous a été partagé.<br>Someone shared a spot with you.</p>
+    <a id="open" class="button" href="spotshare://app/">Ouvrir dans l'app · Open in the app</a>
+  </main>
+  <script>
+    // /spot/<id> → spotshare://app/spot/<id> (l'id est encodé par précaution).
+    const id = location.pathname.split('/').filter(Boolean)[1];
+    if (id) {
+      document.getElementById('open').href =
+        'spotshare://app/spot/' + encodeURIComponent(id);
+    }
+  </script>
+</body>
+</html>

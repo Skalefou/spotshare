@@ -5,13 +5,14 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../social/presentation/widgets/comments_sheet.dart';
 import '../../../social/presentation/widgets/favorite_button.dart';
+import '../../../social/presentation/widgets/share_spot_button.dart';
 import '../../../spots/domain/spot.dart';
 import '../../../spots/presentation/widgets/rate_spot_sheet.dart';
 import 'feed_action_button.dart';
 import 'feed_overlay_style.dart';
 
 /// Colonne d'actions à droite d'une carte du feed : favori, note,
-/// commentaires, détails. Tout se fait sans quitter le feed.
+/// commentaires, partage, détails. Tout se fait sans quitter le feed.
 class FeedActionRail extends StatelessWidget {
   const FeedActionRail({required this.spot, super.key});
 
@@ -48,6 +49,17 @@ class FeedActionRail extends StatelessWidget {
           tooltip: l10n.commentsAction,
           label: '${spot.commentCount}',
           onPressed: () => showCommentsSheet(context, spot.id),
+        ),
+        const SizedBox(height: 12),
+        FeedActionButton(
+          icon: Transform.scale(
+            scale: 1.25,
+            child: ShareSpotButton(
+              spot: spot,
+              color: FeedOverlayStyle.foreground,
+            ),
+          ),
+          label: l10n.shareAction,
         ),
         const SizedBox(height: 12),
         FeedActionButton(

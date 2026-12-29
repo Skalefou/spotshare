@@ -9,6 +9,7 @@ import '../../../../core/widgets/async_value_widget.dart';
 import '../../../auth/presentation/auth_providers.dart';
 import '../../../social/presentation/widgets/comments_sheet.dart';
 import '../../../social/presentation/widgets/favorite_button.dart';
+import '../../../social/presentation/widgets/share_spot_button.dart';
 import '../../domain/spot.dart';
 import '../spot_providers.dart';
 import '../widgets/reviews_sliver.dart';
@@ -32,7 +33,7 @@ class SpotDetailScreen extends ConsumerWidget {
     // Chargement initial, erreur ou spot introuvable : Scaffold simple
     // avec bouton retour.
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(leading: const _BackOrHomeButton()),
       body: AsyncValueWidget(
         value: spot,
         onRetry: () => ref.invalidate(spotDetailsProvider(spotId)),
@@ -74,6 +75,7 @@ class _CompactLayout extends StatelessWidget {
         slivers: [
           SliverAppBar(
             pinned: true,
+            leading: const _BackOrHomeButton(),
             expandedHeight: galleryHeight,
             title: Text(spot.title),
             actions: _actions(context, spot),
@@ -106,6 +108,7 @@ class _WideLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const _BackOrHomeButton(),
         title: Text(spot.title),
         actions: _actions(context, spot),
       ),
@@ -142,7 +145,25 @@ List<Widget> _actions(BuildContext context, Spot spot) => [
         icon: const Icon(Icons.mode_comment_outlined),
         onPressed: () => showCommentsSheet(context, spot.id),
       ),
+      ShareSpotButton(spot: spot),
     ];
+
+/// Retour arrière classique, ou « accueil » quand la fiche a été ouverte
+/// par un deep link : elle est alors seule dans la pile de navigation et
+/// il n'y a rien derrière elle.
+class _BackOrHomeButton extends StatelessWidget {
+  const _BackOrHomeButton();
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.canPop()) return const BackButton();
+    return IconButton(
+      tooltip: context.l10n.backToFeed,
+      icon: const Icon(Icons.home_outlined),
+      onPressed: () => context.go(AppRoutes.feed),
+    );
+  }
+}
 
 /// Bouton « Modifier », visible uniquement par l'auteur du spot.
 /// (Les règles Firestore refusent de toute façon l'édition aux autres.)

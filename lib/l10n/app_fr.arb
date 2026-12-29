@@ -140,5 +140,8 @@
   "clearDrawing": "Tout effacer",
   "done": "Terminé",
   "brushColor": "Couleur du pinceau",
-  "brushSize": "Épaisseur du pinceau"
+  "brushSize": "Épaisseur du pinceau",
+  "shareAction": "Partager",
+  "shareSpotMessage": "Découvre « {title} » sur SpotShare : {link}",
+  "backToFeed": "Retour au feed"
 }

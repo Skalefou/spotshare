@@ -943,6 +943,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Brush size'**
   String get brushSize;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareAction;
+
+  /// Text sent through the native share sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Check out “{title}” on SpotShare: {link}'**
+  String shareSpotMessage(String title, String link);
+
+  /// No description provided for @backToFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to feed'**
+  String get backToFeed;
 }
 
 class _AppLocalizationsDelegate

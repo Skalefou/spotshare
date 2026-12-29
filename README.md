@@ -33,7 +33,7 @@ Projet de fin de module *Flutter programmation multiplateforme*.
 | 2 bis. Carte OpenStreetMap (spots à proximité, filtre par rayon, clustering, position GPS) | ✅ |
 | 3. Fiche spot (infos, galerie carrousel + zoom plein écran, avis, note moyenne calculée côté serveur) | ✅ |
 | 4. Création et édition de spot (validation en temps réel, photo appareil/galerie + annotation au doigt, GPS ou recherche d'adresse) | ✅ |
-| 5. Social : favoris et commentaires ✅, partage externe ⏳ | 🟡 |
+| 5. Social : favoris, commentaires, partage natif (Share Sheet) et deep links vers la fiche | ✅ |
 | 6. Mode hors-ligne (base locale Drift, synchronisation différée) | ⏳ |
 
 Socle transversal : thème Material 3 clair/sombre, FR/EN avec persistance du choix, navigation adaptative téléphone / tablette.
@@ -233,8 +233,26 @@ Le dépôt est déjà relié au projet `spotshare-a403d`. Pour le relier à votr
    ```bash
    npm --prefix functions ci
    firebase functions:secrets:set GEOCODING_API_KEY   # clé Geoapify (voir plus bas)
-   firebase deploy --only firestore:rules,storage,functions
+   firebase deploy --only firestore:rules,storage,functions,hosting
    ```
+
+### Partage et deep links
+
+Le bouton **Partager** (feed et fiche) ouvre la feuille de partage native avec un lien `https://spotshare-a403d.web.app/spot/<id>` :
+
+- **Android, app installée** : le lien est un *App Link* vérifié et ouvre directement la fiche. La vérification repose sur [`hosting/public/.well-known/assetlinks.json`](hosting/public/.well-known/assetlinks.json), qui liste l'empreinte **SHA-256** du certificat de signature (clé de debug du poste de dev ; ajoutez celle de la clé release pour une build publiée).
+- **Sinon** (app absente, lien non vérifié, iOS) : Firebase Hosting affiche une petite page ([`spot.html`](hosting/public/spot.html)) avec un bouton `spotshare://app/spot/<id>`, schéma personnalisé déclaré sur Android et iOS.
+- Les *Universal Links* iOS demandent un compte Apple Developer payant (Team ID) : on s'en tient au schéma personnalisé.
+
+go_router ne garde que le chemin du lien (`/spot/<id>`), qui est exactement la route de la fiche. Si l'utilisateur n'est pas connecté, la page demandée est mémorisée (`/sign-in?from=/spot/<id>`) et rouverte après la connexion. Ouverte par un lien, la fiche est seule dans la pile : un bouton « Retour au feed » remplace la flèche retour.
+
+```bash
+firebase deploy --only hosting
+# Empreinte SHA-256 de la clé de debug (à reporter dans assetlinks.json)
+keytool -J-Duser.language=en -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android | grep SHA256
+# Tester un lien sur l'émulateur
+adb shell am start -a android.intent.action.VIEW -d "https://spotshare-a403d.web.app/spot/<id>"
+```
 
 ### Données de démonstration
 
@@ -266,11 +284,12 @@ En mode debug, l'onglet Feed vide propose un bouton **« Charger des spots de d�
 | Géolocalisation | `geolocator` | Permission, GPS et dernière position connue en secours, sur Android et iOS. |
 | Photos | `image_picker` | Appareil photo et galerie, redimensionnement natif (1600 px, JPEG 80 %). |
 | Stockage / serveur | `firebase_storage`, `cloud_functions` | Upload des photos ; appel des fonctions de géocodage. |
+| Partage | `share_plus` | Feuille de partage native Android/iOS (ancrée au bouton sur iPad). |
 | Annotation | `CustomPainter` + `dart:ui` (aucun package) | Dessin au doigt et export PNG en pleine résolution. |
 | Serveur | `firebase-functions` v2, `firebase-admin` (TypeScript, Node 22) | Logique critique hors du client (note des spots) ; secrets en Secret Manager. |
 | Tests | `mocktail`, `fake_cloud_firestore` | Mocks sans génération de code ; Firestore en mémoire pour tester les vrais mappings. |
 
-À venir : `drift`, `connectivity_plus`, `share_plus`.
+À venir : `drift`, `connectivity_plus`.
 
 ## Tests et qualité
 
@@ -282,8 +301,8 @@ npm --prefix functions test   # tests des Cloud Functions
 
 Couverture actuelle :
 
-- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition.distanceTo`), filtre de proximité et `nearbySpotsProvider`, `SaveSpot` (upload, création, édition, photos retirées) et `SpotValidators`, écriture des spots, géocodage via Cloud Function (mocks), contrôleur de dessin et export de l'image annotée, use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router, persistance des paramètres, calcul de note, compteurs et mise en forme du géocodage des Cloud Functions.
-- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), feuille de notation, feuille de commentaires, **carte** (marqueurs, clustering, aperçu au tap, permission refusée, rayon vide), **formulaire de spot** (erreurs de chaque champ, validation en temps réel, tags, publication complète de bout en bout, édition préremplie), étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
+- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition.distanceTo`), filtre de proximité et `nearbySpotsProvider`, `SaveSpot` (upload, création, édition, photos retirées) et `SpotValidators`, écriture des spots, géocodage via Cloud Function (mocks), contrôleur de dessin et export de l'image annotée, use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router (dont la conservation d'un deep link à travers la connexion), liens de partage et use case `ShareSpot`, persistance des paramètres, calcul de note, compteurs et mise en forme du géocodage des Cloud Functions.
+- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran, retour au feed après un deep link), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), **bouton partager** (message traduit, lien, erreur), feuille de notation, feuille de commentaires, **carte** (marqueurs, clustering, aperçu au tap, permission refusée, rayon vide), **formulaire de spot** (erreurs de chaque champ, validation en temps réel, tags, publication complète de bout en bout, édition préremplie), étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
 
 ## Répartition des tâches
 
