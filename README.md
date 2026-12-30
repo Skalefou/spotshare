@@ -187,6 +187,25 @@ classDiagram
     String comment
     DateTime createdAt
   }
+  class PendingSpot {
+    Spot spot
+    PendingSpotStatus status
+  }
+  class PendingPhoto {
+    String spotId
+    int position
+    String filePath
+    String contentType
+    String? uploadedUrl
+  }
+  class PendingSpotStatus {
+    <<enumeration>>
+    waiting
+    failed
+  }
+  PendingSpot *-- Spot
+  PendingSpot "1" *-- "1..*" PendingPhoto
+  PendingSpot --> PendingSpotStatus
   AuthUser "1" -- "1" UserProfile : uid
   UserProfile --> SpotCategory
   Spot --> SpotCategory
@@ -206,6 +225,14 @@ Firestore :
 | `users/{uid}/favorites` | `{spotId}` | `createdAt` (privé : seul le propriétaire lit et écrit) |
 
 Les règles de sécurité (`firestore.rules`) n'autorisent la lecture qu'aux utilisateurs connectés. Chacun ne peut créer ou modifier que ses propres documents (profil, spots, avis), avec validation des champs. L'id d'un avis est l'uid de son auteur, donc un seul avis par personne et par spot.
+
+Base locale (Drift, `core/database/app_database.dart`) :
+
+| Table | Clé | Contenu |
+|---|---|---|
+| `cached_spots` | `id` | Copie des spots Firestore, listes `photoUrls` et `tags` en JSON |
+| `pending_spots` | `id` | Spots créés sur l'appareil, pas encore publiés, avec leur `status` |
+| `pending_photos` | `spotId`, `position` | Nom du fichier de chaque photo, `uploadedUrl` une fois envoyée |
 
 ### Cloud Functions
 
