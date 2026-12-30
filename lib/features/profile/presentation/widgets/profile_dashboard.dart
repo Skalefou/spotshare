@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/l10n.dart';
 import '../../../../core/layout/breakpoints.dart';
 import '../../../spots/presentation/sync/pending_spots_section.dart';
 import '../../domain/user_profile.dart';
-import 'dashboard_section.dart';
+import 'favorite_spots_section.dart';
 import 'my_spots_section.dart';
 import 'profile_header.dart';
 
@@ -56,17 +55,12 @@ class _DashboardSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Column(
+    return const Column(
       children: [
-        const PendingSpotsSection(),
-        const MySpotsSection(),
-        const SizedBox(height: 16),
-        DashboardSection(
-          title: l10n.myFavorites,
-          icon: Icons.favorite_outline,
-          child: DashboardEmptyMessage(l10n.myFavoritesEmpty),
-        ),
+        PendingSpotsSection(),
+        MySpotsSection(),
+        SizedBox(height: 16),
+        FavoriteSpotsSection(),
       ],
     );
   }
