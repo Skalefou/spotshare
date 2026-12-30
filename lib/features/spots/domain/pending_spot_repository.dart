@@ -1,0 +1,31 @@
+import 'dart:typed_data';
+
+import 'pending_spot.dart';
+import 'spot.dart';
+import 'spot_photo.dart';
+
+/// File d'attente locale des spots à publier (« outbox »).
+///
+/// Elle survit à la fermeture de l'application. Chaque méthode de lecture
+/// est limitée à un auteur : si un autre compte se connecte sur le même
+/// téléphone, il ne publie pas les spots du précédent.
+abstract interface class PendingSpotRepository {
+  /// Spots en attente de [authorId], du plus ancien au plus récent.
+  Stream<List<PendingSpot>> watchPending(String authorId);
+
+  Future<List<PendingSpot>> getPending(String authorId);
+
+  /// `null` si le spot n'est pas (ou plus) en attente.
+  Future<PendingSpot?> find(String spotId);
+
+  Future<void> add(Spot spot, List<LocalPhoto> photos);
+
+  Future<Uint8List> readPhoto(PendingPhoto photo);
+
+  Future<void> markPhotoUploaded(PendingPhoto photo, String url);
+
+  Future<void> setStatus(String spotId, PendingSpotStatus status);
+
+  /// Retire le spot de la file et supprime ses photos de l'appareil.
+  Future<void> remove(String spotId);
+}
