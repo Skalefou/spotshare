@@ -17,4 +17,17 @@ void main() {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     semantics.dispose();
   });
+
+  testWidgets('brush sizes stay on one line on a phone', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final drawing = DrawingController();
+    addTearDown(drawing.dispose);
+    await tester.pumpApp(Scaffold(body: DrawingToolbar(drawing: drawing)));
+
+    final sizes = find.byType(IconButton);
+    expect(sizes, findsNWidgets(3));
+    expect(tester.getCenter(sizes.first).dy, tester.getCenter(sizes.last).dy);
+  });
 }
