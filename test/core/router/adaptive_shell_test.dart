@@ -6,7 +6,9 @@ import 'package:spotshare/app.dart';
 import 'package:spotshare/core/connectivity/connectivity_providers.dart';
 import 'package:spotshare/core/storage/shared_preferences_provider.dart';
 import 'package:spotshare/features/auth/presentation/auth_providers.dart';
+import 'package:spotshare/features/spots/domain/usecases/sync_pending_spots.dart';
 import 'package:spotshare/features/spots/presentation/spot_providers.dart';
+import 'package:spotshare/features/spots/presentation/sync/pending_spots_providers.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -27,6 +29,13 @@ void main() {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           connectivityServiceProvider.overrideWithValue(connectivity),
+          syncPendingSpotsProvider.overrideWithValue(
+            SyncPendingSpots(
+              FakePendingSpotRepository(),
+              MockSpotRepository(),
+              MockPhotoStorageRepository(),
+            ),
+          ),
           // Utilisateur déjà connecté : le router affiche directement le feed.
           authStateProvider.overrideWith((ref) => Stream.value(testUser)),
           recentSpotsProvider.overrideWith((ref) => Stream.value(const [])),
