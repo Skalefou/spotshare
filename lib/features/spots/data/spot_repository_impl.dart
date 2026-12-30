@@ -1,32 +1,43 @@
+import 'package:flutter/foundation.dart' show listEquals;
+
 import '../../../core/data/firestore_failure_mapper.dart';
+import '../../../core/offline/offline_first.dart';
 import '../domain/review.dart';
 import '../domain/spot.dart';
 import '../domain/spot_repository.dart';
+import 'local/spot_local_data_source.dart';
 import 'spot_remote_data_source.dart';
 
-/// Implémentation de [SpotRepository].
+/// Implémentation « offline-first » de [SpotRepository].
 ///
-/// Pour l'instant, simple délégation à Firestore (qui a déjà son propre
-/// cache hors-ligne). La base locale Drift (axe 6) viendra s'insérer ici,
-/// sans changer l'interface vue par le domaine.
+/// - Spots : affichés depuis la base locale (Drift), que Firestore met à
+///   jour en arrière-plan (voir [offlineFirst]).
+/// - Avis : lus directement dans Firestore, dont le cache intégré suffit
+///   pour relire hors-ligne les avis déjà consultés.
 class SpotRepositoryImpl implements SpotRepository {
-  SpotRepositoryImpl(this._remote);
+  SpotRepositoryImpl(this._remote, this._local);
 
   final SpotRemoteDataSource _remote;
+  final SpotLocalDataSource _local;
 
   @override
   Stream<List<Spot>> watchRecentSpots({int limit = 50}) =>
-      _remote
-          .watchRecent(limit)
-          .map((snapshot) => snapshot.value)
-          .handleError(_rethrowAsFailure);
+      offlineFirst<List<Spot>>(
+        local: _local.watchRecent(limit),
+        remote: _remote.watchRecent(limit),
+        // Le cache Firestore peut être incomplet : il complète la base
+        // locale, mais seul le serveur peut y supprimer des spots.
+        save: (snapshot) => snapshot.isFromCache
+            ? _local.save(snapshot.value)
+            : _local.replaceRecent(snapshot.value, limit: limit),
+        isEmpty: (spots) => spots.isEmpty,
+      ).distinct(listEquals).handleError(_rethrowAsFailure);
 
   @override
-  Stream<Spot?> watchSpot(String spotId) =>
-      _remote
-          .watch(spotId)
-          .map((snapshot) => snapshot.value)
-          .handleError(_rethrowAsFailure);
+  Stream<Spot?> watchSpot(String spotId) => _remote
+      .watch(spotId)
+      .map((snapshot) => snapshot.value)
+      .handleError(_rethrowAsFailure);
 
   @override
   Stream<List<Review>> watchReviews(String spotId) =>

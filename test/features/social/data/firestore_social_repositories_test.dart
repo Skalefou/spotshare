@@ -1,10 +1,13 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/features/social/data/firestore_social_repositories.dart';
+import 'package:spotshare/features/spots/data/local/spot_local_data_source.dart';
 import 'package:spotshare/features/spots/data/spot_remote_data_source.dart';
 import 'package:spotshare/features/spots/data/spot_repository_impl.dart';
 
 import '../../../helpers/fakes.dart';
+
+import '../../../helpers/test_database.dart';
 
 void main() {
   late FakeFirebaseFirestore firestore;
@@ -16,10 +19,10 @@ void main() {
 
     await repository.addFavorite('u1', 'spot-a');
     await repository.addFavorite('u1', 'spot-b');
-    expect(
-      await repository.watchFavoriteSpotIds('u1').first,
-      {'spot-a', 'spot-b'},
-    );
+    expect(await repository.watchFavoriteSpotIds('u1').first, {
+      'spot-a',
+      'spot-b',
+    });
 
     await repository.removeFavorite('u1', 'spot-a');
     expect(await repository.watchFavoriteSpotIds('u1').first, {'spot-b'});
@@ -39,7 +42,10 @@ void main() {
   });
 
   test('a review is keyed by its author and can be replaced', () async {
-    final repository = SpotRepositoryImpl(SpotRemoteDataSource(firestore));
+    final repository = SpotRepositoryImpl(
+      SpotRemoteDataSource(firestore),
+      SpotLocalDataSource(createTestDatabase()),
+    );
 
     await repository.submitReview('s1', testReview(authorId: 'u1'));
     await repository.submitReview(

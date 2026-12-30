@@ -13,8 +13,9 @@ void main() {
   Spot spot(String id, {required int day, String title = 'Spot'}) => testSpot
       .copyWith(id: id, title: title, createdAt: DateTime(2026, 12, day));
 
-  Future<List<String>> cachedIds() async =>
-      [for (final s in await local.watchRecent(50).first) s.id];
+  Future<List<String>> cachedIds() async => [
+    for (final s in await local.watchRecent(50).first) s.id,
+  ];
 
   test('watchRecent returns the newest spots first, up to the limit', () async {
     await local.save([spot('a', day: 1), spot('c', day: 3), spot('b', day: 2)]);

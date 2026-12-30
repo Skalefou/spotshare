@@ -1,9 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotshare/features/spots/data/local/spot_local_data_source.dart';
 import 'package:spotshare/features/spots/data/spot_remote_data_source.dart';
 import 'package:spotshare/features/spots/data/spot_repository_impl.dart';
 import 'package:spotshare/features/spots/domain/spot_category.dart';
+
+import '../../../helpers/test_database.dart';
 
 void main() {
   late FakeFirebaseFirestore firestore;
@@ -11,28 +14,30 @@ void main() {
 
   setUp(() {
     firestore = FakeFirebaseFirestore();
-    repository = SpotRepositoryImpl(SpotRemoteDataSource(firestore));
+    repository = SpotRepositoryImpl(
+      SpotRemoteDataSource(firestore),
+      SpotLocalDataSource(createTestDatabase()),
+    );
   });
 
   Map<String, Object?> spotData({
     String title = 'Belvédère',
     String category = 'viewpoint',
     DateTime? createdAt,
-  }) =>
-      {
-        'title': title,
-        'description': 'Vue sur Paris',
-        'category': category,
-        'address': 'Parc de Belleville',
-        'location': const GeoPoint(48.87, 2.38),
-        'photoUrls': ['https://example.com/a.jpg'],
-        'tags': ['gratuit'],
-        'authorId': 'u1',
-        'authorName': 'Ada',
-        'ratingSum': 8,
-        'ratingCount': 2,
-        'createdAt': Timestamp.fromDate(createdAt ?? DateTime(2026, 11, 1)),
-      };
+  }) => {
+    'title': title,
+    'description': 'Vue sur Paris',
+    'category': category,
+    'address': 'Parc de Belleville',
+    'location': const GeoPoint(48.87, 2.38),
+    'photoUrls': ['https://example.com/a.jpg'],
+    'tags': ['gratuit'],
+    'authorId': 'u1',
+    'authorName': 'Ada',
+    'ratingSum': 8,
+    'ratingCount': 2,
+    'createdAt': Timestamp.fromDate(createdAt ?? DateTime(2026, 11, 1)),
+  };
 
   test('watchSpot maps every Firestore field to the entity', () async {
     await firestore.collection('spots').doc('s1').set(spotData());
@@ -66,8 +71,10 @@ void main() {
   });
 
   test('watchReviews maps reviews and ignores invalid ratings', () async {
-    final reviews =
-        firestore.collection('spots').doc('s1').collection('reviews');
+    final reviews = firestore
+        .collection('spots')
+        .doc('s1')
+        .collection('reviews');
     await reviews.doc('u1').set({
       'authorName': 'Ada',
       'rating': 5,

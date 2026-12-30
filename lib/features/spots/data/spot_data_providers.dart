@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/data/firebase_providers.dart';
+import '../../../core/database/app_database_provider.dart';
 import '../domain/geocoding_repository.dart';
 import '../domain/photo_picker.dart';
 import '../domain/photo_storage_repository.dart';
@@ -9,6 +10,7 @@ import 'cloud_functions_geocoding_repository.dart';
 import 'firebase_photo_storage_repository.dart';
 import 'image_picker_photo_picker.dart';
 import 'demo_spot_seeder.dart';
+import 'local/spot_local_data_source.dart';
 import 'spot_remote_data_source.dart';
 import 'spot_repository_impl.dart';
 
@@ -17,6 +19,7 @@ part 'spot_data_providers.g.dart';
 @Riverpod(keepAlive: true)
 SpotRepository spotRepository(Ref ref) => SpotRepositoryImpl(
       SpotRemoteDataSource(ref.watch(firebaseFirestoreProvider)),
+      SpotLocalDataSource(ref.watch(appDatabaseProvider)),
     );
 
 /// Outil de développement (mode debug uniquement).
