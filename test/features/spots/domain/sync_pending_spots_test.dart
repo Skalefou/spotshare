@@ -111,6 +111,47 @@ void main() {
     expect(pending.all.single.status, PendingSpotStatus.failed);
   });
 
+  test('an edit updates the spot, then deletes the removed photos', () async {
+    whenUpload().thenAnswer((_) async => 'https://storage/new.jpg');
+    when(() => spots.updateSpot(any())).thenAnswer((_) async {});
+    when(() => storage.delete(any())).thenThrow(const NetworkFailure());
+    await sync.enqueueEdit(
+      testSpot,
+      [const RemotePhoto('https://storage/kept.jpg'), LocalPhoto(tinyPng)],
+      removedPhotoUrls: ['https://storage/removed.jpg'],
+    );
+
+    // Même si la suppression de la photo échoue, la modification est faite.
+    expect(await sync('uid-1'), 1);
+
+    final updated =
+        verify(() => spots.updateSpot(captureAny())).captured.single as Spot;
+    expect(updated.photoUrls, [
+      'https://storage/kept.jpg',
+      'https://storage/new.jpg',
+    ]);
+    verify(() => storage.delete('https://storage/removed.jpg')).called(1);
+    verifyNever(() => spots.createSpot(any()));
+    expect(pending.all, isEmpty);
+  });
+
+  test('an edit made during a sync is not lost', () async {
+    final update = Completer<void>();
+    when(() => spots.updateSpot(any())).thenAnswer((_) => update.future);
+    await sync.enqueueEdit(testSpot, const [], removedPhotoUrls: const []);
+
+    final running = sync('uid-1');
+    final secondEdit = sync.enqueueEdit(
+      testSpot.copyWith(title: 'Second edit'),
+      const [],
+      removedPhotoUrls: const [],
+    );
+    update.complete();
+    await Future.wait([running, secondEdit]);
+
+    expect(pending.all.single.spot.title, 'Second edit');
+  });
+
   test('two simultaneous syncs publish the spot only once', () async {
     final upload = Completer<String>();
     whenUpload().thenAnswer((_) => upload.future);

@@ -2,10 +2,12 @@ import '../../../../core/error/failure.dart';
 import '../pending_spot.dart';
 import '../pending_spot_repository.dart';
 import '../photo_storage_repository.dart';
+import '../spot.dart';
+import '../spot_photo.dart';
 import '../spot_repository.dart';
 
-/// Publie les spots de la file d'attente : envoi des photos, création du
-/// document, puis retrait de la file.
+/// Publie les spots de la file d'attente : envoi des photos, création ou
+/// mise à jour du document, puis retrait de la file.
 ///
 /// Une seule instance dans l'application : elle garantit qu'un même spot
 /// n'est jamais envoyé deux fois en parallèle (voir [_oneAtATime]).
@@ -48,14 +50,49 @@ class SyncPendingSpots {
     if (pending != null) await _publish(pending);
   });
 
+  /// Met en file la modification d'un spot publié.
+  ///
+  /// Attend la fin d'un envoi en cours : sinon, celui-ci retirerait de la
+  /// file la nouvelle modification en croyant retirer la sienne.
+  Future<void> enqueueEdit(
+    Spot spot,
+    List<SpotPhoto> photos, {
+    required List<String> removedPhotoUrls,
+  }) => _oneAtATime(
+    () => _pending.add(
+      spot,
+      photos,
+      isEdit: true,
+      removedPhotoUrls: removedPhotoUrls,
+    ),
+  );
+
   Future<void> _publish(PendingSpot pending) async {
     final spot = pending.spot;
     final photoUrls = <String>[];
     for (final photo in pending.photos) {
       photoUrls.add(photo.uploadedUrl ?? await _upload(photo, spot.authorId));
     }
-    await _spots.createSpot(spot.copyWith(photoUrls: photoUrls));
+    final complete = spot.copyWith(photoUrls: photoUrls);
+    if (pending.isEdit) {
+      await _spots.updateSpot(complete);
+    } else {
+      await _spots.createSpot(complete);
+    }
     await _pending.remove(spot.id);
+    // En dernier : un échec ici laisse au pire un fichier inutilisé, il ne
+    // doit pas faire échouer la publication.
+    for (final url in pending.removedPhotoUrls) {
+      await _deleteQuietly(url);
+    }
+  }
+
+  Future<void> _deleteQuietly(String url) async {
+    try {
+      await _photos.delete(url);
+    } on Object {
+      // Photo orpheline : sans conséquence pour l'utilisateur.
+    }
   }
 
   Future<String> _upload(PendingPhoto photo, String authorId) async {
