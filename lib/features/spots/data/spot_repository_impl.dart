@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show listEquals;
 
 import '../../../core/data/firestore_failure_mapper.dart';
+import '../../../core/data/firestore_write.dart';
 import '../../../core/offline/offline_first.dart';
 import '../../../core/offline/remote_snapshot.dart';
 import '../domain/review.dart';
@@ -82,13 +83,8 @@ class SpotRepositoryImpl implements SpotRepository {
   Future<void> updateSpot(Spot spot) => _guard(() => _remote.update(spot));
 
   @override
-  Future<void> submitReview(String spotId, Review review) async {
-    try {
-      await _remote.setReview(spotId, review);
-    } on Object catch (error) {
-      throw mapFirestoreError(error);
-    }
-  }
+  Future<void> submitReview(String spotId, Review review) =>
+      writeWithoutBlocking(() => _remote.setReview(spotId, review));
 
   static Future<void> _guard(Future<void> Function() action) async {
     try {
