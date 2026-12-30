@@ -322,7 +322,7 @@ L'APK de release est signé avec la clé de debug, ce qui suffit pour l'installe
 
 ### Connexion Google sur iOS
 
-Elle n'est pas encore configurée : il faut ajouter dans `ios/Runner/Info.plist` l'identifiant client iOS (`GIDClientID`) et son schéma d'URL inversé (`CFBundleURLSchemes`), disponibles dans la console Firebase. La connexion par e-mail n'est pas concernée.
+`ios/Runner/Info.plist` contient l'identifiant client iOS (`GIDClientID`, le même que `iosClientId` dans `lib/firebase_options.dart`) et sa version inversée dans `CFBundleURLSchemes`. Si vous reliez l'application à un autre projet Firebase, remplacez ces deux valeurs : sans elles, l'application plante à l'ouverture de la connexion Google.
 
 Les fichiers générés (`*.g.dart`, `*.freezed.dart`, traductions) sont versionnés : le projet compile sans passer par `build_runner`.
 
