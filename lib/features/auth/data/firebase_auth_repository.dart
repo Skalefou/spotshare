@@ -18,7 +18,8 @@ class FirebaseAuthRepository implements AuthRepository {
   final GoogleSignIn _googleSignIn;
 
   /// google_sign_in v7 doit être initialisé une seule fois avant usage.
-  /// Sur Android, l'identifiant client est lu dans google-services.json.
+  /// L'identifiant client est lu dans google-services.json (Android) ou
+  /// Info.plist (iOS).
   Future<void>? _googleInit;
   Future<void> _ensureGoogleInit() =>
       _googleInit ??= _googleSignIn.initialize();
