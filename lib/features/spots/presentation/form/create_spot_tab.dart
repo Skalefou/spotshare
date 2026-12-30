@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/snackbars.dart';
+import '../../domain/usecases/save_spot.dart';
 import 'spot_form_screen.dart';
 
 /// Onglet « Créer ». Après publication, le formulaire est remis à zéro
@@ -26,10 +27,10 @@ class _CreateSpotTabState extends State<CreateSpotTab> {
     super.dispose();
   }
 
-  void _onSaved(String spotId) {
+  void _onSaved(SavedSpot saved) {
     showInfoSnackBar(context, context.l10n.spotPublished);
     _generation.value++;
-    context.push(AppRoutes.spot(spotId));
+    context.push(AppRoutes.spot(saved.id));
   }
 
   @override

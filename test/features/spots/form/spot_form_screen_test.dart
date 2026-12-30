@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:spotshare/core/connectivity/connectivity_providers.dart';
 import 'package:spotshare/features/auth/presentation/auth_providers.dart';
 import 'package:spotshare/features/map/domain/location_repository.dart';
 import 'package:spotshare/features/map/presentation/map_providers.dart';
@@ -55,10 +56,16 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpApp(
-      SpotFormScreen(existing: existing, onSaved: (id) => savedId = id),
+      SpotFormScreen(existing: existing, onSaved: (saved) => savedId = saved.id),
       overrides: [
         spotRepositoryProvider.overrideWithValue(spots),
         photoStorageRepositoryProvider.overrideWithValue(storage),
+        pendingSpotRepositoryProvider.overrideWithValue(
+          FakePendingSpotRepository(),
+        ),
+        connectivityServiceProvider.overrideWithValue(
+          FakeConnectivityService(),
+        ),
         geocodingRepositoryProvider.overrideWithValue(geocoding),
         photoPickerProvider.overrideWithValue(FakePhotoPicker()),
         locationRepositoryProvider.overrideWithValue(location),

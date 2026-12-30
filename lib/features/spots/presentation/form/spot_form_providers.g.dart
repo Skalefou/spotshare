@@ -48,7 +48,7 @@ final class SaveSpotProvider
   }
 }
 
-String _$saveSpotHash() => r'd28e6adee31bf0cd68f25be4d816d9565cfa096a';
+String _$saveSpotHash() => r'a66fbb6ef46d35e573047b79c831d64890a43a9a';
 
 /// Résultats de recherche d'adresse pour [query] (une instance par texte
 /// saisi, libérée automatiquement quand la feuille se ferme).
@@ -185,7 +185,7 @@ final class SaveSpotControllerProvider
 }
 
 String _$saveSpotControllerHash() =>
-    r'84070b008e9a6bd8c8819d1b3981723a5b3568e6';
+    r'1996afbb69a6b2432f213c572f7b80777970b24d';
 
 /// Enregistrement du formulaire (création si [spotId] est `null`).
 

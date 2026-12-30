@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/connectivity/connectivity_providers.dart';
 import '../../../../core/riverpod/ref_extensions.dart';
 import '../../../profile/presentation/profile_providers.dart';
 import '../../data/spot_data_providers.dart';
@@ -7,6 +8,7 @@ import '../../domain/geocoding_repository.dart';
 import '../../domain/spot.dart';
 import '../../domain/spot_draft.dart';
 import '../../domain/usecases/save_spot.dart';
+import '../sync/pending_spots_providers.dart';
 
 part 'spot_form_providers.g.dart';
 
@@ -14,6 +16,9 @@ part 'spot_form_providers.g.dart';
 SaveSpot saveSpot(Ref ref) => SaveSpot(
   ref.watch(spotRepositoryProvider),
   ref.watch(photoStorageRepositoryProvider),
+  ref.watch(pendingSpotRepositoryProvider),
+  ref.watch(syncPendingSpotsProvider),
+  ref.watch(connectivityServiceProvider),
 );
 
 /// Résultats de recherche d'adresse pour [query] (une instance par texte
@@ -30,14 +35,14 @@ class SaveSpotController extends _$SaveSpotController {
   @override
   FutureOr<void> build(String? spotId) {}
 
-  /// Retourne l'id du spot enregistré, ou `null` en cas d'échec
+  /// Retourne le spot enregistré, ou `null` en cas d'échec
   /// (l'erreur est alors dans `state`).
-  Future<String?> save(SpotDraft draft, {Spot? existing}) async {
+  Future<SavedSpot?> save(SpotDraft draft, {Spot? existing}) async {
     state = const AsyncLoading();
-    String? savedId;
+    SavedSpot? saved;
     final result = await AsyncValue.guard(() async {
       final author = await ref.readFuture(currentAuthorProvider.future);
-      savedId = await ref.read(saveSpotProvider)(
+      saved = await ref.read(saveSpotProvider)(
         draft: draft,
         authorId: author.uid,
         authorName: author.name,
@@ -46,6 +51,6 @@ class SaveSpotController extends _$SaveSpotController {
     });
     if (!ref.mounted) return null;
     state = result;
-    return result.hasError ? null : savedId;
+    return result.hasError ? null : saved;
   }
 }
