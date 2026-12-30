@@ -276,9 +276,9 @@ La note moyenne n'est pas stockée : elle est dérivée (`ratingSum / ratingCoun
 
 ### Prérequis
 
-- Flutter **3.50+** (Dart 3.13+) : `flutter --version`
+- Flutter **3.50+** (Dart 3.13.7+) : `flutter --version`, puis `flutter upgrade` si besoin
 - Android Studio avec Android SDK, *cmdline-tools* et un émulateur (image **Google Play**, requise pour la connexion Google), ou un téléphone Android en mode développeur
-- Pour iOS : un Mac avec Xcode
+- Pour iOS (15.0 minimum) : un Mac avec Xcode
 - Node.js 20+ et Firebase CLI : `npm i -g firebase-tools`
 - FlutterFire CLI : `dart pub global activate flutterfire_cli`
 
@@ -301,6 +301,28 @@ dart run build_runner build -d
 # 4. Lancer l'application
 flutter run
 ```
+
+Au premier build Android, Gradle télécharge les composants manquants du SDK (NDK, CMake, plateformes) : prévoir une bonne connexion et environ 3 Go.
+
+### Sur un appareil physique
+
+- **Android** : activez le débogage USB, branchez le téléphone, puis `flutter run`.
+- **iOS** : ouvrez `ios/Runner.xcworkspace` dans Xcode, choisissez votre compte dans *Runner > Signing & Capabilities > Team*, puis `flutter run`.
+
+`flutter devices` liste les appareils détectés. Pour une démo fluide, utilisez le mode release : `flutter run --release`.
+
+### Générer l'application
+
+```bash
+flutter build apk --release    # build/app/outputs/flutter-apk/app-release.apk
+flutter build ipa --release    # nécessite un compte Apple Developer
+```
+
+L'APK de release est signé avec la clé de debug, ce qui suffit pour l'installer à la main. Une publication sur le Play Store demanderait une clé dédiée.
+
+### Connexion Google sur iOS
+
+Elle n'est pas encore configurée : il faut ajouter dans `ios/Runner/Info.plist` l'identifiant client iOS (`GIDClientID`) et son schéma d'URL inversé (`CFBundleURLSchemes`), disponibles dans la console Firebase. La connexion par e-mail n'est pas concernée.
 
 Les fichiers générés (`*.g.dart`, `*.freezed.dart`, traductions) sont versionnés : le projet compile sans passer par `build_runner`.
 
@@ -343,6 +365,15 @@ adb shell am start -a android.intent.action.VIEW -d "https://spotshare-a403d.web
 ### Données de démonstration
 
 En mode debug, l'onglet Feed vide propose un bouton **« Charger des spots de démo »** qui insère 5 spots parisiens avec un avis chacun. Le bouton est absent des builds release (`kDebugMode`).
+
+### Essayer le mode hors-ligne
+
+1. Avec du réseau, connectez-vous et parcourez le feed : les spots et leurs photos sont enregistrés sur l'appareil.
+2. Activez le mode avion : un bandeau « Hors ligne » s'affiche, le feed et les fiches restent consultables.
+3. Créez un spot avec une photo : il apparaît dans le profil, « En attente de publication ».
+4. Désactivez le mode avion en gardant l'application ouverte : le spot est publié automatiquement et quitte la liste.
+
+Pour tester l'envoi application fermée, passez-la en arrière-plan avant l'étape 4. Le système choisit le moment de l'envoi, qui n'est donc pas immédiat.
 
 ## Variables d'environnement et secrets
 
