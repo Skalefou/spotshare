@@ -28,7 +28,6 @@ void main() {
     connectivity = FakeConnectivityService();
     saveSpot = SaveSpot(
       spots,
-      storage,
       pending,
       SyncPendingSpots(pending, spots, storage),
       connectivity,
@@ -136,19 +135,23 @@ void main() {
       expect(pending.all, hasLength(1));
     });
 
-    test('refuses to edit a spot instead of waiting forever', () async {
+    test('keeps an edit on the device, with the photos to delete', () async {
       connectivity.online = false;
 
-      await expectLater(
-        saveSpot(
-          draft: draft(photos: [const RemotePhoto('https://e.com/1.jpg')]),
-          authorId: 'uid-1',
-          authorName: 'Ada',
-          existing: testSpot,
-        ),
-        throwsA(isA<NetworkFailure>()),
+      final saved = await saveSpot(
+        draft: draft(photos: [const RemotePhoto('https://example.com/1.jpg')]),
+        authorId: 'uid-1',
+        authorName: 'Ada',
+        existing: testSpot, // photos 1.jpg et 2.jpg
       );
+
+      expect(saved, (id: testSpot.id, isPending: true));
+      final edit = pending.all.single;
+      expect(edit.isEdit, isTrue);
+      expect(edit.spot.title, 'Mon spot');
+      expect(edit.removedPhotoUrls, ['https://example.com/2.jpg']);
       verifyNever(() => spots.updateSpot(any()));
+      verifyNever(() => storage.delete(any())); // rien avant la publication
     });
   });
 

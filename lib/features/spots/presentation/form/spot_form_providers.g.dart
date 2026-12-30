@@ -48,7 +48,7 @@ final class SaveSpotProvider
   }
 }
 
-String _$saveSpotHash() => r'a66fbb6ef46d35e573047b79c831d64890a43a9a';
+String _$saveSpotHash() => r'ca7ce59bfa2db83327274ab922b4f520984b3b85';
 
 /// Résultats de recherche d'adresse pour [query] (une instance par texte
 /// saisi, libérée automatiquement quand la feuille se ferme).

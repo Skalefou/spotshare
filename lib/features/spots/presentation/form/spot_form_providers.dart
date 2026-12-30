@@ -15,7 +15,6 @@ part 'spot_form_providers.g.dart';
 @riverpod
 SaveSpot saveSpot(Ref ref) => SaveSpot(
   ref.watch(spotRepositoryProvider),
-  ref.watch(photoStorageRepositoryProvider),
   ref.watch(pendingSpotRepositoryProvider),
   ref.watch(syncPendingSpotsProvider),
   ref.watch(connectivityServiceProvider),
