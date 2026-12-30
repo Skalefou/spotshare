@@ -14,6 +14,7 @@ import '../widgets/spot_image.dart';
 class PhotosFormField extends FormField<List<SpotPhoto>> {
   PhotosFormField({super.initialValue, super.onSaved, super.key})
     : super(
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: (photos) => (photos == null || photos.isEmpty) ? '' : null,
         builder: (field) => _PhotosFieldBody(field: field),
       );

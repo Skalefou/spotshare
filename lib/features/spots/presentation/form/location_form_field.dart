@@ -15,6 +15,7 @@ import 'address_search_sheet.dart';
 class LocationFormField extends FormField<Place> {
   LocationFormField({super.initialValue, super.onSaved, super.key})
     : super(
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: (value) => value == null ? '' : null,
         builder: (field) => _LocationFieldBody(field: field),
       );

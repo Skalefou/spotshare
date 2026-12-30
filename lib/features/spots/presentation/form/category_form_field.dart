@@ -8,6 +8,7 @@ import '../spot_category_ui.dart';
 class CategoryFormField extends FormField<SpotCategory> {
   CategoryFormField({super.initialValue, super.onSaved, super.key})
     : super(
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: (value) => value == null ? '' : null,
         builder: (field) {
           final l10n = AppLocalizations.of(field.context);
