@@ -192,6 +192,62 @@ final class PendingSpotRepositoryProvider
 String _$pendingSpotRepositoryHash() =>
     r'20464da4f7b4de636d60fa35230db2da9c56c861';
 
+/// Fourni dans `main.dart`, comme `sharedPreferencesProvider` : il a besoin
+/// du point d'entrée de la tâche de fond.
+
+@ProviderFor(backgroundSyncScheduler)
+final backgroundSyncSchedulerProvider = BackgroundSyncSchedulerProvider._();
+
+/// Fourni dans `main.dart`, comme `sharedPreferencesProvider` : il a besoin
+/// du point d'entrée de la tâche de fond.
+
+final class BackgroundSyncSchedulerProvider
+    extends
+        $FunctionalProvider<
+          BackgroundSyncScheduler,
+          BackgroundSyncScheduler,
+          BackgroundSyncScheduler
+        >
+    with $Provider<BackgroundSyncScheduler> {
+  /// Fourni dans `main.dart`, comme `sharedPreferencesProvider` : il a besoin
+  /// du point d'entrée de la tâche de fond.
+  BackgroundSyncSchedulerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'backgroundSyncSchedulerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$backgroundSyncSchedulerHash();
+
+  @$internal
+  @override
+  $ProviderElement<BackgroundSyncScheduler> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  BackgroundSyncScheduler create(Ref ref) {
+    return backgroundSyncScheduler(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BackgroundSyncScheduler value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BackgroundSyncScheduler>(value),
+    );
+  }
+}
+
+String _$backgroundSyncSchedulerHash() =>
+    r'60a07b0ec2c08abe34d3769aaa23eb3a799125b2';
+
 @ProviderFor(geocodingRepository)
 final geocodingRepositoryProvider = GeocodingRepositoryProvider._();
 

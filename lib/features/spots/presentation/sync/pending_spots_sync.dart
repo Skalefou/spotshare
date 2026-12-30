@@ -19,13 +19,20 @@ part 'pending_spots_sync.g.dart';
 /// - quand l'application repasse au premier plan (le système ne signale
 ///   pas les changements de réseau à une application en arrière-plan).
 ///
+/// Quand l'application passe en arrière-plan, le relais est donné à une
+/// tâche de fond du système ; elle est annulée au retour, pour ne pas
+/// envoyer deux fois le même spot.
+///
 /// L'état est `AsyncLoading` pendant l'envoi : l'interface s'en sert pour
 /// afficher la progression.
 @Riverpod(keepAlive: true)
 class PendingSpotsSync extends _$PendingSpotsSync {
   @override
   Future<void> build() async {
-    final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+    final lifecycle = AppLifecycleListener(
+      onHide: _scheduleInBackground,
+      onResume: _resume,
+    );
     ref.onDispose(lifecycle.dispose);
 
     final uid = ref.watch(authStateProvider.select((s) => s.value?.uid));
@@ -34,6 +41,25 @@ class PendingSpotsSync extends _$PendingSpotsSync {
     );
     if (uid == null || !isOnline) return;
     await ref.watch(syncPendingSpotsProvider)(uid);
+  }
+
+  Future<void> _scheduleInBackground() async {
+    final uid = ref.read(authStateProvider).value?.uid;
+    if (uid == null) return;
+    final scheduler = ref.read(backgroundSyncSchedulerProvider);
+    final pending = await ref
+        .read(pendingSpotRepositoryProvider)
+        .getPending(uid);
+    if (pending.any((p) => p.status == PendingSpotStatus.waiting)) {
+      await scheduler.schedule();
+    }
+  }
+
+  Future<void> _resume() async {
+    await ref.read(backgroundSyncSchedulerProvider).cancel();
+    if (!ref.mounted) return;
+    ref.read(pendingSpotRepositoryProvider).refresh();
+    ref.invalidateSelf();
   }
 
   /// Remet un spot refusé dans la file et relance l'envoi.

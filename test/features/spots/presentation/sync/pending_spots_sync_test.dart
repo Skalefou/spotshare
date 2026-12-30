@@ -17,6 +17,7 @@ void main() {
   late FakePendingSpotRepository pending;
   late FakeConnectivityService connectivity;
   late MockSpotRepository spots;
+  late FakeBackgroundSyncScheduler background;
 
   setUpAll(registerFallbacks);
 
@@ -25,6 +26,7 @@ void main() {
     pending = FakePendingSpotRepository();
     connectivity = FakeConnectivityService(online: false);
     spots = MockSpotRepository();
+    background = FakeBackgroundSyncScheduler();
     when(() => spots.createSpot(any())).thenAnswer((_) async {});
     await pending.add(testSpot, const []);
   });
@@ -36,6 +38,7 @@ void main() {
         authStateProvider.overrideWith((ref) => Stream.value(user)),
         pendingSpotRepositoryProvider.overrideWithValue(pending),
         spotRepositoryProvider.overrideWithValue(spots),
+        backgroundSyncSchedulerProvider.overrideWithValue(background),
         photoStorageRepositoryProvider.overrideWithValue(
           MockPhotoStorageRepository(),
         ),
@@ -88,6 +91,38 @@ void main() {
     await pumpEventQueue();
 
     expect(pending.all, isEmpty);
+  });
+
+  test('hands over to a background task while the app is hidden', () async {
+    startSync(); // hors-ligne, un spot en attente
+    await pumpEventQueue();
+    final binding = TestWidgetsFlutterBinding.instance
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await pumpEventQueue();
+    expect(background.isScheduled, isTrue);
+
+    binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpEventQueue();
+    expect(background.isScheduled, isFalse);
+  });
+
+  test('schedules nothing when the queue is empty', () async {
+    await pending.remove(testSpot.id);
+    startSync();
+    await pumpEventQueue();
+    TestWidgetsFlutterBinding.instance
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await pumpEventQueue();
+
+    expect(background.isScheduled, isFalse);
+    TestWidgetsFlutterBinding.instance
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpEventQueue();
   });
 
   test('retry sends a rejected spot again', () async {

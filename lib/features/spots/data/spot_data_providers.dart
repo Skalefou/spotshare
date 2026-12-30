@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/data/firebase_providers.dart';
 import '../../../core/database/app_database_provider.dart';
+import '../domain/background_sync_scheduler.dart';
 import '../domain/geocoding_repository.dart';
 import '../domain/pending_spot_repository.dart';
 import '../domain/photo_picker.dart';
@@ -51,6 +52,12 @@ PendingSpotRepository pendingSpotRepository(Ref ref) =>
       ref.watch(appDatabaseProvider),
       PendingPhotoFiles(_pendingPhotosDirectory),
     );
+
+/// Fourni dans `main.dart`, comme `sharedPreferencesProvider` : il a besoin
+/// du point d'entrée de la tâche de fond.
+@Riverpod(keepAlive: true)
+BackgroundSyncScheduler backgroundSyncScheduler(Ref ref) =>
+    throw UnimplementedError('overridden in main.dart');
 
 /// Dossier privé de l'application, que le système ne vide jamais
 /// (contrairement au dossier temporaire ou au cache).

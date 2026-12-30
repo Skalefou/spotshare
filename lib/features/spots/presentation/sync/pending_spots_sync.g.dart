@@ -17,6 +17,10 @@ part of 'pending_spots_sync.dart';
 /// - quand l'application repasse au premier plan (le système ne signale
 ///   pas les changements de réseau à une application en arrière-plan).
 ///
+/// Quand l'application passe en arrière-plan, le relais est donné à une
+/// tâche de fond du système ; elle est annulée au retour, pour ne pas
+/// envoyer deux fois le même spot.
+///
 /// L'état est `AsyncLoading` pendant l'envoi : l'interface s'en sert pour
 /// afficher la progression.
 
@@ -32,6 +36,10 @@ final pendingSpotsSyncProvider = PendingSpotsSyncProvider._();
 /// - quand l'application repasse au premier plan (le système ne signale
 ///   pas les changements de réseau à une application en arrière-plan).
 ///
+/// Quand l'application passe en arrière-plan, le relais est donné à une
+/// tâche de fond du système ; elle est annulée au retour, pour ne pas
+/// envoyer deux fois le même spot.
+///
 /// L'état est `AsyncLoading` pendant l'envoi : l'interface s'en sert pour
 /// afficher la progression.
 final class PendingSpotsSyncProvider
@@ -44,6 +52,10 @@ final class PendingSpotsSyncProvider
   /// - dès que le réseau revient ;
   /// - quand l'application repasse au premier plan (le système ne signale
   ///   pas les changements de réseau à une application en arrière-plan).
+  ///
+  /// Quand l'application passe en arrière-plan, le relais est donné à une
+  /// tâche de fond du système ; elle est annulée au retour, pour ne pas
+  /// envoyer deux fois le même spot.
   ///
   /// L'état est `AsyncLoading` pendant l'envoi : l'interface s'en sert pour
   /// afficher la progression.
@@ -66,7 +78,7 @@ final class PendingSpotsSyncProvider
   PendingSpotsSync create() => PendingSpotsSync();
 }
 
-String _$pendingSpotsSyncHash() => r'8b6ef902789766a04cb4ca9e360b8418a96a115d';
+String _$pendingSpotsSyncHash() => r'39c8cf4a17109db7709e23cd9a75b8e57c53f7d0';
 
 /// Synchronisation automatique des spots en attente.
 ///
@@ -76,6 +88,10 @@ String _$pendingSpotsSyncHash() => r'8b6ef902789766a04cb4ca9e360b8418a96a115d';
 /// - dès que le réseau revient ;
 /// - quand l'application repasse au premier plan (le système ne signale
 ///   pas les changements de réseau à une application en arrière-plan).
+///
+/// Quand l'application passe en arrière-plan, le relais est donné à une
+/// tâche de fond du système ; elle est annulée au retour, pour ne pas
+/// envoyer deux fois le même spot.
 ///
 /// L'état est `AsyncLoading` pendant l'envoi : l'interface s'en sert pour
 /// afficher la progression.
