@@ -983,6 +983,36 @@ abstract class AppLocalizations {
   /// **'Spot saved. It will be published once you\'re back online.'**
   String get spotSavedOffline;
 
+  /// No description provided for @spotEditSavedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved. They will be published once you\'re back online.'**
+  String get spotEditSavedOffline;
+
+  /// No description provided for @pendingEditWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes will be sent once you\'re online'**
+  String get pendingEditWaiting;
+
+  /// No description provided for @pendingEditDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get pendingEditDiscard;
+
+  /// No description provided for @discardPendingEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard these changes?'**
+  String get discardPendingEditTitle;
+
+  /// No description provided for @discardPendingEditMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The published spot will stay as it is.'**
+  String get discardPendingEditMessage;
+
   /// No description provided for @pendingSpotsTitle.
   ///
   /// In en, this message translates to:

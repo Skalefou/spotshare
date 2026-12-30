@@ -506,6 +506,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Spot enregistré. Il sera publié au retour du réseau.';
 
   @override
+  String get spotEditSavedOffline =>
+      'Modifications enregistrées. Elles seront publiées au retour du réseau.';
+
+  @override
+  String get pendingEditWaiting => 'Modifications envoyées au retour du réseau';
+
+  @override
+  String get pendingEditDiscard => 'Abandonner les modifications';
+
+  @override
+  String get discardPendingEditTitle => 'Abandonner ces modifications ?';
+
+  @override
+  String get discardPendingEditMessage => 'Le spot publié restera tel quel.';
+
+  @override
   String get pendingSpotsTitle => 'En attente de publication';
 
   @override

@@ -503,6 +503,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Spot saved. It will be published once you\'re back online.';
 
   @override
+  String get spotEditSavedOffline =>
+      'Changes saved. They will be published once you\'re back online.';
+
+  @override
+  String get pendingEditWaiting => 'Changes will be sent once you\'re online';
+
+  @override
+  String get pendingEditDiscard => 'Discard changes';
+
+  @override
+  String get discardPendingEditTitle => 'Discard these changes?';
+
+  @override
+  String get discardPendingEditMessage =>
+      'The published spot will stay as it is.';
+
+  @override
   String get pendingSpotsTitle => 'Waiting to be published';
 
   @override
