@@ -38,11 +38,15 @@ class _PendingSpotsCard extends ConsumerWidget {
   Future<void> _discard(
     BuildContext context,
     WidgetRef ref,
-    String spotId,
+    PendingSpot pending,
   ) async {
     // Lu avant l'attente : le widget peut disparaître pendant le dialogue.
     final sync = ref.read(pendingSpotsSyncProvider.notifier);
-    if (await showDiscardPendingSpotDialog(context)) await sync.discard(spotId);
+    final confirmed = await showDiscardPendingSpotDialog(
+      context,
+      isEdit: pending.isEdit,
+    );
+    if (confirmed) await sync.discard(pending.spot.id);
   }
 
   @override
@@ -89,7 +93,7 @@ class _PendingSpotsCard extends ConsumerWidget {
                           .read(pendingSpotsSyncProvider.notifier)
                           .retry(pending.spot.id)
                     : null,
-                onDiscard: () => _discard(context, ref, pending.spot.id),
+                onDiscard: () => _discard(context, ref, pending),
               ),
           ],
         ),

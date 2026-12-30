@@ -89,6 +89,19 @@ void main() {
     expect(pending.all, isEmpty);
   });
 
+  testWidgets('a pending edit has its own wording', (tester) async {
+    await pending.add(testSpot, const [], isEdit: true);
+    await pumpSection(tester);
+
+    expect(
+      find.text("Changes will be sent once you're online"),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Discard changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard these changes?'), findsOneWidget);
+  });
+
   testWidgets('deleting asks for confirmation first', (tester) async {
     await pending.add(testSpot, const []);
     await pumpSection(tester);

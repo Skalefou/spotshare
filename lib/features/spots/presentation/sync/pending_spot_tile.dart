@@ -47,6 +47,8 @@ class PendingSpotTile extends StatelessWidget {
           child: Text(switch (pending.status) {
             PendingSpotStatus.failed => l10n.pendingSpotFailed,
             PendingSpotStatus.waiting when isSending => l10n.pendingSpotSending,
+            PendingSpotStatus.waiting when pending.isEdit =>
+              l10n.pendingEditWaiting,
             PendingSpotStatus.waiting => l10n.pendingSpotWaiting,
           }, style: hasFailed ? TextStyle(color: colors.error) : null),
         ),
@@ -66,7 +68,9 @@ class PendingSpotTile extends StatelessWidget {
                     onPressed: onRetry,
                   ),
                 IconButton(
-                  tooltip: l10n.pendingSpotDiscard,
+                  tooltip: pending.isEdit
+                      ? l10n.pendingEditDiscard
+                      : l10n.pendingSpotDiscard,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: onDiscard,
                 ),
