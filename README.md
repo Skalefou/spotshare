@@ -426,6 +426,6 @@ Couverture actuelle :
 
 | Membre | Contributions |
 |---|---|
-| Skalefou | Socle (architecture, thème, l10n, navigation), authentification et profil |
-| *(à compléter)* | |
+| Skalefou | Socle (architecture, thème, l10n, navigation), axes 1 à 5 : authentification et profil, feed et carte, fiche spot, création et édition de spot, social et partage ; règles de sécurité, Cloud Functions et Hosting |
+| Fantom | Axe 6 : mode hors-ligne (base locale Drift, préchargement des photos, file d'attente et synchronisation, création et modification hors-ligne, tâche de fond) |
 | *(à compléter)* | |
