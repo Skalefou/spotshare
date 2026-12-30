@@ -976,6 +976,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re offline. Showing saved content.'**
   String get offlineBanner;
+
+  /// No description provided for @spotSavedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot saved. It will be published once you\'re back online.'**
+  String get spotSavedOffline;
+
+  /// No description provided for @pendingSpotsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be published'**
+  String get pendingSpotsTitle;
+
+  /// No description provided for @pendingSpotWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be sent once you\'re online'**
+  String get pendingSpotWaiting;
+
+  /// No description provided for @pendingSpotSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get pendingSpotSending;
+
+  /// No description provided for @pendingSpotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected by the server'**
+  String get pendingSpotFailed;
+
+  /// No description provided for @pendingSpotRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get pendingSpotRetry;
+
+  /// No description provided for @pendingSpotDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from device'**
+  String get pendingSpotDiscard;
+
+  /// No description provided for @discardPendingSpotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this spot?'**
+  String get discardPendingSpotTitle;
+
+  /// No description provided for @discardPendingSpotMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It hasn\'t been published yet: it will be lost, along with its photos.'**
+  String get discardPendingSpotMessage;
 }
 
 class _AppLocalizationsDelegate

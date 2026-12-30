@@ -146,5 +146,14 @@
   "backToFeed": "Retour au feed",
   "changeAvatar": "Changer la photo de profil",
   "removeAvatar": "Retirer la photo",
-  "offlineBanner": "Hors ligne. Affichage du contenu enregistré."
+  "offlineBanner": "Hors ligne. Affichage du contenu enregistré.",
+  "spotSavedOffline": "Spot enregistré. Il sera publié au retour du réseau.",
+  "pendingSpotsTitle": "En attente de publication",
+  "pendingSpotWaiting": "Sera envoyé au retour du réseau",
+  "pendingSpotSending": "Envoi en cours…",
+  "pendingSpotFailed": "Refusé par le serveur",
+  "pendingSpotRetry": "Renvoyer",
+  "pendingSpotDiscard": "Supprimer de l'appareil",
+  "discardPendingSpotTitle": "Supprimer ce spot ?",
+  "discardPendingSpotMessage": "Il n'a pas encore été publié : il sera perdu, avec ses photos."
 }

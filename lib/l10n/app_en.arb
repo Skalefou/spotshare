@@ -275,5 +275,14 @@
   "backToFeed": "Back to feed",
   "changeAvatar": "Change profile photo",
   "removeAvatar": "Remove photo",
-  "offlineBanner": "You're offline. Showing saved content."
+  "offlineBanner": "You're offline. Showing saved content.",
+  "spotSavedOffline": "Spot saved. It will be published once you're back online.",
+  "pendingSpotsTitle": "Waiting to be published",
+  "pendingSpotWaiting": "Will be sent once you're online",
+  "pendingSpotSending": "Sending…",
+  "pendingSpotFailed": "Rejected by the server",
+  "pendingSpotRetry": "Send again",
+  "pendingSpotDiscard": "Delete from device",
+  "discardPendingSpotTitle": "Delete this spot?",
+  "discardPendingSpotMessage": "It hasn't been published yet: it will be lost, along with its photos."
 }

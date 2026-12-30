@@ -500,4 +500,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get offlineBanner => 'Hors ligne. Affichage du contenu enregistré.';
+
+  @override
+  String get spotSavedOffline =>
+      'Spot enregistré. Il sera publié au retour du réseau.';
+
+  @override
+  String get pendingSpotsTitle => 'En attente de publication';
+
+  @override
+  String get pendingSpotWaiting => 'Sera envoyé au retour du réseau';
+
+  @override
+  String get pendingSpotSending => 'Envoi en cours…';
+
+  @override
+  String get pendingSpotFailed => 'Refusé par le serveur';
+
+  @override
+  String get pendingSpotRetry => 'Renvoyer';
+
+  @override
+  String get pendingSpotDiscard => 'Supprimer de l\'appareil';
+
+  @override
+  String get discardPendingSpotTitle => 'Supprimer ce spot ?';
+
+  @override
+  String get discardPendingSpotMessage =>
+      'Il n\'a pas encore été publié : il sera perdu, avec ses photos.';
 }
