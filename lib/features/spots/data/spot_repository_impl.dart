@@ -1,26 +1,69 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show listEquals;
+
 import '../../../core/data/firestore_failure_mapper.dart';
+import '../../../core/data/firestore_write.dart';
+import '../../../core/offline/offline_first.dart';
+import '../../../core/offline/remote_snapshot.dart';
 import '../domain/review.dart';
 import '../domain/spot.dart';
 import '../domain/spot_repository.dart';
+import 'local/spot_image_prefetcher.dart';
+import 'local/spot_local_data_source.dart';
 import 'spot_remote_data_source.dart';
 
-/// Implémentation de [SpotRepository].
+/// Implémentation « offline-first » de [SpotRepository].
 ///
-/// Pour l'instant, simple délégation à Firestore (qui a déjà son propre
-/// cache hors-ligne). La base locale Drift (axe 6) viendra s'insérer ici,
-/// sans changer l'interface vue par le domaine.
+/// - Spots : affichés depuis la base locale (Drift), que Firestore met à
+///   jour en arrière-plan (voir [offlineFirst]).
+/// - Avis : lus directement dans Firestore, dont le cache intégré suffit
+///   pour relire hors-ligne les avis déjà consultés.
 class SpotRepositoryImpl implements SpotRepository {
-  SpotRepositoryImpl(this._remote);
+  SpotRepositoryImpl(this._remote, this._local, [this._images]);
 
   final SpotRemoteDataSource _remote;
+  final SpotLocalDataSource _local;
+
+  /// Optionnel : absent dans les tests qui n'ont pas besoin d'images.
+  final SpotImagePrefetcher? _images;
 
   @override
   Stream<List<Spot>> watchRecentSpots({int limit = 50}) =>
-      _remote.watchRecent(limit).handleError(_rethrowAsFailure);
+      offlineFirst<List<Spot>>(
+        local: _local.watchRecent(limit),
+        remote: _remote.watchRecent(limit),
+        save: (snapshot) => _saveRecent(snapshot, limit),
+        isEmpty: (spots) => spots.isEmpty,
+      ).distinct(listEquals).handleError(_rethrowAsFailure);
+
+  /// Le cache Firestore peut être incomplet : il complète la base locale,
+  /// mais seul le serveur peut y supprimer des spots.
+  Future<void> _saveRecent(
+    RemoteSnapshot<List<Spot>> snapshot,
+    int limit,
+  ) async {
+    if (snapshot.isFromCache) return _local.save(snapshot.value);
+    await _local.replaceRecent(snapshot.value, limit: limit);
+    // En arrière-plan : on n'attend pas la fin des téléchargements.
+    unawaited(
+      _images?.prefetch(snapshot.value.map((s) => s.coverUrl).nonNulls),
+    );
+  }
 
   @override
-  Stream<Spot?> watchSpot(String spotId) =>
-      _remote.watch(spotId).handleError(_rethrowAsFailure);
+  Stream<Spot?> watchSpot(String spotId) => offlineFirst<Spot?>(
+    local: _local.watch(spotId),
+    remote: _remote.watch(spotId),
+    save: (snapshot) => switch (snapshot) {
+      (value: final Spot spot, isFromCache: _) => _local.save([spot]),
+      // Le serveur confirme que le spot n'existe plus.
+      (value: null, isFromCache: false) => _local.delete(spotId),
+      // Absent du cache Firestore : on ne peut rien en conclure.
+      (value: null, isFromCache: true) => Future<void>.value(),
+    },
+    isEmpty: (spot) => spot == null,
+  ).distinct().handleError(_rethrowAsFailure);
 
   @override
   Stream<List<Review>> watchReviews(String spotId) =>
@@ -40,13 +83,8 @@ class SpotRepositoryImpl implements SpotRepository {
   Future<void> updateSpot(Spot spot) => _guard(() => _remote.update(spot));
 
   @override
-  Future<void> submitReview(String spotId, Review review) async {
-    try {
-      await _remote.setReview(spotId, review);
-    } on Object catch (error) {
-      throw mapFirestoreError(error);
-    }
-  }
+  Future<void> submitReview(String spotId, Review review) =>
+      writeWithoutBlocking(() => _remote.setReview(spotId, review));
 
   static Future<void> _guard(Future<void> Function() action) async {
     try {

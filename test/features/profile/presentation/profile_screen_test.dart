@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spotshare/core/connectivity/connectivity_providers.dart';
 import 'package:spotshare/features/profile/domain/user_profile.dart';
 import 'package:spotshare/features/profile/presentation/profile_providers.dart';
 import 'package:spotshare/features/profile/presentation/screens/profile_screen.dart';
+import 'package:spotshare/features/spots/domain/pending_spot.dart';
 import 'package:spotshare/features/spots/domain/spot_category.dart';
+import 'package:spotshare/features/spots/presentation/sync/pending_spots_providers.dart';
+import 'package:spotshare/features/spots/presentation/sync/pending_spots_sync.dart';
 
 import '../../../helpers/fakes.dart';
 import '../../../helpers/pump_app.dart';
@@ -13,6 +17,7 @@ void main() {
     WidgetTester tester,
     UserProfile? profile, {
     Size size = const Size(400, 800),
+    List<PendingSpot> pendingSpots = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -21,6 +26,11 @@ void main() {
       const ProfileScreen(),
       overrides: [
         currentProfileProvider.overrideWith((ref) => Stream.value(profile)),
+        pendingSpotsProvider.overrideWith((ref) => Stream.value(pendingSpots)),
+        pendingSpotsSyncProvider.overrideWithBuild((ref, _) async {}),
+        connectivityServiceProvider.overrideWithValue(
+          FakeConnectivityService(online: false),
+        ),
       ],
     );
     await tester.pumpAndSettle();
@@ -37,6 +47,17 @@ void main() {
     expect(find.text('Specialty coffee'), findsOneWidget);
     expect(find.text('My spots'), findsOneWidget);
     expect(find.text('Favorites'), findsOneWidget);
+  });
+
+  testWidgets('shows the spots waiting to be published', (tester) async {
+    await pumpProfile(
+      tester,
+      testProfile,
+      pendingSpots: [PendingSpot(spot: testSpot, photos: const [])],
+    );
+
+    expect(find.text('Waiting to be published'), findsOneWidget);
+    expect(find.text(testSpot.title), findsOneWidget);
   });
 
   testWidgets('shows a placeholder when the bio is empty', (tester) async {

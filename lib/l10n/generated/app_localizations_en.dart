@@ -494,4 +494,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeAvatar => 'Remove photo';
+
+  @override
+  String get offlineBanner => 'You\'re offline. Showing saved content.';
+
+  @override
+  String get spotSavedOffline =>
+      'Spot saved. It will be published once you\'re back online.';
+
+  @override
+  String get spotEditSavedOffline =>
+      'Changes saved. They will be published once you\'re back online.';
+
+  @override
+  String get pendingEditWaiting => 'Changes will be sent once you\'re online';
+
+  @override
+  String get pendingEditDiscard => 'Discard changes';
+
+  @override
+  String get discardPendingEditTitle => 'Discard these changes?';
+
+  @override
+  String get discardPendingEditMessage =>
+      'The published spot will stay as it is.';
+
+  @override
+  String get pendingSpotsTitle => 'Waiting to be published';
+
+  @override
+  String get pendingSpotWaiting => 'Will be sent once you\'re online';
+
+  @override
+  String get pendingSpotSending => 'Sending…';
+
+  @override
+  String get pendingSpotFailed => 'Rejected by the server';
+
+  @override
+  String get pendingSpotRetry => 'Send again';
+
+  @override
+  String get pendingSpotDiscard => 'Delete from device';
+
+  @override
+  String get discardPendingSpotTitle => 'Delete this spot?';
+
+  @override
+  String get discardPendingSpotMessage =>
+      'It hasn\'t been published yet: it will be lost, along with its photos.';
 }

@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'background_sync.dart';
 import 'core/riverpod/retry_policy.dart';
 import 'core/storage/shared_preferences_provider.dart';
+import 'features/spots/data/pending/workmanager_sync_scheduler.dart';
+import 'features/spots/data/spot_data_providers.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -20,7 +23,12 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        backgroundSyncSchedulerProvider.overrideWithValue(
+          const WorkmanagerSyncScheduler(backgroundSyncDispatcher),
+        ),
+      ],
       retry: appRetryPolicy,
       child: const SpotShareApp(),
     ),

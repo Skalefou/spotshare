@@ -8,12 +8,15 @@ import 'package:spotshare/features/spots/domain/spot_draft.dart';
 import 'package:spotshare/features/spots/domain/spot_photo.dart';
 import 'package:spotshare/features/spots/domain/spot_validators.dart';
 import 'package:spotshare/features/spots/domain/usecases/save_spot.dart';
+import 'package:spotshare/features/spots/domain/usecases/sync_pending_spots.dart';
 
 import '../../../helpers/fakes.dart';
 
 void main() {
   late MockSpotRepository spots;
   late MockPhotoStorageRepository storage;
+  late FakePendingSpotRepository pending;
+  late FakeConnectivityService connectivity;
   late SaveSpot saveSpot;
 
   setUpAll(registerFallbacks);
@@ -21,7 +24,14 @@ void main() {
   setUp(() {
     spots = MockSpotRepository();
     storage = MockPhotoStorageRepository();
-    saveSpot = SaveSpot(spots, storage);
+    pending = FakePendingSpotRepository();
+    connectivity = FakeConnectivityService();
+    saveSpot = SaveSpot(
+      spots,
+      pending,
+      SyncPendingSpots(pending, spots, storage),
+      connectivity,
+    );
     when(() => spots.newSpotId()).thenReturn('new-id');
     when(() => spots.createSpot(any())).thenAnswer((_) async {});
     when(() => spots.updateSpot(any())).thenAnswer((_) async {});
@@ -48,13 +58,14 @@ void main() {
       );
 
   test('creates a spot after uploading its local photos', () async {
-    final id = await saveSpot(
+    final saved = await saveSpot(
       draft: draft(),
       authorId: 'uid-1',
       authorName: 'Ada',
     );
 
-    expect(id, 'new-id');
+    expect(saved, (id: 'new-id', isPending: false));
+    expect(pending.all, isEmpty); // publié : plus rien en attente
     verify(
       () => storage.upload(
         uid: 'uid-1',
@@ -95,9 +106,72 @@ void main() {
     verifyNever(() => spots.createSpot(any()));
   });
 
+  group('offline', () {
+    test('keeps a new spot on the device without calling the server', () async {
+      connectivity.online = false;
+
+      final saved = await saveSpot(
+        draft: draft(),
+        authorId: 'uid-1',
+        authorName: 'Ada',
+      );
+
+      expect(saved, (id: 'new-id', isPending: true));
+      expect(pending.all.single.spot.title, 'Mon spot');
+      expect(pending.all.single.photos, hasLength(1));
+      verifyNever(() => spots.createSpot(any()));
+    });
+
+    test('keeps the spot when the connection drops while sending', () async {
+      when(() => spots.createSpot(any())).thenThrow(const NetworkFailure());
+
+      final saved = await saveSpot(
+        draft: draft(),
+        authorId: 'uid-1',
+        authorName: 'Ada',
+      );
+
+      expect(saved.isPending, isTrue);
+      expect(pending.all, hasLength(1));
+    });
+
+    test('keeps an edit on the device, with the photos to delete', () async {
+      connectivity.online = false;
+
+      final saved = await saveSpot(
+        draft: draft(photos: [const RemotePhoto('https://example.com/1.jpg')]),
+        authorId: 'uid-1',
+        authorName: 'Ada',
+        existing: testSpot, // photos 1.jpg et 2.jpg
+      );
+
+      expect(saved, (id: testSpot.id, isPending: true));
+      final edit = pending.all.single;
+      expect(edit.isEdit, isTrue);
+      expect(edit.spot.title, 'Mon spot');
+      expect(edit.removedPhotoUrls, ['https://example.com/2.jpg']);
+      verifyNever(() => spots.updateSpot(any()));
+      verifyNever(() => storage.delete(any())); // rien avant la publication
+    });
+  });
+
+  test('a spot rejected by the server does not stay in the queue', () async {
+    when(() => spots.createSpot(any())).thenThrow(const PermissionFailure());
+
+    await expectLater(
+      saveSpot(draft: draft(), authorId: 'uid-1', authorName: 'Ada'),
+      throwsA(isA<PermissionFailure>()),
+    );
+    expect(pending.all, isEmpty);
+  });
+
   test('rejects an invalid draft without touching the backend', () async {
     await expectLater(
-      saveSpot(draft: draft(photos: []), authorId: 'u', authorName: 'A'),
+      saveSpot(
+        draft: draft(photos: []),
+        authorId: 'u',
+        authorName: 'A',
+      ),
       throwsA(isA<ValidationFailure>()),
     );
     verifyNever(() => spots.newSpotId());

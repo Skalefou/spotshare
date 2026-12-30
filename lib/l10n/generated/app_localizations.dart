@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -973,6 +970,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove photo'**
   String get removeAvatar;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Showing saved content.'**
+  String get offlineBanner;
+
+  /// No description provided for @spotSavedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot saved. It will be published once you\'re back online.'**
+  String get spotSavedOffline;
+
+  /// No description provided for @spotEditSavedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved. They will be published once you\'re back online.'**
+  String get spotEditSavedOffline;
+
+  /// No description provided for @pendingEditWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes will be sent once you\'re online'**
+  String get pendingEditWaiting;
+
+  /// No description provided for @pendingEditDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get pendingEditDiscard;
+
+  /// No description provided for @discardPendingEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard these changes?'**
+  String get discardPendingEditTitle;
+
+  /// No description provided for @discardPendingEditMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The published spot will stay as it is.'**
+  String get discardPendingEditMessage;
+
+  /// No description provided for @pendingSpotsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be published'**
+  String get pendingSpotsTitle;
+
+  /// No description provided for @pendingSpotWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be sent once you\'re online'**
+  String get pendingSpotWaiting;
+
+  /// No description provided for @pendingSpotSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get pendingSpotSending;
+
+  /// No description provided for @pendingSpotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected by the server'**
+  String get pendingSpotFailed;
+
+  /// No description provided for @pendingSpotRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get pendingSpotRetry;
+
+  /// No description provided for @pendingSpotDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from device'**
+  String get pendingSpotDiscard;
+
+  /// No description provided for @discardPendingSpotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this spot?'**
+  String get discardPendingSpotTitle;
+
+  /// No description provided for @discardPendingSpotMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It hasn\'t been published yet: it will be lost, along with its photos.'**
+  String get discardPendingSpotMessage;
 }
 
 class _AppLocalizationsDelegate

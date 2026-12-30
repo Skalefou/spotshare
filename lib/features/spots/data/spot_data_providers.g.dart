@@ -48,7 +48,7 @@ final class SpotRepositoryProvider
   }
 }
 
-String _$spotRepositoryHash() => r'620c5e140ed7cc3765c939960d97f272c174575e';
+String _$spotRepositoryHash() => r'8c974a24fe683a4c1548b7f7dd609198b59c0861';
 
 /// Outil de développement (mode debug uniquement).
 
@@ -143,6 +143,110 @@ final class PhotoStorageRepositoryProvider
 
 String _$photoStorageRepositoryHash() =>
     r'aef2b3a0146409baf1984402c4c2709ce9057b23';
+
+@ProviderFor(pendingSpotRepository)
+final pendingSpotRepositoryProvider = PendingSpotRepositoryProvider._();
+
+final class PendingSpotRepositoryProvider
+    extends
+        $FunctionalProvider<
+          PendingSpotRepository,
+          PendingSpotRepository,
+          PendingSpotRepository
+        >
+    with $Provider<PendingSpotRepository> {
+  PendingSpotRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pendingSpotRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pendingSpotRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<PendingSpotRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PendingSpotRepository create(Ref ref) {
+    return pendingSpotRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PendingSpotRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PendingSpotRepository>(value),
+    );
+  }
+}
+
+String _$pendingSpotRepositoryHash() =>
+    r'20464da4f7b4de636d60fa35230db2da9c56c861';
+
+/// Fourni dans `main.dart`, comme `sharedPreferencesProvider` : il a besoin
+/// du point d'entrée de la tâche de fond.
+
+@ProviderFor(backgroundSyncScheduler)
+final backgroundSyncSchedulerProvider = BackgroundSyncSchedulerProvider._();
+
+/// Fourni dans `main.dart`, comme `sharedPreferencesProvider` : il a besoin
+/// du point d'entrée de la tâche de fond.
+
+final class BackgroundSyncSchedulerProvider
+    extends
+        $FunctionalProvider<
+          BackgroundSyncScheduler,
+          BackgroundSyncScheduler,
+          BackgroundSyncScheduler
+        >
+    with $Provider<BackgroundSyncScheduler> {
+  /// Fourni dans `main.dart`, comme `sharedPreferencesProvider` : il a besoin
+  /// du point d'entrée de la tâche de fond.
+  BackgroundSyncSchedulerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'backgroundSyncSchedulerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$backgroundSyncSchedulerHash();
+
+  @$internal
+  @override
+  $ProviderElement<BackgroundSyncScheduler> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  BackgroundSyncScheduler create(Ref ref) {
+    return backgroundSyncScheduler(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BackgroundSyncScheduler value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BackgroundSyncScheduler>(value),
+    );
+  }
+}
+
+String _$backgroundSyncSchedulerHash() =>
+    r'60a07b0ec2c08abe34d3769aaa23eb3a799125b2';
 
 @ProviderFor(geocodingRepository)
 final geocodingRepositoryProvider = GeocodingRepositoryProvider._();

@@ -145,5 +145,20 @@
   "shareSpotMessage": "Découvre « {title} » sur SpotShare : {link}",
   "backToFeed": "Retour au feed",
   "changeAvatar": "Changer la photo de profil",
-  "removeAvatar": "Retirer la photo"
+  "removeAvatar": "Retirer la photo",
+  "offlineBanner": "Hors ligne. Affichage du contenu enregistré.",
+  "spotSavedOffline": "Spot enregistré. Il sera publié au retour du réseau.",
+  "spotEditSavedOffline": "Modifications enregistrées. Elles seront publiées au retour du réseau.",
+  "pendingEditWaiting": "Modifications envoyées au retour du réseau",
+  "pendingEditDiscard": "Abandonner les modifications",
+  "discardPendingEditTitle": "Abandonner ces modifications ?",
+  "discardPendingEditMessage": "Le spot publié restera tel quel.",
+  "pendingSpotsTitle": "En attente de publication",
+  "pendingSpotWaiting": "Sera envoyé au retour du réseau",
+  "pendingSpotSending": "Envoi en cours…",
+  "pendingSpotFailed": "Refusé par le serveur",
+  "pendingSpotRetry": "Renvoyer",
+  "pendingSpotDiscard": "Supprimer de l'appareil",
+  "discardPendingSpotTitle": "Supprimer ce spot ?",
+  "discardPendingSpotMessage": "Il n'a pas encore été publié : il sera perdu, avec ses photos."
 }

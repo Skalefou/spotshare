@@ -2,6 +2,16 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Envoi des spots en attente en tâche de fond (axe 6). L'identifiant est
+	     le même dans AppDelegate.swift et workmanager_sync_scheduler.dart. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>processing</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.esgi.spotshare.sync</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>SpotShare utilise l'appareil photo pour photographier vos spots.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

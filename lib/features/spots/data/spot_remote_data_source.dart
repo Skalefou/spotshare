@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../core/offline/remote_snapshot.dart';
 import '../domain/review.dart';
 import '../domain/spot.dart';
 import 'spot_dto.dart';
@@ -13,19 +14,32 @@ class SpotRemoteDataSource {
   CollectionReference<Map<String, dynamic>> get _spots =>
       _firestore.collection('spots');
 
-  Stream<List<Spot>> watchRecent(int limit) => _spots
+  /// `includeMetadataChanges` : sans lui, Firestore ne prévient pas quand
+  /// le serveur confirme des données déjà lues dans son cache.
+  Stream<RemoteSnapshot<List<Spot>>> watchRecent(int limit) => _spots
       .orderBy('createdAt', descending: true)
       .limit(limit)
-      .snapshots()
+      .snapshots(includeMetadataChanges: true)
       .map(
-        (query) => query.docs
-            .map((doc) => SpotDto.fromFirestore(doc.id, doc.data()))
-            .nonNulls
-            .toList(),
+        (query) => (
+          value: query.docs
+              .map((doc) => SpotDto.fromFirestore(doc.id, doc.data()))
+              .nonNulls
+              .toList(),
+          isFromCache: query.metadata.isFromCache,
+        ),
       );
 
-  Stream<Spot?> watch(String spotId) => _spots.doc(spotId).snapshots().map(
-        (doc) => doc.exists ? SpotDto.fromFirestore(doc.id, doc.data()!) : null,
+  Stream<RemoteSnapshot<Spot?>> watch(String spotId) => _spots
+      .doc(spotId)
+      .snapshots(includeMetadataChanges: true)
+      .map(
+        (doc) => (
+          value: doc.exists
+              ? SpotDto.fromFirestore(doc.id, doc.data()!)
+              : null,
+          isFromCache: doc.metadata.isFromCache,
+        ),
       );
 
   Stream<List<Review>> watchReviews(String spotId) => _spots
@@ -55,9 +69,26 @@ class SpotRemoteDataSource {
 
   String newId() => _spots.doc().id;
 
+  /// Crée le document s'il n'existe pas encore.
+  ///
+  /// Une transaction plutôt qu'un simple `set`, pour deux raisons :
+  /// - renvoyer un spot déjà publié (réponse du serveur perdue) est sans
+  ///   effet au lieu d'être refusé par les règles de sécurité ;
+  /// - sans réseau, elle échoue, alors que `set` attendrait indéfiniment.
   Future<void> create(Spot spot) =>
-      _spots.doc(spot.id).set(SpotDto.toCreateMap(spot));
+      _firestore.runTransaction((transaction) async {
+        final document = _spots.doc(spot.id);
+        if ((await transaction.get(document)).exists) return;
+        transaction.set(document, SpotDto.toCreateMap(spot));
+      }, timeout: const Duration(seconds: 15));
 
+  /// Transaction pour la même raison que [create] : sans réseau, elle
+  /// échoue (la modification reste dans notre file d'attente) alors
+  /// qu'un simple `update` attendrait indéfiniment.
   Future<void> update(Spot spot) =>
-      _spots.doc(spot.id).update(SpotDto.editableFields(spot));
+      _firestore.runTransaction((transaction) async {
+        final document = _spots.doc(spot.id);
+        await transaction.get(document);
+        transaction.update(document, SpotDto.editableFields(spot));
+      }, timeout: const Duration(seconds: 15));
 }

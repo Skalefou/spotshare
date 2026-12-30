@@ -10,6 +10,7 @@ import '../../domain/spot_category.dart';
 import '../../domain/spot_draft.dart';
 import '../../domain/spot_photo.dart';
 import '../../domain/spot_validators.dart';
+import '../../domain/usecases/save_spot.dart';
 import 'category_form_field.dart';
 import 'location_form_field.dart';
 import 'photos_form_field.dart';
@@ -22,12 +23,20 @@ import 'tags_form_field.dart';
 /// Chaque champ est un `FormField` : il garde sa valeur, se valide en
 /// temps réel (`onUserInteraction`) et ne reconstruit que lui-même.
 class SpotFormScreen extends ConsumerStatefulWidget {
-  const SpotFormScreen({required this.onSaved, this.existing, super.key});
+  const SpotFormScreen({
+    required this.onSaved,
+    this.existing,
+    this.initialPhotos = const [],
+    super.key,
+  });
 
   final Spot? existing;
 
-  /// Appelé avec l'id du spot une fois enregistré.
-  final ValueChanged<String> onSaved;
+  /// Photos affichées à l'ouverture (édition).
+  final List<SpotPhoto> initialPhotos;
+
+  /// Appelé une fois le spot enregistré (publié ou en attente de réseau).
+  final ValueChanged<SavedSpot> onSaved;
 
   @override
   ConsumerState<SpotFormScreen> createState() => _SpotFormScreenState();
@@ -66,10 +75,10 @@ class _SpotFormScreenState extends ConsumerState<SpotFormScreen> {
       tags: _tags,
       photos: _photos,
     );
-    final id = await ref
+    final saved = await ref
         .read(saveSpotControllerProvider(widget.existing?.id).notifier)
         .save(draft, existing: widget.existing);
-    if (id != null && mounted) widget.onSaved(id);
+    if (saved != null && mounted) widget.onSaved(saved);
   }
 
   @override
@@ -95,10 +104,7 @@ class _SpotFormScreenState extends ConsumerState<SpotFormScreen> {
           _Section(
             title: l10n.spotPhotosLabel,
             child: PhotosFormField(
-              initialValue: [
-                for (final url in existing?.photoUrls ?? <String>[])
-                  RemotePhoto(url),
-              ],
+              initialValue: widget.initialPhotos,
               onSaved: (value) => _photos = value ?? const [],
             ),
           ),

@@ -34,7 +34,7 @@ Projet de fin de module *Flutter programmation multiplateforme*.
 | 3. Fiche spot (infos, galerie carrousel + zoom plein écran, avis, note moyenne calculée côté serveur) | ✅ |
 | 4. Création et édition de spot (validation en temps réel, photo appareil/galerie + annotation au doigt, GPS ou recherche d'adresse) | ✅ |
 | 5. Social : favoris, commentaires, partage natif (Share Sheet) et deep links vers la fiche | ✅ |
-| 6. Mode hors-ligne (base locale Drift, synchronisation différée) | ⏳ |
+| 6. Mode hors-ligne (spots et photos consultables sans réseau, création et modification hors-ligne avec synchronisation automatique, même application fermée) | ✅ |
 
 Socle transversal : thème Material 3 clair/sombre, FR/EN avec persistance du choix, navigation adaptative téléphone / tablette.
 
@@ -87,9 +87,50 @@ functions/                      # Cloud Functions (TypeScript)
 
 **Carte et proximité** : la distance est calculée dans le domaine (formule de haversine, `GeoPosition.distanceTo`), et `filterNearbySpots` est une fonction pure testée unitairement. Firestore ne sait pas faire de requête « dans un rayon » : les spots récents sont filtrés côté client. À plus grande échelle, on indexerait les spots par geohash. Sans permission de localisation, la carte reste utilisable : tous les spots s'affichent, avec un bandeau qui explique comment réactiver la localisation. Le provider de position désactive la relance automatique de Riverpod 3, qui redemanderait sinon la permission en boucle.
 
-**Mise à jour optimiste** : Firestore applique chaque écriture d'abord dans son cache local et notifie aussitôt les flux. Le cœur change donc instantanément, même hors-ligne, sans état optimiste écrit à la main.
+**Mise à jour optimiste** : Firestore applique chaque écriture d'abord dans son cache local et notifie aussitôt les flux. Le cœur change donc instantanément, même hors-ligne, sans état optimiste écrit à la main. En revanche, le `Future` d'une écriture ne se termine qu'à la réponse du serveur : `writeWithoutBlocking` l'attend 2 secondes au plus, pour qu'un commentaire ou une note envoyés sans réseau ne bloquent pas l'écran. Firestore les enverra au retour de la connexion.
 
 **Riverpod 3 et providers en pause** : un provider sans écouteur est mis en pause. Les controllers attendent donc une valeur asynchrone avec `ref.readFuture(...)` (`core/riverpod/ref_extensions.dart`), qui garde le provider écouté pendant l'attente.
+
+### Mode hors-ligne
+
+**Lecture : la base locale est la seule source affichée.** Firestore met à jour la base Drift (SQLite), et l'écran n'observe que Drift. L'affichage est donc immédiat au lancement et identique avec ou sans réseau (`core/offline/offline_first.dart`).
+
+```mermaid
+flowchart LR
+  FS[(Firestore)] -->|snapshots| R[SpotRepositoryImpl]
+  R -->|enregistre| DB[(Drift / SQLite)]
+  DB -->|watch| UI[Feed, carte, fiche]
+  R -->|précharge les photos| IMG[(Cache images)]
+```
+
+Sans réseau, Firestore répond depuis son propre cache, qui peut être vide. Ces réponses (`isFromCache`) complètent la base locale mais n'y suppriment jamais rien : seule une réponse du serveur prouve qu'un spot a été supprimé.
+
+**Écriture : file d'attente locale (« outbox »).** Un spot créé ou modifié passe toujours par la file, même en ligne :
+
+```mermaid
+sequenceDiagram
+  participant F as Formulaire
+  participant Q as File d'attente (Drift + fichiers)
+  participant S as SyncPendingSpots
+  participant B as Firebase
+  F->>Q: spot + photos (id déjà réservé)
+  Note over Q: hors-ligne : le spot attend ici
+  S->>Q: spots en attente
+  loop chaque photo pas encore envoyée
+    S->>B: envoi de la photo
+    S->>Q: URL enregistrée
+  end
+  S->>B: création ou mise à jour du document
+  S->>Q: retrait de la file
+```
+
+- **Quand ?** `PendingSpotsSync` relance l'envoi au démarrage, au retour du réseau et au retour de l'application au premier plan.
+- **Application fermée** : quand elle passe en arrière-plan avec des spots en attente, `WorkmanagerSyncScheduler` programme une tâche système qui attend le réseau (WorkManager sur Android, BGTaskScheduler sur iOS). Elle exécute `lib/background_sync.dart`, qui réutilise le même `SyncPendingSpots`. Elle est annulée au retour dans l'application, pour éviter deux envois en parallèle.
+- **Pas de doublon** : l'id du spot est réservé dès sa création et le document est créé dans une transaction qui ne fait rien s'il existe déjà. Une instance unique de `SyncPendingSpots` traite les envois un par un.
+- **Reprise** : l'URL de chaque photo envoyée est enregistrée, une coupure ne fait pas tout recommencer.
+- **Erreurs** : sans réseau, le spot reste en attente. S'il est refusé par le serveur, il est signalé dans le profil, où l'on peut le renvoyer ou le supprimer.
+- **Édition** : la fiche garde la version publiée tant que la modification n'est pas envoyée ; elle est listée dans le profil, et rouvrir le formulaire la reprend. Seul l'auteur peut modifier son spot : depuis deux appareils, la dernière version envoyée l'emporte.
+- **Limites** : le système choisit le moment de la tâche de fond. iOS attend souvent que le téléphone soit inactif, et ne la lance pas si l'utilisateur a fermé l'application de force. Les avis et commentaires déjà consultés restent lisibles grâce au cache de Firestore.
 
 ## Modèle de données
 
@@ -148,6 +189,27 @@ classDiagram
     String comment
     DateTime createdAt
   }
+  class PendingSpot {
+    Spot spot
+    PendingSpotStatus status
+    bool isEdit
+    List~String~ removedPhotoUrls
+  }
+  class PendingPhoto {
+    String spotId
+    int position
+    String? filePath
+    String contentType
+    String? uploadedUrl
+  }
+  class PendingSpotStatus {
+    <<enumeration>>
+    waiting
+    failed
+  }
+  PendingSpot *-- Spot
+  PendingSpot "1" *-- "1..*" PendingPhoto
+  PendingSpot --> PendingSpotStatus
   AuthUser "1" -- "1" UserProfile : uid
   UserProfile --> SpotCategory
   Spot --> SpotCategory
@@ -167,6 +229,14 @@ Firestore :
 | `users/{uid}/favorites` | `{spotId}` | `createdAt` (privé : seul le propriétaire lit et écrit) |
 
 Les règles de sécurité (`firestore.rules`) n'autorisent la lecture qu'aux utilisateurs connectés. Chacun ne peut créer ou modifier que ses propres documents (profil, spots, avis), avec validation des champs. L'id d'un avis est l'uid de son auteur, donc un seul avis par personne et par spot.
+
+Base locale (Drift, `core/database/app_database.dart`) :
+
+| Table | Clé | Contenu |
+|---|---|---|
+| `cached_spots` | `id` | Copie des spots Firestore, listes `photoUrls` et `tags` en JSON |
+| `pending_spots` | `id` | Spots créés ou modifiés (`isEdit`) sur l'appareil, pas encore publiés, avec leur `status` et les photos à supprimer |
+| `pending_photos` | `spotId`, `position` | Nom du fichier de chaque photo, `uploadedUrl` une fois envoyée |
 
 ### Cloud Functions
 
@@ -278,6 +348,9 @@ En mode debug, l'onglet Feed vide propose un bouton **« Charger des spots de d�
 | Entités immuables | `freezed` | `copyWith`, égalité par valeur, moins de code répétitif. |
 | Auth / BDD | `firebase_auth`, `cloud_firestore`, `google_sign_in` | Stack imposée. Session persistée et jeton JWT rafraîchi automatiquement par le SDK. |
 | Préférences locales | `shared_preferences` | Langue et thème, lus de façon synchrone au démarrage (pas de flash). |
+| Base locale | `drift`, `drift_flutter`, `path_provider` | SQL typé, vérifié à la compilation, et requêtes observables (`watch`) qui se branchent directement sur Riverpod. |
+| État du réseau | `connectivity_plus` | Détecte le retour de la connexion pour lancer la synchronisation. |
+| Tâche de fond | `workmanager` | Envoie les spots en attente quand l'application est fermée, sur Android et iOS. |
 | Traductions | `flutter_localizations`, `intl` (ARB + `gen-l10n`) | Outil officiel, traductions typées et vérifiées à la compilation. |
 | Images distantes | `cached_network_image` | Cache disque et décodage à la taille affichée (`memCacheWidth`). |
 | Carte | `flutter_map`, `latlong2`, `flutter_map_marker_cluster` | Tuiles OpenStreetMap **sans clé d'API**, clustering des marqueurs, thème sombre via `darkModeTileBuilder`. |
@@ -289,8 +362,6 @@ En mode debug, l'onglet Feed vide propose un bouton **« Charger des spots de d�
 | Serveur | `firebase-functions` v2, `firebase-admin` (TypeScript, Node 22) | Logique critique hors du client (note des spots) ; secrets en Secret Manager. |
 | Tests | `mocktail`, `fake_cloud_firestore` | Mocks sans génération de code ; Firestore en mémoire pour tester les vrais mappings. |
 
-À venir : `drift`, `connectivity_plus`.
-
 ## Tests et qualité
 
 ```bash
@@ -301,8 +372,8 @@ npm --prefix functions test   # tests des Cloud Functions
 
 Couverture actuelle :
 
-- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition.distanceTo`), filtre de proximité et `nearbySpotsProvider`, `SaveSpot` (upload, création, édition, photos retirées) et `SpotValidators`, écriture des spots, géocodage via Cloud Function (mocks), contrôleur de dessin et export de l'image annotée, use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router (dont la conservation d'un deep link à travers la connexion), liens de partage et use case `ShareSpot`, persistance des paramètres, calcul de note, compteurs et mise en forme du géocodage des Cloud Functions.
-- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran, retour au feed après un deep link), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), **bouton partager** (message traduit, lien, erreur), feuille de notation, feuille de commentaires, **carte** (marqueurs, clustering, aperçu au tap, permission refusée, rayon vide), **formulaire de spot** (erreurs de chaque champ, validation en temps réel, tags, publication complète de bout en bout, édition préremplie), étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
+- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition.distanceTo`), filtre de proximité et `nearbySpotsProvider`, `SaveSpot` (upload, création, édition, photos retirées) et `SpotValidators`, écriture des spots, géocodage via Cloud Function (mocks), contrôleur de dessin et export de l'image annotée, use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router (dont la conservation d'un deep link à travers la connexion), liens de partage et use case `ShareSpot`, persistance des paramètres, calcul de note, compteurs et mise en forme du géocodage des Cloud Functions, **mode hors-ligne** (flux `offlineFirst`, base Drift en mémoire, file d'attente et ses fichiers, synchronisation : coupure, reprise, refus, envois simultanés, modification remplacée ou reprise, tâche de fond, et scénario complet création hors-ligne → publication).
+- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran, retour au feed après un deep link), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), **bouton partager** (message traduit, lien, erreur), feuille de notation, feuille de commentaires, **carte** (marqueurs, clustering, aperçu au tap, permission refusée, rayon vide), **formulaire de spot** (erreurs de chaque champ, validation en temps réel, tags, publication complète de bout en bout, édition préremplie), étoiles de notation, shell de navigation adaptatif, bandeau hors-ligne, spots en attente (progression, nouvel essai, suppression confirmée), `AsyncValueWidget`.
 
 ## Répartition des tâches
 

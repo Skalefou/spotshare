@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/snackbars.dart';
+import '../../domain/usecases/save_spot.dart';
 import 'spot_form_screen.dart';
 
 /// Onglet « Créer ». Après publication, le formulaire est remis à zéro
-/// (nouvelle clé) et la fiche du nouveau spot s'ouvre.
+/// (nouvelle clé) et la fiche du nouveau spot s'ouvre. Hors-ligne, un
+/// message explique que le spot partira au retour du réseau.
 class CreateSpotTab extends StatefulWidget {
   const CreateSpotTab({super.key});
 
@@ -26,10 +28,15 @@ class _CreateSpotTabState extends State<CreateSpotTab> {
     super.dispose();
   }
 
-  void _onSaved(String spotId) {
-    showInfoSnackBar(context, context.l10n.spotPublished);
+  void _onSaved(SavedSpot saved) {
     _generation.value++;
-    context.push(AppRoutes.spot(spotId));
+    if (saved.isPending) {
+      // Pas encore de fiche à ouvrir : le spot n'existe que sur l'appareil.
+      showInfoSnackBar(context, context.l10n.spotSavedOffline);
+      return;
+    }
+    showInfoSnackBar(context, context.l10n.spotPublished);
+    context.push(AppRoutes.spot(saved.id));
   }
 
   @override

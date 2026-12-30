@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/layout/breakpoints.dart';
+import '../../../spots/presentation/sync/pending_spots_section.dart';
 import '../../domain/user_profile.dart';
 import 'dashboard_section.dart';
 import 'profile_header.dart';
@@ -57,6 +58,7 @@ class _DashboardSections extends StatelessWidget {
     final l10n = context.l10n;
     return Column(
       children: [
+        const PendingSpotsSection(),
         DashboardSection(
           title: l10n.mySpots,
           icon: Icons.place_outlined,

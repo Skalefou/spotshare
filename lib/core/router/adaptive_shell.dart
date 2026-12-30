@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../connectivity/offline_banner.dart';
 import '../l10n/l10n.dart';
 import '../layout/breakpoints.dart';
 
@@ -30,7 +31,7 @@ class AdaptiveShell extends StatelessWidget {
         final width = constraints.maxWidth;
         if (width < Breakpoints.medium) {
           return Scaffold(
-            body: navigationShell,
+            body: _ShellContent(navigationShell: navigationShell),
             bottomNavigationBar: NavigationBar(
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _onSelect,
@@ -68,7 +69,9 @@ class AdaptiveShell extends StatelessWidget {
                 ),
               ),
               const VerticalDivider(width: 1),
-              Expanded(child: navigationShell),
+              Expanded(
+                child: _ShellContent(navigationShell: navigationShell),
+              ),
             ],
           ),
         );
@@ -83,6 +86,24 @@ class AdaptiveShell extends StatelessWidget {
         (icon: Icons.add_box_outlined, selectedIcon: Icons.add_box, label: l10n.navCreate),
         (icon: Icons.person_outline, selectedIcon: Icons.person, label: l10n.navProfile),
       ];
+}
+
+/// Onglet courant, avec le bandeau « hors-ligne » en dessous : visible sur
+/// tous les onglets sans recouvrir le contenu.
+class _ShellContent extends StatelessWidget {
+  const _ShellContent({required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(child: navigationShell),
+        const OfflineBanner(),
+      ],
+    );
+  }
 }
 
 /// Record Dart 3 : décrit un onglet sans créer de classe dédiée.

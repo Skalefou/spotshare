@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:spotshare/core/connectivity/connectivity_providers.dart';
 import 'package:spotshare/features/auth/presentation/auth_providers.dart';
 import 'package:spotshare/features/map/domain/location_repository.dart';
 import 'package:spotshare/features/map/presentation/map_providers.dart';
@@ -8,6 +9,7 @@ import 'package:spotshare/features/profile/presentation/profile_providers.dart';
 import 'package:spotshare/features/spots/data/spot_data_providers.dart';
 import 'package:spotshare/features/spots/domain/geo_position.dart';
 import 'package:spotshare/features/spots/domain/spot.dart';
+import 'package:spotshare/features/spots/domain/spot_photo.dart';
 import 'package:spotshare/features/spots/presentation/form/spot_form_screen.dart';
 
 import '../../../helpers/fakes.dart';
@@ -55,10 +57,22 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpApp(
-      SpotFormScreen(existing: existing, onSaved: (id) => savedId = id),
+      SpotFormScreen(
+        existing: existing,
+        initialPhotos: [
+          for (final url in existing?.photoUrls ?? <String>[]) RemotePhoto(url),
+        ],
+        onSaved: (saved) => savedId = saved.id,
+      ),
       overrides: [
         spotRepositoryProvider.overrideWithValue(spots),
         photoStorageRepositoryProvider.overrideWithValue(storage),
+        pendingSpotRepositoryProvider.overrideWithValue(
+          FakePendingSpotRepository(),
+        ),
+        connectivityServiceProvider.overrideWithValue(
+          FakeConnectivityService(),
+        ),
         geocodingRepositoryProvider.overrideWithValue(geocoding),
         photoPickerProvider.overrideWithValue(FakePhotoPicker()),
         locationRepositoryProvider.overrideWithValue(location),

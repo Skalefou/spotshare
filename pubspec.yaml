@@ -58,6 +58,11 @@ dependencies:
   firebase_storage: ^14.1.0
   cloud_functions: ^7.1.0
   share_plus: ^13.3.1
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
+  connectivity_plus: ^7.3.1
+  path_provider: ^2.1.7
+  workmanager: ^0.10.11
 
 dev_dependencies:
   flutter_test:
@@ -75,6 +80,7 @@ dev_dependencies:
   json_serializable: ^6.15.2
   mocktail: ^1.0.5
   fake_cloud_firestore: ^4.5.0
+  drift_dev: ^2.36.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
