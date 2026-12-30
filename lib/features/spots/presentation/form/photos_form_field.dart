@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/field_error_text.dart';
 import '../../../../core/widgets/snackbars.dart';
 import '../../data/spot_data_providers.dart';
 import '../../domain/photo_picker.dart';
@@ -55,7 +56,6 @@ class _PhotosFieldBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final canAdd = _photos.length < SpotValidators.maxPhotos;
-    final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -93,7 +93,7 @@ class _PhotosFieldBody extends ConsumerWidget {
           ],
         ),
         if (field.hasError)
-          Text(l10n.photosRequired, style: TextStyle(color: colors.error))
+          FieldErrorText(l10n.photosRequired)
         else if (!canAdd)
           Text(l10n.photosMax(SpotValidators.maxPhotos)),
       ],
