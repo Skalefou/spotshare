@@ -43,7 +43,19 @@ void main() {
     expect(c.read(favoriteSpotsProvider).value, [newer, older]);
   });
 
-  test('is loading until every favorite has been read', () async {
+  test('is loading until a first favorite has been read', () async {
+    final slow = StreamController<Spot?>();
+    addTearDown(slow.close);
+    final c = container(ids: Stream.value({'new'}), spots: {'new': slow.stream});
+    await pumpEventQueue();
+    expect(c.read(favoriteSpotsProvider), isA<AsyncLoading<List<Spot>>>());
+
+    slow.add(newer);
+    await pumpEventQueue();
+    expect(c.read(favoriteSpotsProvider).value, [newer]);
+  });
+
+  test('keeps the known favorites while another one is read', () async {
     final slow = StreamController<Spot?>();
     addTearDown(slow.close);
     final c = container(
@@ -51,7 +63,7 @@ void main() {
       spots: {'old': Stream.value(older), 'new': slow.stream},
     );
     await pumpEventQueue();
-    expect(c.read(favoriteSpotsProvider), isA<AsyncLoading<List<Spot>>>());
+    expect(c.read(favoriteSpotsProvider).value, [older]);
 
     slow.add(newer);
     await pumpEventQueue();

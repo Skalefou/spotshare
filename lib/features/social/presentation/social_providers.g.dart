@@ -162,6 +162,9 @@ final class IsFavoriteFamily extends $Family
 /// Firestore ne stocke que les ids des favoris : chaque spot est lu avec
 /// [spotDetailsProvider], donc aussi disponible hors-ligne. Un favori dont
 /// le spot a été supprimé, ou qui n'a pas pu être lu, est ignoré.
+///
+/// Les favoris déjà lus restent affichés pendant la lecture des autres :
+/// en ajouter un ne remplace pas toute la liste par un chargement.
 
 @ProviderFor(favoriteSpots)
 final favoriteSpotsProvider = FavoriteSpotsProvider._();
@@ -171,6 +174,9 @@ final favoriteSpotsProvider = FavoriteSpotsProvider._();
 /// Firestore ne stocke que les ids des favoris : chaque spot est lu avec
 /// [spotDetailsProvider], donc aussi disponible hors-ligne. Un favori dont
 /// le spot a été supprimé, ou qui n'a pas pu être lu, est ignoré.
+///
+/// Les favoris déjà lus restent affichés pendant la lecture des autres :
+/// en ajouter un ne remplace pas toute la liste par un chargement.
 
 final class FavoriteSpotsProvider
     extends
@@ -185,6 +191,9 @@ final class FavoriteSpotsProvider
   /// Firestore ne stocke que les ids des favoris : chaque spot est lu avec
   /// [spotDetailsProvider], donc aussi disponible hors-ligne. Un favori dont
   /// le spot a été supprimé, ou qui n'a pas pu être lu, est ignoré.
+  ///
+  /// Les favoris déjà lus restent affichés pendant la lecture des autres :
+  /// en ajouter un ne remplace pas toute la liste par un chargement.
   FavoriteSpotsProvider._()
     : super(
         from: null,
@@ -219,7 +228,7 @@ final class FavoriteSpotsProvider
   }
 }
 
-String _$favoriteSpotsHash() => r'1fa633b1b32621751bb914d46c964b583ff20a6b';
+String _$favoriteSpotsHash() => r'34949835aaf63ecab68398730914db7a66126ae5';
 
 @ProviderFor(spotComments)
 final spotCommentsProvider = SpotCommentsFamily._();

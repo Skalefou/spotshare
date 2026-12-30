@@ -37,18 +37,22 @@ bool isFavorite(Ref ref, String spotId) => ref.watch(
 /// Firestore ne stocke que les ids des favoris : chaque spot est lu avec
 /// [spotDetailsProvider], donc aussi disponible hors-ligne. Un favori dont
 /// le spot a été supprimé, ou qui n'a pas pu être lu, est ignoré.
+///
+/// Les favoris déjà lus restent affichés pendant la lecture des autres :
+/// en ajouter un ne remplace pas toute la liste par un chargement.
 @riverpod
 AsyncValue<List<Spot>> favoriteSpots(Ref ref) {
   switch (ref.watch(favoriteSpotIdsProvider)) {
     case AsyncData(value: final ids):
-      final spots = [for (final id in ids) ref.watch(spotDetailsProvider(id))];
-      if (spots.any((spot) => spot.isLoading && !spot.hasValue)) {
-        return const AsyncLoading();
-      }
-      return AsyncData(
-        [for (final spot in spots) ?spot.value]
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
-      );
+      final details = [
+        for (final id in ids) ref.watch(spotDetailsProvider(id)),
+      ];
+      final spots = [for (final spot in details) ?spot.value]
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final isReading = details.any((s) => s.isLoading && !s.hasValue);
+      return spots.isEmpty && isReading
+          ? const AsyncLoading()
+          : AsyncData(spots);
     case AsyncError(:final error, :final stackTrace):
       return AsyncError(error, stackTrace);
     case AsyncLoading():
