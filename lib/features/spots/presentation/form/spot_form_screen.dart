@@ -161,9 +161,14 @@ class _FormLayout extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
+            // Pas de ListView : elle détruit les champs sortis de l'écran, qui
+            // ne seraient alors ni validés ni enregistrés par le Form.
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
-              children: children,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
             ),
           ),
         ),

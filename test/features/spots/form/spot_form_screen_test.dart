@@ -51,9 +51,13 @@ void main() {
         .thenAnswer((_) async => 'Place de l\'Hôtel de Ville, Paris');
   });
 
-  Future<void> pumpForm(WidgetTester tester, {Spot? existing}) async {
-    // Écran haut : tout le formulaire est visible sans défiler.
-    tester.view.physicalSize = const Size(800, 2400);
+  Future<void> pumpForm(
+    WidgetTester tester, {
+    Spot? existing,
+    // Écran haut par défaut : tout le formulaire est visible sans défiler.
+    Size screen = const Size(800, 2400),
+  }) async {
+    tester.view.physicalSize = screen;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpApp(
@@ -143,6 +147,34 @@ void main() {
     expect(created.address, 'Place de l\'Hôtel de Ville, Paris');
     expect(created.photoUrls, ['https://storage/photo.jpg']);
     expect(created.authorName, 'Ada');
+    expect(savedId, 'new-id');
+  });
+
+  // Sur un téléphone, les photos sont hors de l'écran quand on publie.
+  testWidgets('publishes the photos after scrolling down', (tester) async {
+    await pumpForm(tester, screen: const Size(400, 700));
+
+    Future<void> tapOn(String label) async {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    await tapOn('Gallery');
+    await tester.enterText(field('Title'), 'Belvédère');
+    await tester.enterText(field('Description'), 'Vue sur tout Paris');
+    await tapOn('Viewpoint');
+    await tapOn('Use my location');
+    await tapOn('Publish spot');
+
+    final created =
+        verify(() => spots.createSpot(captureAny())).captured.single as Spot;
+    expect(created.photoUrls, ['https://storage/photo.jpg']);
     expect(savedId, 'new-id');
   });
 
