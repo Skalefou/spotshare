@@ -82,6 +82,13 @@ class SpotRemoteDataSource {
         transaction.set(document, SpotDto.toCreateMap(spot));
       }, timeout: const Duration(seconds: 15));
 
+  /// Transaction pour la même raison que [create] : sans réseau, elle
+  /// échoue (la modification reste dans notre file d'attente) alors
+  /// qu'un simple `update` attendrait indéfiniment.
   Future<void> update(Spot spot) =>
-      _spots.doc(spot.id).update(SpotDto.editableFields(spot));
+      _firestore.runTransaction((transaction) async {
+        final document = _spots.doc(spot.id);
+        await transaction.get(document);
+        transaction.update(document, SpotDto.editableFields(spot));
+      }, timeout: const Duration(seconds: 15));
 }
