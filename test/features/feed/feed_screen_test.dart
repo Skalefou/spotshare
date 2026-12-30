@@ -39,6 +39,20 @@ void main() {
     expect(tester.getSize(find.byType(FeedCard)), const Size(400, 800));
   });
 
+  testWidgets('counters are read with their meaning', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpFeed(tester, [
+      testSpot.copyWith(favoriteCount: 12, commentCount: 0),
+    ]);
+    // Pendant le fondu d'entrée, le contenu n'est pas encore annoncé.
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.bySemanticsLabel('12 favorites'), findsOneWidget);
+    expect(find.bySemanticsLabel('No comments'), findsOneWidget);
+    expect(find.bySemanticsLabel('Rated 4.5 out of 5'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('swiping up shows the next spot', (tester) async {
     await pumpFeed(tester, [
       testSpot,
