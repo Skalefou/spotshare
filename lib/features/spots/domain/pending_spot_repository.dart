@@ -13,6 +13,10 @@ abstract interface class PendingSpotRepository {
   /// Spots en attente de [authorId], du plus ancien au plus récent.
   Stream<List<PendingSpot>> watchPending(String authorId);
 
+  /// Fait réémettre [watchPending] : la tâche de fond a pu publier des
+  /// spots pendant que l'application était en arrière-plan.
+  void refresh();
+
   Future<List<PendingSpot>> getPending(String authorId);
 
   /// `null` si le spot n'est pas (ou plus) en attente.

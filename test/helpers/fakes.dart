@@ -13,6 +13,7 @@ import 'package:spotshare/features/social/domain/comment.dart';
 import 'package:spotshare/features/social/domain/share_service.dart';
 import 'package:spotshare/features/social/domain/social_repositories.dart';
 import 'package:spotshare/features/spots/domain/geo_position.dart';
+import 'package:spotshare/features/spots/domain/background_sync_scheduler.dart';
 import 'package:spotshare/features/spots/domain/geocoding_repository.dart';
 import 'package:spotshare/features/spots/domain/pending_spot.dart';
 import 'package:spotshare/features/spots/domain/pending_spot_repository.dart';
@@ -141,6 +142,9 @@ class FakePendingSpotRepository implements PendingSpotRepository {
   }
 
   @override
+  void refresh() => _changes.add(null);
+
+  @override
   Future<PendingSpot?> find(String spotId) async => _pending[spotId];
 
   @override
@@ -180,6 +184,17 @@ class FakePendingSpotRepository implements PendingSpotRepository {
     _pending.remove(spotId);
     _changes.add(null);
   }
+}
+
+/// Retient si un envoi en tâche de fond est programmé.
+class FakeBackgroundSyncScheduler implements BackgroundSyncScheduler {
+  bool isScheduled = false;
+
+  @override
+  Future<void> schedule() async => isScheduled = true;
+
+  @override
+  Future<void> cancel() async => isScheduled = false;
 }
 
 class MockGeocodingRepository extends Mock implements GeocodingRepository {}

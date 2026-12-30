@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotshare/core/database/app_database.dart';
 import 'package:spotshare/features/spots/data/pending/drift_pending_spot_repository.dart';
 import 'package:spotshare/features/spots/data/pending/pending_photo_files.dart';
 import 'package:spotshare/features/spots/domain/pending_spot.dart';
@@ -101,6 +104,45 @@ void main() {
 
     expect(await repository.find('a'), isNull);
     expect(await File(path!).exists(), isFalse);
+  });
+
+  test('refresh shows what the background task published', () async {
+    final folder = await Directory.systemTemp.createTemp('shared_database');
+    addTearDown(() => folder.delete(recursive: true));
+    // Deux connexions au même fichier : l'application et la tâche de fond.
+    // C'est voulu, donc pas d'avertissement de Drift.
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    addTearDown(
+      () => driftRuntimeOptions.dontWarnAboutMultipleDatabases = false,
+    );
+    DriftPendingSpotRepository connect() {
+      final database = AppDatabase(
+        NativeDatabase(File('${folder.path}/spotshare.sqlite')),
+      );
+      addTearDown(database.close);
+      return DriftPendingSpotRepository(
+        database,
+        PendingPhotoFiles(() async => folder),
+      );
+    }
+
+    final app = connect();
+    final background = connect();
+    await app.add(spot('a'), const []);
+    final counts = <int>[];
+    final subscription = app
+        .watchPending('uid-1')
+        .listen((pending) => counts.add(pending.length));
+    addTearDown(subscription.cancel);
+    await pumpEventQueue();
+
+    await background.remove('a');
+    await pumpEventQueue();
+    expect(counts, [1]); // l'application ne l'a pas vu
+
+    app.refresh();
+    await pumpEventQueue();
+    expect(counts, [1, 0]);
   });
 
   test('an edit keeps online photos and the ones to delete', () async {

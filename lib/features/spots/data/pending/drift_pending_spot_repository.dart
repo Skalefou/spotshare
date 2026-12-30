@@ -21,6 +21,11 @@ class DriftPendingSpotRepository implements PendingSpotRepository {
   Stream<List<PendingSpot>> watchPending(String authorId) =>
       _pendingOf(authorId).watch().asyncMap(_toEntities);
 
+  /// Drift ne voit que les écritures de sa propre connexion.
+  @override
+  void refresh() =>
+      _db.markTablesUpdated([_db.pendingSpots, _db.pendingPhotos]);
+
   @override
   Future<List<PendingSpot>> getPending(String authorId) async =>
       _toEntities(await _pendingOf(authorId).get());
