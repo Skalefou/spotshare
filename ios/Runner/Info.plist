@@ -12,6 +12,10 @@
 	<array>
 		<string>com.esgi.spotshare.sync</string>
 	</array>
+	<!-- Connexion Google : même valeur que `iosClientId` dans
+	     lib/firebase_options.dart. Identifiant public, pas un secret. -->
+	<key>GIDClientID</key>
+	<string>718693232150-5qq6ltkpsamapv6temnan07q7oc79na6.apps.googleusercontent.com</string>
 	<key>NSCameraUsageDescription</key>
 	<string>SpotShare utilise l'appareil photo pour photographier vos spots.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -27,6 +31,14 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>spotshare</string>
+			</array>
+		</dict>
+		<!-- Retour dans l'application après la connexion Google : identifiant
+		     client inversé. -->
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.718693232150-5qq6ltkpsamapv6temnan07q7oc79na6</string>
 			</array>
 		</dict>
 	</array>
