@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/error_view.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../spot_providers.dart';
 import 'rate_spot_sheet.dart';
 import 'review_tile.dart';
@@ -28,12 +29,7 @@ class ReviewsSliver extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
             child: Row(
               children: [
-                Expanded(
-                  child: Text(
-                    l10n.reviewsTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
+                Expanded(child: SectionTitle(l10n.reviewsTitle)),
                 TextButton.icon(
                   onPressed: () => showRateSpotSheet(context, spotId),
                   icon: const Icon(Icons.star_outline_rounded),
