@@ -59,7 +59,8 @@ flowchart TB
   end
   C --> UC
   RImpl -. implémente .-> RI
-  DS --> FB[(Firebase Auth / Firestore)]
+  DS --> FB[(Firebase<br/>Auth / Firestore / Storage / Functions)]
+  DS --> DB[(Drift / SQLite)]
 ```
 
 - **Domain** : entités (`freezed`), interfaces de repository, use cases et règles de validation. Aucune dépendance à Flutter ni à Firebase.
@@ -70,7 +71,9 @@ flowchart TB
 ```
 lib/
 ├── main.dart / app.dart        # init Firebase, ProviderScope, MaterialApp.router
-├── core/                       # transversal : thème, router, l10n, erreurs, widgets
+├── background_sync.dart        # point d'entrée de la tâche de fond (sans interface)
+├── core/                       # transversal : thème, router, l10n, erreurs, widgets,
+│                               # base locale, réseau, lecture hors-ligne
 └── features/
     ├── auth/      {domain, data, presentation}
     ├── feed/      {presentation}
@@ -175,6 +178,8 @@ classDiagram
     String authorName
     int ratingSum
     int ratingCount
+    int favoriteCount
+    int commentCount
     DateTime createdAt
     double averageRating()
   }
@@ -186,8 +191,17 @@ classDiagram
   class Review {
     String authorId
     String authorName
+    String? authorAvatarUrl
     int rating
     String comment
+    DateTime createdAt
+  }
+  class Comment {
+    String id
+    String authorId
+    String authorName
+    String? authorAvatarUrl
+    String text
     DateTime createdAt
   }
   class PendingSpot {
@@ -216,6 +230,7 @@ classDiagram
   Spot --> SpotCategory
   Spot *-- GeoPosition
   Spot "1" *-- "0..*" Review : reviews
+  Spot "1" *-- "0..*" Comment : comments
   UserProfile "1" -- "0..*" Spot : authorId
 ```
 
