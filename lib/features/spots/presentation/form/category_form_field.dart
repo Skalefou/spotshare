@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/field_error_text.dart';
 import '../../domain/spot_category.dart';
 import '../spot_category_ui.dart';
 
@@ -12,7 +13,6 @@ class CategoryFormField extends FormField<SpotCategory> {
         validator: (value) => value == null ? '' : null,
         builder: (field) {
           final l10n = AppLocalizations.of(field.context);
-          final colors = Theme.of(field.context).colorScheme;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -32,10 +32,7 @@ class CategoryFormField extends FormField<SpotCategory> {
               if (field.hasError)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    l10n.categoryRequired,
-                    style: TextStyle(color: colors.error),
-                  ),
+                  child: FieldErrorText(l10n.categoryRequired),
                 ),
             ],
           );
