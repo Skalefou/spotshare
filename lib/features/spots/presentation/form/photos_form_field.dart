@@ -137,7 +137,6 @@ class _PhotoThumbnail extends StatelessWidget {
               top: 0,
               right: 0,
               child: IconButton.filledTonal(
-                visualDensity: VisualDensity.compact,
                 tooltip: l10n.removePhoto,
                 icon: const Icon(Icons.close, size: 18),
                 onPressed: onRemove,
@@ -148,7 +147,6 @@ class _PhotoThumbnail extends StatelessWidget {
                 bottom: 0,
                 right: 0,
                 child: IconButton.filledTonal(
-                  visualDensity: VisualDensity.compact,
                   tooltip: l10n.annotatePhoto,
                   icon: const Icon(Icons.draw_outlined, size: 18),
                   onPressed: onAnnotate,
