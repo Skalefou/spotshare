@@ -69,8 +69,18 @@ class SpotRemoteDataSource {
 
   String newId() => _spots.doc().id;
 
+  /// Crée le document s'il n'existe pas encore.
+  ///
+  /// Une transaction plutôt qu'un simple `set`, pour deux raisons :
+  /// - renvoyer un spot déjà publié (réponse du serveur perdue) est sans
+  ///   effet au lieu d'être refusé par les règles de sécurité ;
+  /// - sans réseau, elle échoue, alors que `set` attendrait indéfiniment.
   Future<void> create(Spot spot) =>
-      _spots.doc(spot.id).set(SpotDto.toCreateMap(spot));
+      _firestore.runTransaction((transaction) async {
+        final document = _spots.doc(spot.id);
+        if ((await transaction.get(document)).exists) return;
+        transaction.set(document, SpotDto.toCreateMap(spot));
+      }, timeout: const Duration(seconds: 15));
 
   Future<void> update(Spot spot) =>
       _spots.doc(spot.id).update(SpotDto.editableFields(spot));

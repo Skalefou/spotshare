@@ -21,6 +21,7 @@ abstract interface class SpotRepository {
   String newSpotId();
 
   /// Crée le spot. La date et les compteurs sont fixés côté serveur.
+  /// Sans effet si un spot avec cet id existe déjà (renvoi sans risque).
   Future<void> createSpot(Spot spot);
 
   /// Met à jour les champs éditables d'un spot existant.

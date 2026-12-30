@@ -38,6 +38,23 @@ void main() {
       expect(doc['authorId'], 'uid-1');
     });
 
+    test('creating the same spot twice keeps the first one', () async {
+      final firestore = FakeFirebaseFirestore();
+      final repository = SpotRepositoryImpl(
+        SpotRemoteDataSource(firestore),
+        SpotLocalDataSource(createTestDatabase()),
+      );
+      await repository.createSpot(testSpot);
+      final document = firestore.collection('spots').doc(testSpot.id);
+      await document.update({'ratingSum': 5}); // noté entre-temps
+
+      await repository.createSpot(testSpot.copyWith(title: 'Renvoi'));
+
+      final doc = (await document.get()).data()!;
+      expect(doc['title'], testSpot.title);
+      expect(doc['ratingSum'], 5);
+    });
+
     test('updates only editable fields', () async {
       final firestore = FakeFirebaseFirestore();
       final repository = SpotRepositoryImpl(
