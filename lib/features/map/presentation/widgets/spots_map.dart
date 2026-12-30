@@ -67,9 +67,11 @@ class _SpotsMapState extends ConsumerState<SpotsMap> {
   @override
   Widget build(BuildContext context) {
     // Centrer la carte quand la position arrive ou que le rayon change.
+    // Pendant un rechargement (bouton « Ma position »), Riverpod garde
+    // l'ancienne valeur : on attend la fin du chargement, pas une valeur.
     ref
-      ..listen(currentPositionProvider, (previous, next) {
-        if (previous?.value == null && next.value != null) _recenter();
+      ..listen(currentPositionProvider, (_, next) {
+        if (!next.isLoading && next.hasValue) _recenter();
       })
       ..listen(mapRadiusProvider, (_, _) => _recenter());
 
