@@ -5,6 +5,7 @@ import '../../../../core/layout/breakpoints.dart';
 import '../../../spots/presentation/sync/pending_spots_section.dart';
 import '../../domain/user_profile.dart';
 import 'dashboard_section.dart';
+import 'my_spots_section.dart';
 import 'profile_header.dart';
 
 /// Contenu du profil, adapté à la largeur disponible :
@@ -59,11 +60,7 @@ class _DashboardSections extends StatelessWidget {
     return Column(
       children: [
         const PendingSpotsSection(),
-        DashboardSection(
-          title: l10n.mySpots,
-          icon: Icons.place_outlined,
-          child: DashboardEmptyMessage(l10n.mySpotsEmpty),
-        ),
+        const MySpotsSection(),
         const SizedBox(height: 16),
         DashboardSection(
           title: l10n.myFavorites,
