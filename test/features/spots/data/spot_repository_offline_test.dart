@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/core/offline/remote_snapshot.dart';
+import 'package:spotshare/features/spots/data/local/spot_image_prefetcher.dart';
 import 'package:spotshare/features/spots/data/local/spot_local_data_source.dart';
 import 'package:spotshare/features/spots/data/spot_remote_data_source.dart';
 import 'package:spotshare/features/spots/data/spot_repository_impl.dart';
@@ -56,6 +57,25 @@ void main() {
 
       expect(await repository.watchRecentSpots().first, [testSpot]);
       expect(await local.watchRecent(50).first, [testSpot]);
+    });
+
+    test('prefetches covers once the server has answered', () async {
+      final downloads = <String>[];
+      final repository = SpotRepositoryImpl(
+        remote,
+        local,
+        SpotImagePrefetcher((url) async => downloads.add(url)),
+      );
+      final subscription = repository.watchRecentSpots().listen((_) {});
+      addTearDown(subscription.cancel);
+
+      server.add((value: [testSpot], isFromCache: true));
+      await pumpEventQueue();
+      expect(downloads, isEmpty);
+
+      server.add((value: [testSpot], isFromCache: false));
+      await pumpEventQueue();
+      expect(downloads, [testSpot.coverUrl]);
     });
 
     test('a spot deleted on the server disappears', () async {

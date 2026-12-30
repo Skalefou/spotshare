@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/data/firebase_providers.dart';
@@ -10,6 +11,7 @@ import 'cloud_functions_geocoding_repository.dart';
 import 'firebase_photo_storage_repository.dart';
 import 'image_picker_photo_picker.dart';
 import 'demo_spot_seeder.dart';
+import 'local/spot_image_prefetcher.dart';
 import 'local/spot_local_data_source.dart';
 import 'spot_remote_data_source.dart';
 import 'spot_repository_impl.dart';
@@ -20,6 +22,10 @@ part 'spot_data_providers.g.dart';
 SpotRepository spotRepository(Ref ref) => SpotRepositoryImpl(
       SpotRemoteDataSource(ref.watch(firebaseFirestoreProvider)),
       SpotLocalDataSource(ref.watch(appDatabaseProvider)),
+      // Même cache disque que les widgets `CachedNetworkImage`.
+      SpotImagePrefetcher(
+        CachedNetworkImageProvider.defaultCacheManager.getSingleFile,
+      ),
     );
 
 /// Outil de développement (mode debug uniquement).

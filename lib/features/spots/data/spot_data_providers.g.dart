@@ -48,7 +48,7 @@ final class SpotRepositoryProvider
   }
 }
 
-String _$spotRepositoryHash() => r'1b79dc3429547613e5fbc8aa72f2ba97a2d589b3';
+String _$spotRepositoryHash() => r'4c6a9bbd55389372964724babbf8018f9a8086da';
 
 /// Outil de développement (mode debug uniquement).
 

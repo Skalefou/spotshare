@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show listEquals;
 
 import '../../../core/data/firestore_failure_mapper.dart';
 import '../../../core/offline/offline_first.dart';
+import '../../../core/offline/remote_snapshot.dart';
 import '../domain/review.dart';
 import '../domain/spot.dart';
 import '../domain/spot_repository.dart';
+import 'local/spot_image_prefetcher.dart';
 import 'local/spot_local_data_source.dart';
 import 'spot_remote_data_source.dart';
 
@@ -15,23 +19,36 @@ import 'spot_remote_data_source.dart';
 /// - Avis : lus directement dans Firestore, dont le cache intégré suffit
 ///   pour relire hors-ligne les avis déjà consultés.
 class SpotRepositoryImpl implements SpotRepository {
-  SpotRepositoryImpl(this._remote, this._local);
+  SpotRepositoryImpl(this._remote, this._local, [this._images]);
 
   final SpotRemoteDataSource _remote;
   final SpotLocalDataSource _local;
+
+  /// Optionnel : absent dans les tests qui n'ont pas besoin d'images.
+  final SpotImagePrefetcher? _images;
 
   @override
   Stream<List<Spot>> watchRecentSpots({int limit = 50}) =>
       offlineFirst<List<Spot>>(
         local: _local.watchRecent(limit),
         remote: _remote.watchRecent(limit),
-        // Le cache Firestore peut être incomplet : il complète la base
-        // locale, mais seul le serveur peut y supprimer des spots.
-        save: (snapshot) => snapshot.isFromCache
-            ? _local.save(snapshot.value)
-            : _local.replaceRecent(snapshot.value, limit: limit),
+        save: (snapshot) => _saveRecent(snapshot, limit),
         isEmpty: (spots) => spots.isEmpty,
       ).distinct(listEquals).handleError(_rethrowAsFailure);
+
+  /// Le cache Firestore peut être incomplet : il complète la base locale,
+  /// mais seul le serveur peut y supprimer des spots.
+  Future<void> _saveRecent(
+    RemoteSnapshot<List<Spot>> snapshot,
+    int limit,
+  ) async {
+    if (snapshot.isFromCache) return _local.save(snapshot.value);
+    await _local.replaceRecent(snapshot.value, limit: limit);
+    // En arrière-plan : on n'attend pas la fin des téléchargements.
+    unawaited(
+      _images?.prefetch(snapshot.value.map((s) => s.coverUrl).nonNulls),
+    );
+  }
 
   @override
   Stream<Spot?> watchSpot(String spotId) => offlineFirst<Spot?>(
