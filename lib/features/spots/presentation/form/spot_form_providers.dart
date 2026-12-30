@@ -7,7 +7,9 @@ import '../../data/spot_data_providers.dart';
 import '../../domain/geocoding_repository.dart';
 import '../../domain/spot.dart';
 import '../../domain/spot_draft.dart';
+import '../../domain/usecases/prepare_spot_edit.dart';
 import '../../domain/usecases/save_spot.dart';
+import '../spot_providers.dart';
 import '../sync/pending_spots_providers.dart';
 
 part 'spot_form_providers.g.dart';
@@ -19,6 +21,14 @@ SaveSpot saveSpot(Ref ref) => SaveSpot(
   ref.watch(syncPendingSpotsProvider),
   ref.watch(connectivityServiceProvider),
 );
+
+/// Spot à modifier, ou `null` s'il n'existe pas (ou plus).
+@riverpod
+Future<SpotEdit?> spotEdit(Ref ref, String spotId) async {
+  final prepare = PrepareSpotEdit(ref.watch(pendingSpotRepositoryProvider));
+  final published = await ref.watch(spotDetailsProvider(spotId).future);
+  return published == null ? null : prepare(published);
+}
 
 /// Résultats de recherche d'adresse pour [query] (une instance par texte
 /// saisi, libérée automatiquement quand la feuille se ferme).

@@ -50,6 +50,89 @@ final class SaveSpotProvider
 
 String _$saveSpotHash() => r'ca7ce59bfa2db83327274ab922b4f520984b3b85';
 
+/// Spot à modifier, ou `null` s'il n'existe pas (ou plus).
+
+@ProviderFor(spotEdit)
+final spotEditProvider = SpotEditFamily._();
+
+/// Spot à modifier, ou `null` s'il n'existe pas (ou plus).
+
+final class SpotEditProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SpotEdit?>,
+          SpotEdit?,
+          FutureOr<SpotEdit?>
+        >
+    with $FutureModifier<SpotEdit?>, $FutureProvider<SpotEdit?> {
+  /// Spot à modifier, ou `null` s'il n'existe pas (ou plus).
+  SpotEditProvider._({
+    required SpotEditFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'spotEditProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$spotEditHash();
+
+  @override
+  String toString() {
+    return r'spotEditProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<SpotEdit?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<SpotEdit?> create(Ref ref) {
+    final argument = this.argument as String;
+    return spotEdit(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SpotEditProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$spotEditHash() => r'e24ef21b9adea9cba6b1ad6706c30d8ffe21b108';
+
+/// Spot à modifier, ou `null` s'il n'existe pas (ou plus).
+
+final class SpotEditFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<SpotEdit?>, String> {
+  SpotEditFamily._()
+    : super(
+        retry: null,
+        name: r'spotEditProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Spot à modifier, ou `null` s'il n'existe pas (ou plus).
+
+  SpotEditProvider call(String spotId) =>
+      SpotEditProvider._(argument: spotId, from: this);
+
+  @override
+  String toString() => r'spotEditProvider';
+}
+
 /// Résultats de recherche d'adresse pour [query] (une instance par texte
 /// saisi, libérée automatiquement quand la feuille se ferme).
 

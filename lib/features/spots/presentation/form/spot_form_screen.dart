@@ -23,9 +23,17 @@ import 'tags_form_field.dart';
 /// Chaque champ est un `FormField` : il garde sa valeur, se valide en
 /// temps réel (`onUserInteraction`) et ne reconstruit que lui-même.
 class SpotFormScreen extends ConsumerStatefulWidget {
-  const SpotFormScreen({required this.onSaved, this.existing, super.key});
+  const SpotFormScreen({
+    required this.onSaved,
+    this.existing,
+    this.initialPhotos = const [],
+    super.key,
+  });
 
   final Spot? existing;
+
+  /// Photos affichées à l'ouverture (édition).
+  final List<SpotPhoto> initialPhotos;
 
   /// Appelé une fois le spot enregistré (publié ou en attente de réseau).
   final ValueChanged<SavedSpot> onSaved;
@@ -96,10 +104,7 @@ class _SpotFormScreenState extends ConsumerState<SpotFormScreen> {
           _Section(
             title: l10n.spotPhotosLabel,
             child: PhotosFormField(
-              initialValue: [
-                for (final url in existing?.photoUrls ?? <String>[])
-                  RemotePhoto(url),
-              ],
+              initialValue: widget.initialPhotos,
               onSaved: (value) => _photos = value ?? const [],
             ),
           ),

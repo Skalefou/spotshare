@@ -9,6 +9,7 @@ import 'package:spotshare/features/profile/presentation/profile_providers.dart';
 import 'package:spotshare/features/spots/data/spot_data_providers.dart';
 import 'package:spotshare/features/spots/domain/geo_position.dart';
 import 'package:spotshare/features/spots/domain/spot.dart';
+import 'package:spotshare/features/spots/domain/spot_photo.dart';
 import 'package:spotshare/features/spots/presentation/form/spot_form_screen.dart';
 
 import '../../../helpers/fakes.dart';
@@ -56,7 +57,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpApp(
-      SpotFormScreen(existing: existing, onSaved: (saved) => savedId = saved.id),
+      SpotFormScreen(
+        existing: existing,
+        initialPhotos: [
+          for (final url in existing?.photoUrls ?? <String>[]) RemotePhoto(url),
+        ],
+        onSaved: (saved) => savedId = saved.id,
+      ),
       overrides: [
         spotRepositoryProvider.overrideWithValue(spots),
         photoStorageRepositoryProvider.overrideWithValue(storage),
