@@ -81,6 +81,16 @@ void main() {
     expect(find.text('Spot a'), findsOneWidget);
   });
 
+  testWidgets('a marker announces its spot and is easy to tap', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpMap(tester, spots: [spotAt('a', 48.8600, 2.3500)]);
+
+    final marker = tester.getSemantics(find.bySemanticsLabel('Spot a'));
+    expect(marker, isSemantics(isButton: true, hasTapAction: true));
+    expect(marker.rect.size, const Size(48, 48));
+    semantics.dispose();
+  });
+
   testWidgets('explains a denied permission and offers a retry', (
     tester,
   ) async {
