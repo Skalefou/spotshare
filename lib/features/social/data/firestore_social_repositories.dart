@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../core/data/firestore_failure_mapper.dart';
+import '../../../core/data/firestore_write.dart';
 import '../domain/comment.dart';
 import '../domain/social_repositories.dart';
 
@@ -25,7 +26,7 @@ class FirestoreFavoriteRepository implements FavoriteRepository {
       .handleError((Object e) => throw mapFirestoreError(e));
 
   @override
-  Future<void> addFavorite(String uid, String spotId) => _guard(
+  Future<void> addFavorite(String uid, String spotId) => writeWithoutBlocking(
         () => _favorites(uid)
             .doc(spotId)
             .set({'createdAt': FieldValue.serverTimestamp()}),
@@ -33,7 +34,7 @@ class FirestoreFavoriteRepository implements FavoriteRepository {
 
   @override
   Future<void> removeFavorite(String uid, String spotId) =>
-      _guard(() => _favorites(uid).doc(spotId).delete());
+      writeWithoutBlocking(() => _favorites(uid).doc(spotId).delete());
 }
 
 /// Commentaires stockés dans `spots/{spotId}/comments/{commentId}`.
@@ -62,7 +63,7 @@ class FirestoreCommentRepository implements CommentRepository {
 
   @override
   Future<void> addComment(String spotId, Comment comment) =>
-      _guard(() => _comments(spotId).add({
+      writeWithoutBlocking(() => _comments(spotId).add({
             'authorId': comment.authorId,
             'authorName': comment.authorName,
             'authorAvatarUrl': comment.authorAvatarUrl,
@@ -72,7 +73,7 @@ class FirestoreCommentRepository implements CommentRepository {
 
   @override
   Future<void> deleteComment(String spotId, String commentId) =>
-      _guard(() => _comments(spotId).doc(commentId).delete());
+      writeWithoutBlocking(() => _comments(spotId).doc(commentId).delete());
 
   static Comment _fromFirestore(String id, Map<String, dynamic> data) =>
       Comment(
@@ -85,12 +86,4 @@ class FirestoreCommentRepository implements CommentRepository {
         createdAt: (data['createdAt'] as Timestamp?)?.toDate() ??
             DateTime.now(),
       );
-}
-
-Future<void> _guard(Future<void> Function() action) async {
-  try {
-    await action();
-  } on Object catch (error) {
-    throw mapFirestoreError(error);
-  }
 }
