@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../auth/presentation/auth_providers.dart';
+import '../../spots/domain/spot.dart';
+import '../../spots/presentation/spot_providers.dart';
 import '../data/social_data_providers.dart';
 import '../domain/comment.dart';
 import '../domain/usecases/add_comment.dart';
@@ -29,6 +31,30 @@ bool isFavorite(Ref ref, String spotId) => ref.watch(
         (ids) => ids.value?.contains(spotId) ?? false,
       ),
     );
+
+/// Spots favoris de l'utilisateur connecté, du plus récent au plus ancien.
+///
+/// Firestore ne stocke que les ids des favoris : chaque spot est lu avec
+/// [spotDetailsProvider], donc aussi disponible hors-ligne. Un favori dont
+/// le spot a été supprimé, ou qui n'a pas pu être lu, est ignoré.
+@riverpod
+AsyncValue<List<Spot>> favoriteSpots(Ref ref) {
+  switch (ref.watch(favoriteSpotIdsProvider)) {
+    case AsyncData(value: final ids):
+      final spots = [for (final id in ids) ref.watch(spotDetailsProvider(id))];
+      if (spots.any((spot) => spot.isLoading && !spot.hasValue)) {
+        return const AsyncLoading();
+      }
+      return AsyncData(
+        [for (final spot in spots) ?spot.value]
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+      );
+    case AsyncError(:final error, :final stackTrace):
+      return AsyncError(error, stackTrace);
+    case AsyncLoading():
+      return const AsyncLoading();
+  }
+}
 
 @riverpod
 Stream<List<Comment>> spotComments(Ref ref, String spotId) =>
