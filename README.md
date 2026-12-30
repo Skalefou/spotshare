@@ -34,7 +34,7 @@ Projet de fin de module *Flutter programmation multiplateforme*.
 | 3. Fiche spot (infos, galerie carrousel + zoom plein écran, avis, note moyenne calculée côté serveur) | ✅ |
 | 4. Création et édition de spot (validation en temps réel, photo appareil/galerie + annotation au doigt, GPS ou recherche d'adresse) | ✅ |
 | 5. Social : favoris, commentaires, partage natif (Share Sheet) et deep links vers la fiche | ✅ |
-| 6. Mode hors-ligne (base locale Drift, synchronisation différée) | ⏳ |
+| 6. Mode hors-ligne (spots et photos consultables sans réseau, création hors-ligne avec synchronisation automatique) | ✅ |
 
 Socle transversal : thème Material 3 clair/sombre, FR/EN avec persistance du choix, navigation adaptative téléphone / tablette.
 
@@ -344,6 +344,8 @@ En mode debug, l'onglet Feed vide propose un bouton **« Charger des spots de d�
 | Entités immuables | `freezed` | `copyWith`, égalité par valeur, moins de code répétitif. |
 | Auth / BDD | `firebase_auth`, `cloud_firestore`, `google_sign_in` | Stack imposée. Session persistée et jeton JWT rafraîchi automatiquement par le SDK. |
 | Préférences locales | `shared_preferences` | Langue et thème, lus de façon synchrone au démarrage (pas de flash). |
+| Base locale | `drift`, `drift_flutter`, `path_provider` | SQL typé, vérifié à la compilation, et requêtes observables (`watch`) qui se branchent directement sur Riverpod. |
+| État du réseau | `connectivity_plus` | Détecte le retour de la connexion pour lancer la synchronisation. |
 | Traductions | `flutter_localizations`, `intl` (ARB + `gen-l10n`) | Outil officiel, traductions typées et vérifiées à la compilation. |
 | Images distantes | `cached_network_image` | Cache disque et décodage à la taille affichée (`memCacheWidth`). |
 | Carte | `flutter_map`, `latlong2`, `flutter_map_marker_cluster` | Tuiles OpenStreetMap **sans clé d'API**, clustering des marqueurs, thème sombre via `darkModeTileBuilder`. |
@@ -355,8 +357,6 @@ En mode debug, l'onglet Feed vide propose un bouton **« Charger des spots de d�
 | Serveur | `firebase-functions` v2, `firebase-admin` (TypeScript, Node 22) | Logique critique hors du client (note des spots) ; secrets en Secret Manager. |
 | Tests | `mocktail`, `fake_cloud_firestore` | Mocks sans génération de code ; Firestore en mémoire pour tester les vrais mappings. |
 
-À venir : `drift`, `connectivity_plus`.
-
 ## Tests et qualité
 
 ```bash
@@ -367,8 +367,8 @@ npm --prefix functions test   # tests des Cloud Functions
 
 Couverture actuelle :
 
-- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition.distanceTo`), filtre de proximité et `nearbySpotsProvider`, `SaveSpot` (upload, création, édition, photos retirées) et `SpotValidators`, écriture des spots, géocodage via Cloud Function (mocks), contrôleur de dessin et export de l'image annotée, use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router (dont la conservation d'un deep link à travers la connexion), liens de partage et use case `ShareSpot`, persistance des paramètres, calcul de note, compteurs et mise en forme du géocodage des Cloud Functions.
-- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran, retour au feed après un deep link), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), **bouton partager** (message traduit, lien, erreur), feuille de notation, feuille de commentaires, **carte** (marqueurs, clustering, aperçu au tap, permission refusée, rayon vide), **formulaire de spot** (erreurs de chaque champ, validation en temps réel, tags, publication complète de bout en bout, édition préremplie), étoiles de notation, shell de navigation adaptatif, `AsyncValueWidget`.
+- **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition.distanceTo`), filtre de proximité et `nearbySpotsProvider`, `SaveSpot` (upload, création, édition, photos retirées) et `SpotValidators`, écriture des spots, géocodage via Cloud Function (mocks), contrôleur de dessin et export de l'image annotée, use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router (dont la conservation d'un deep link à travers la connexion), liens de partage et use case `ShareSpot`, persistance des paramètres, calcul de note, compteurs et mise en forme du géocodage des Cloud Functions, **mode hors-ligne** (flux `offlineFirst`, base Drift en mémoire, file d'attente et ses fichiers, synchronisation : coupure, reprise, refus, envois simultanés, et scénario complet création hors-ligne → publication).
+- **Widgets** : formulaire de connexion (validation en temps réel, état de chargement, erreurs), profil (layout téléphone et tablette), édition du profil, **fiche spot** (infos, avis, spot introuvable, layout tablette, ouverture de la galerie plein écran, retour au feed après un deep link), **feed** (carte plein écran, compteurs, swipe vertical, format portrait sur tablette), **bouton favori** (rebuild isolé), **bouton partager** (message traduit, lien, erreur), feuille de notation, feuille de commentaires, **carte** (marqueurs, clustering, aperçu au tap, permission refusée, rayon vide), **formulaire de spot** (erreurs de chaque champ, validation en temps réel, tags, publication complète de bout en bout, édition préremplie), étoiles de notation, shell de navigation adaptatif, bandeau hors-ligne, spots en attente (progression, nouvel essai, suppression confirmée), `AsyncValueWidget`.
 
 ## Répartition des tâches
 
