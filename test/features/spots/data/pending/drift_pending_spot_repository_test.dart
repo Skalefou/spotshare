@@ -100,6 +100,40 @@ void main() {
     await repository.remove('a');
 
     expect(await repository.find('a'), isNull);
-    expect(await File(path).exists(), isFalse);
+    expect(await File(path!).exists(), isFalse);
+  });
+
+  test('an edit keeps online photos and the ones to delete', () async {
+    await repository.add(
+      spot('a'),
+      [const RemotePhoto('https://storage/1.jpg'), LocalPhoto(tinyPng)],
+      isEdit: true,
+      removedPhotoUrls: ['https://storage/2.jpg'],
+    );
+
+    final pending = (await repository.find('a'))!;
+
+    expect(pending.isEdit, isTrue);
+    expect(pending.removedPhotoUrls, ['https://storage/2.jpg']);
+    expect(pending.photos.first.uploadedUrl, 'https://storage/1.jpg');
+    expect(pending.photos.first.filePath, isNull);
+    expect(await repository.readPhoto(pending.photos.last), tinyPng);
+  });
+
+  test('a second edit replaces the first one', () async {
+    await repository.add(spot('a'), [
+      LocalPhoto(tinyPng),
+      LocalPhoto(tinyPng),
+    ], isEdit: true);
+    await repository.setStatus('a', PendingSpotStatus.failed);
+
+    await repository.add(spot('a').copyWith(title: 'Second'), [
+      LocalPhoto(tinyPng),
+    ], isEdit: true);
+
+    final pending = (await repository.getPending('uid-1')).single;
+    expect(pending.spot.title, 'Second');
+    expect(pending.photos, hasLength(1));
+    expect(pending.status, PendingSpotStatus.waiting);
   });
 }

@@ -113,21 +113,29 @@ class FakePendingSpotRepository implements PendingSpotRepository {
   }
 
   @override
-  Future<void> add(Spot spot, List<LocalPhoto> photos) async {
+  Future<void> add(
+    Spot spot,
+    List<SpotPhoto> photos, {
+    bool isEdit = false,
+    List<String> removedPhotoUrls = const [],
+  }) async {
     _pending[spot.id] = PendingSpot(
       spot: spot,
+      isEdit: isEdit,
+      removedPhotoUrls: removedPhotoUrls,
       photos: [
         for (final (i, photo) in photos.indexed)
           PendingPhoto(
             spotId: spot.id,
             position: i,
-            filePath: '/pending/${spot.id}/$i.jpg',
-            contentType: photo.contentType,
+            filePath: photo is LocalPhoto ? '/pending/${spot.id}/$i.jpg' : null,
+            contentType: 'image/jpeg',
+            uploadedUrl: photo is RemotePhoto ? photo.url : null,
           ),
       ],
     );
     for (final (i, photo) in photos.indexed) {
-      _bytes[(spot.id, i)] = photo.bytes;
+      if (photo is LocalPhoto) _bytes[(spot.id, i)] = photo.bytes;
     }
     _changes.add(null);
   }

@@ -17,7 +17,10 @@ mixin _$PendingSpot {
 
 /// Son `id` est déjà celui du futur document Firestore : un second
 /// envoi du même spot ne peut donc pas créer de doublon.
- Spot get spot; List<PendingPhoto> get photos; PendingSpotStatus get status;
+ Spot get spot; List<PendingPhoto> get photos; PendingSpotStatus get status;/// `true` : modification d'un spot déjà publié.
+ bool get isEdit;/// Photos retirées pendant l'édition, à supprimer du stockage une fois
+/// la modification publiée.
+ List<String> get removedPhotoUrls;
 /// Create a copy of PendingSpot
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +32,20 @@ $PendingSpotCopyWith<PendingSpot> get copyWith => _$PendingSpotCopyWithImpl<Pend
 @override
 bool operator ==(Object other) {
   final _this = this as PendingSpot;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingSpot&&(identical(other.spot, _this.spot) || other.spot == _this.spot)&&const DeepCollectionEquality().equals(other.photos, _this.photos)&&(identical(other.status, _this.status) || other.status == _this.status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingSpot&&(identical(other.spot, _this.spot) || other.spot == _this.spot)&&const DeepCollectionEquality().equals(other.photos, _this.photos)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.isEdit, _this.isEdit) || other.isEdit == _this.isEdit)&&const DeepCollectionEquality().equals(other.removedPhotoUrls, _this.removedPhotoUrls));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PendingSpot;
-  return Object.hash(runtimeType,_this.spot,const DeepCollectionEquality().hash(_this.photos),_this.status);
+  return Object.hash(runtimeType,_this.spot,const DeepCollectionEquality().hash(_this.photos),_this.status,_this.isEdit,const DeepCollectionEquality().hash(_this.removedPhotoUrls));
 }
 
 @override
 String toString() {
   final _this = this as PendingSpot;
-  return 'PendingSpot(spot: ${_this.spot}, photos: ${_this.photos}, status: ${_this.status})';
+  return 'PendingSpot(spot: ${_this.spot}, photos: ${_this.photos}, status: ${_this.status}, isEdit: ${_this.isEdit}, removedPhotoUrls: ${_this.removedPhotoUrls})';
 }
 
 
@@ -53,7 +56,7 @@ abstract mixin class $PendingSpotCopyWith<$Res>  {
   factory $PendingSpotCopyWith(PendingSpot value, $Res Function(PendingSpot) _then) = _$PendingSpotCopyWithImpl;
 @useResult
 $Res call({
- Spot spot, List<PendingPhoto> photos, PendingSpotStatus status
+ Spot spot, List<PendingPhoto> photos, PendingSpotStatus status, bool isEdit, List<String> removedPhotoUrls
 });
 
 
@@ -70,12 +73,14 @@ class _$PendingSpotCopyWithImpl<$Res>
 
 /// Create a copy of PendingSpot
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? spot = null,Object? photos = null,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? spot = null,Object? photos = null,Object? status = null,Object? isEdit = null,Object? removedPhotoUrls = null,}) {
   return _then(PendingSpot(
 spot: null == spot ? _self.spot : spot // ignore: cast_nullable_to_non_nullable
 as Spot,photos: null == photos ? _self.photos : photos // ignore: cast_nullable_to_non_nullable
 as List<PendingPhoto>,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as PendingSpotStatus,
+as PendingSpotStatus,isEdit: null == isEdit ? _self.isEdit : isEdit // ignore: cast_nullable_to_non_nullable
+as bool,removedPhotoUrls: null == removedPhotoUrls ? _self.removedPhotoUrls : removedPhotoUrls // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 /// Create a copy of PendingSpot
@@ -169,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Spot spot,  List<PendingPhoto> photos,  PendingSpotStatus status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Spot spot,  List<PendingPhoto> photos,  PendingSpotStatus status,  bool isEdit,  List<String> removedPhotoUrls)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PendingSpot() when $default != null:
-return $default(_that.spot,_that.photos,_that.status);case _:
+return $default(_that.spot,_that.photos,_that.status,_that.isEdit,_that.removedPhotoUrls);case _:
   return orElse();
 
 }
@@ -190,10 +195,10 @@ return $default(_that.spot,_that.photos,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Spot spot,  List<PendingPhoto> photos,  PendingSpotStatus status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Spot spot,  List<PendingPhoto> photos,  PendingSpotStatus status,  bool isEdit,  List<String> removedPhotoUrls)  $default,) {final _that = this;
 switch (_that) {
 case _PendingSpot():
-return $default(_that.spot,_that.photos,_that.status);case _:
+return $default(_that.spot,_that.photos,_that.status,_that.isEdit,_that.removedPhotoUrls);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -210,10 +215,10 @@ return $default(_that.spot,_that.photos,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Spot spot,  List<PendingPhoto> photos,  PendingSpotStatus status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Spot spot,  List<PendingPhoto> photos,  PendingSpotStatus status,  bool isEdit,  List<String> removedPhotoUrls)?  $default,) {final _that = this;
 switch (_that) {
 case _PendingSpot() when $default != null:
-return $default(_that.spot,_that.photos,_that.status);case _:
+return $default(_that.spot,_that.photos,_that.status,_that.isEdit,_that.removedPhotoUrls);case _:
   return null;
 
 }
@@ -225,7 +230,7 @@ return $default(_that.spot,_that.photos,_that.status);case _:
 
 
 class _PendingSpot implements PendingSpot {
-  const _PendingSpot({required this.spot, required  List<PendingPhoto> photos, this.status = PendingSpotStatus.waiting}): _photos = photos;
+  const _PendingSpot({required this.spot, required  List<PendingPhoto> photos, this.status = PendingSpotStatus.waiting, this.isEdit = false,  List<String> removedPhotoUrls = const <String>[]}): _photos = photos,_removedPhotoUrls = removedPhotoUrls;
   
 
 /// Son `id` est déjà celui du futur document Firestore : un second
@@ -239,6 +244,19 @@ class _PendingSpot implements PendingSpot {
 }
 
 @override@JsonKey() final  PendingSpotStatus status;
+/// `true` : modification d'un spot déjà publié.
+@override@JsonKey() final  bool isEdit;
+/// Photos retirées pendant l'édition, à supprimer du stockage une fois
+/// la modification publiée.
+ final  List<String> _removedPhotoUrls;
+/// Photos retirées pendant l'édition, à supprimer du stockage une fois
+/// la modification publiée.
+@override@JsonKey() List<String> get removedPhotoUrls {
+  if (_removedPhotoUrls is EqualUnmodifiableListView) return _removedPhotoUrls;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_removedPhotoUrls);
+}
+
 
 /// Create a copy of PendingSpot
 /// with the given fields replaced by the non-null parameter values.
@@ -250,18 +268,18 @@ _$PendingSpotCopyWith<_PendingSpot> get copyWith => __$PendingSpotCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingSpot&&(identical(other.spot, spot) || other.spot == spot)&&const DeepCollectionEquality().equals(other.photos, _photos)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingSpot&&(identical(other.spot, spot) || other.spot == spot)&&const DeepCollectionEquality().equals(other.photos, _photos)&&(identical(other.status, status) || other.status == status)&&(identical(other.isEdit, isEdit) || other.isEdit == isEdit)&&const DeepCollectionEquality().equals(other.removedPhotoUrls, _removedPhotoUrls));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,spot,const DeepCollectionEquality().hash(_photos),status);
+    return Object.hash(runtimeType,spot,const DeepCollectionEquality().hash(_photos),status,isEdit,const DeepCollectionEquality().hash(_removedPhotoUrls));
 }
 
 @override
 String toString() {
-    return 'PendingSpot(spot: $spot, photos: $photos, status: $status)';
+    return 'PendingSpot(spot: $spot, photos: $photos, status: $status, isEdit: $isEdit, removedPhotoUrls: $removedPhotoUrls)';
 }
 
 
@@ -272,7 +290,7 @@ abstract mixin class _$PendingSpotCopyWith<$Res> implements $PendingSpotCopyWith
   factory _$PendingSpotCopyWith(_PendingSpot value, $Res Function(_PendingSpot) _then) = __$PendingSpotCopyWithImpl;
 @override @useResult
 $Res call({
- Spot spot, List<PendingPhoto> photos, PendingSpotStatus status
+ Spot spot, List<PendingPhoto> photos, PendingSpotStatus status, bool isEdit, List<String> removedPhotoUrls
 });
 
 
@@ -289,12 +307,14 @@ class __$PendingSpotCopyWithImpl<$Res>
 
 /// Create a copy of PendingSpot
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? spot = null,Object? photos = null,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? spot = null,Object? photos = null,Object? status = null,Object? isEdit = null,Object? removedPhotoUrls = null,}) {
   return _then(_PendingSpot(
 spot: null == spot ? _self.spot : spot // ignore: cast_nullable_to_non_nullable
 as Spot,photos: null == photos ? _self._photos : photos // ignore: cast_nullable_to_non_nullable
 as List<PendingPhoto>,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as PendingSpotStatus,
+as PendingSpotStatus,isEdit: null == isEdit ? _self.isEdit : isEdit // ignore: cast_nullable_to_non_nullable
+as bool,removedPhotoUrls: null == removedPhotoUrls ? _self._removedPhotoUrls : removedPhotoUrls // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
@@ -314,7 +334,8 @@ $SpotCopyWith<$Res> get spot {
 mixin _$PendingPhoto {
 
  String get spotId;/// Rang dans la galerie (0 = couverture).
- int get position; String get filePath; String get contentType;/// Renseignée une fois la photo envoyée : si la connexion coupe entre
+ int get position;/// `null` pour une photo déjà en ligne avant la modification.
+ String? get filePath; String get contentType;/// Renseignée une fois la photo envoyée : si la connexion coupe entre
 /// deux photos, l'envoi reprend où il s'était arrêté.
  String? get uploadedUrl;
 /// Create a copy of PendingPhoto
@@ -352,7 +373,7 @@ abstract mixin class $PendingPhotoCopyWith<$Res>  {
   factory $PendingPhotoCopyWith(PendingPhoto value, $Res Function(PendingPhoto) _then) = _$PendingPhotoCopyWithImpl;
 @useResult
 $Res call({
- String spotId, int position, String filePath, String contentType, String? uploadedUrl
+ String spotId, int position, String? filePath, String contentType, String? uploadedUrl
 });
 
 
@@ -369,12 +390,12 @@ class _$PendingPhotoCopyWithImpl<$Res>
 
 /// Create a copy of PendingPhoto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? spotId = null,Object? position = null,Object? filePath = null,Object? contentType = null,Object? uploadedUrl = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? spotId = null,Object? position = null,Object? filePath = freezed,Object? contentType = null,Object? uploadedUrl = freezed,}) {
   return _then(PendingPhoto(
 spotId: null == spotId ? _self.spotId : spotId // ignore: cast_nullable_to_non_nullable
 as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
-as int,filePath: null == filePath ? _self.filePath : filePath // ignore: cast_nullable_to_non_nullable
-as String,contentType: null == contentType ? _self.contentType : contentType // ignore: cast_nullable_to_non_nullable
+as int,filePath: freezed == filePath ? _self.filePath : filePath // ignore: cast_nullable_to_non_nullable
+as String?,contentType: null == contentType ? _self.contentType : contentType // ignore: cast_nullable_to_non_nullable
 as String,uploadedUrl: freezed == uploadedUrl ? _self.uploadedUrl : uploadedUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -461,7 +482,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String spotId,  int position,  String filePath,  String contentType,  String? uploadedUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String spotId,  int position,  String? filePath,  String contentType,  String? uploadedUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PendingPhoto() when $default != null:
 return $default(_that.spotId,_that.position,_that.filePath,_that.contentType,_that.uploadedUrl);case _:
@@ -482,7 +503,7 @@ return $default(_that.spotId,_that.position,_that.filePath,_that.contentType,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String spotId,  int position,  String filePath,  String contentType,  String? uploadedUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String spotId,  int position,  String? filePath,  String contentType,  String? uploadedUrl)  $default,) {final _that = this;
 switch (_that) {
 case _PendingPhoto():
 return $default(_that.spotId,_that.position,_that.filePath,_that.contentType,_that.uploadedUrl);case _:
@@ -502,7 +523,7 @@ return $default(_that.spotId,_that.position,_that.filePath,_that.contentType,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String spotId,  int position,  String filePath,  String contentType,  String? uploadedUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String spotId,  int position,  String? filePath,  String contentType,  String? uploadedUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _PendingPhoto() when $default != null:
 return $default(_that.spotId,_that.position,_that.filePath,_that.contentType,_that.uploadedUrl);case _:
@@ -523,7 +544,8 @@ class _PendingPhoto implements PendingPhoto {
 @override final  String spotId;
 /// Rang dans la galerie (0 = couverture).
 @override final  int position;
-@override final  String filePath;
+/// `null` pour une photo déjà en ligne avant la modification.
+@override final  String? filePath;
 @override final  String contentType;
 /// Renseignée une fois la photo envoyée : si la connexion coupe entre
 /// deux photos, l'envoi reprend où il s'était arrêté.
@@ -561,7 +583,7 @@ abstract mixin class _$PendingPhotoCopyWith<$Res> implements $PendingPhotoCopyWi
   factory _$PendingPhotoCopyWith(_PendingPhoto value, $Res Function(_PendingPhoto) _then) = __$PendingPhotoCopyWithImpl;
 @override @useResult
 $Res call({
- String spotId, int position, String filePath, String contentType, String? uploadedUrl
+ String spotId, int position, String? filePath, String contentType, String? uploadedUrl
 });
 
 
@@ -578,12 +600,12 @@ class __$PendingPhotoCopyWithImpl<$Res>
 
 /// Create a copy of PendingPhoto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? spotId = null,Object? position = null,Object? filePath = null,Object? contentType = null,Object? uploadedUrl = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? spotId = null,Object? position = null,Object? filePath = freezed,Object? contentType = null,Object? uploadedUrl = freezed,}) {
   return _then(_PendingPhoto(
 spotId: null == spotId ? _self.spotId : spotId // ignore: cast_nullable_to_non_nullable
 as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
-as int,filePath: null == filePath ? _self.filePath : filePath // ignore: cast_nullable_to_non_nullable
-as String,contentType: null == contentType ? _self.contentType : contentType // ignore: cast_nullable_to_non_nullable
+as int,filePath: freezed == filePath ? _self.filePath : filePath // ignore: cast_nullable_to_non_nullable
+as String?,contentType: null == contentType ? _self.contentType : contentType // ignore: cast_nullable_to_non_nullable
 as String,uploadedUrl: freezed == uploadedUrl ? _self.uploadedUrl : uploadedUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

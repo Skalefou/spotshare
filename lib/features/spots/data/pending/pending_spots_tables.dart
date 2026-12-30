@@ -4,7 +4,7 @@ import '../../../../core/database/converters.dart';
 import '../../domain/pending_spot.dart';
 import '../../domain/spot_category.dart';
 
-/// Spots créés hors-ligne, en attente de publication.
+/// Spots créés ou modifiés hors-ligne, en attente de publication.
 @DataClassName('PendingSpotRow')
 class PendingSpots extends Table {
   TextColumn get id => text()();
@@ -18,6 +18,8 @@ class PendingSpots extends Table {
   TextColumn get authorName => text()();
   TextColumn get tags => text().map(const StringListConverter())();
   TextColumn get status => textEnum<PendingSpotStatus>()();
+  BoolColumn get isEdit => boolean()();
+  TextColumn get removedPhotoUrls => text().map(const StringListConverter())();
   IntColumn get createdAt => integer().map(const MillisecondsConverter())();
 
   @override
@@ -30,7 +32,9 @@ class PendingSpots extends Table {
 class PendingPhotos extends Table {
   TextColumn get spotId => text()();
   IntColumn get position => integer()();
-  TextColumn get fileName => text()();
+
+  /// `null` : photo déjà en ligne, aucun fichier local.
+  TextColumn get fileName => text().nullable()();
   TextColumn get contentType => text()();
   TextColumn get uploadedUrl => text().nullable()();
 

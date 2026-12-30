@@ -18,8 +18,16 @@ abstract interface class PendingSpotRepository {
   /// `null` si le spot n'est pas (ou plus) en attente.
   Future<PendingSpot?> find(String spotId);
 
-  Future<void> add(Spot spot, List<LocalPhoto> photos);
+  /// Ajoute une création ou une modification ([isEdit]). Une modification
+  /// remplace celle du même spot qui attendait déjà.
+  Future<void> add(
+    Spot spot,
+    List<SpotPhoto> photos, {
+    bool isEdit = false,
+    List<String> removedPhotoUrls = const [],
+  });
 
+  /// Contenu d'une photo qui a un fichier (`filePath` non `null`).
   Future<Uint8List> readPhoto(PendingPhoto photo);
 
   Future<void> markPhotoUploaded(PendingPhoto photo, String url);

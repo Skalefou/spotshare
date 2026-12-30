@@ -33,37 +33,52 @@ class DriftPendingSpotRepository implements PendingSpotRepository {
   }
 
   @override
-  Future<void> add(Spot spot, List<LocalPhoto> photos) async {
+  Future<void> add(
+    Spot spot,
+    List<SpotPhoto> photos, {
+    bool isEdit = false,
+    List<String> removedPhotoUrls = const [],
+  }) async {
     // Fichiers d'abord, base ensuite : si l'application est tuée entre les
     // deux, la file ne contient jamais un spot dont les photos manquent.
     final rows = <PendingPhotoRow>[];
     for (final (position, photo) in photos.indexed) {
-      final fileName = await _files.write(
-        spotId: spot.id,
-        position: position,
-        bytes: photo.bytes,
-        contentType: photo.contentType,
-      );
-      rows.add(
-        PendingPhotoRow(
+      rows.add(switch (photo) {
+        LocalPhoto(:final bytes, :final contentType) => PendingPhotoRow(
           spotId: spot.id,
           position: position,
-          fileName: fileName,
-          contentType: photo.contentType,
+          fileName: await _files.write(
+            spotId: spot.id,
+            position: position,
+            bytes: bytes,
+            contentType: contentType,
+          ),
+          contentType: contentType,
         ),
-      );
+        RemotePhoto(:final url) => PendingPhotoRow(
+          spotId: spot.id,
+          position: position,
+          contentType: 'image/jpeg', // inutilisé : rien à envoyer
+          uploadedUrl: url,
+        ),
+      });
     }
     // Un `batch` est une transaction : tout est écrit, ou rien.
     await _db.batch((batch) {
       batch
+        ..deleteWhere(_db.pendingPhotos, (t) => t.spotId.equals(spot.id))
         ..insertAll(_db.pendingPhotos, rows)
-        ..insert(_db.pendingSpots, _toRow(spot));
+        ..insert(
+          _db.pendingSpots,
+          _toRow(spot, isEdit, removedPhotoUrls),
+          mode: InsertMode.insertOrReplace,
+        );
     });
   }
 
   @override
   Future<Uint8List> readPhoto(PendingPhoto photo) =>
-      File(photo.filePath).readAsBytes();
+      File(photo.filePath!).readAsBytes();
 
   @override
   Future<void> markPhotoUploaded(PendingPhoto photo, String url) {
@@ -104,6 +119,8 @@ class DriftPendingSpotRepository implements PendingSpotRepository {
         spot: row.toSpot(),
         photos: await _photosOf(row.id),
         status: row.status,
+        isEdit: row.isEdit,
+        removedPhotoUrls: row.removedPhotoUrls,
       ),
   ];
 
@@ -116,14 +133,21 @@ class DriftPendingSpotRepository implements PendingSpotRepository {
         PendingPhoto(
           spotId: row.spotId,
           position: row.position,
-          filePath: await _files.pathOf(row.fileName),
+          filePath: switch (row.fileName) {
+            final name? => await _files.pathOf(name),
+            null => null,
+          },
           contentType: row.contentType,
           uploadedUrl: row.uploadedUrl,
         ),
     ];
   }
 
-  static PendingSpotRow _toRow(Spot spot) => PendingSpotRow(
+  static PendingSpotRow _toRow(
+    Spot spot,
+    bool isEdit,
+    List<String> removedPhotoUrls,
+  ) => PendingSpotRow(
     id: spot.id,
     title: spot.title,
     description: spot.description,
@@ -135,6 +159,8 @@ class DriftPendingSpotRepository implements PendingSpotRepository {
     authorName: spot.authorName,
     tags: spot.tags,
     status: PendingSpotStatus.waiting,
+    isEdit: isEdit,
+    removedPhotoUrls: removedPhotoUrls,
     createdAt: spot.createdAt,
   );
 }

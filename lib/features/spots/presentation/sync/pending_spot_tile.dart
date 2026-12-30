@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/pending_spot.dart';
+import '../widgets/spot_image.dart';
 
 /// Ligne d'un spot en attente : photo locale, état et actions.
 class PendingSpotTile extends StatelessWidget {
@@ -31,7 +32,7 @@ class PendingSpotTile extends StatelessWidget {
     final hasFailed = pending.status == PendingSpotStatus.failed;
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: _Thumbnail(path: pending.photos.firstOrNull?.filePath),
+      leading: _Thumbnail(photo: pending.photos.firstOrNull),
       title: Text(
         pending.spot.title,
         maxLines: 1,
@@ -76,30 +77,32 @@ class PendingSpotTile extends StatelessWidget {
 }
 
 class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.path});
+  const _Thumbnail({required this.photo});
 
   static const double _size = 48;
 
-  final String? path;
+  final PendingPhoto? photo;
 
   @override
   Widget build(BuildContext context) {
-    final photoPath = path;
     const placeholder = Icon(Icons.image_outlined);
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: SizedBox.square(
         dimension: _size,
-        child: photoPath == null
-            ? placeholder
-            : Image.file(
-                File(photoPath),
-                fit: BoxFit.cover,
-                // Décodée à la taille affichée, pas en 1600 px.
-                cacheWidth: (_size * MediaQuery.devicePixelRatioOf(context))
-                    .round(),
-                errorBuilder: (_, _, _) => placeholder,
-              ),
+        child: switch (photo) {
+          PendingPhoto(filePath: final path?) => Image.file(
+            File(path),
+            fit: BoxFit.cover,
+            // Décodée à la taille affichée, pas en 1600 px.
+            cacheWidth: (_size * MediaQuery.devicePixelRatioOf(context))
+                .round(),
+            errorBuilder: (_, _, _) => placeholder,
+          ),
+          // Photo déjà en ligne d'un spot modifié.
+          PendingPhoto(uploadedUrl: final url?) => SpotImage(url: url),
+          _ => placeholder,
+        },
       ),
     );
   }

@@ -1041,6 +1041,27 @@ class $PendingSpotsTable extends PendingSpots
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   ).withConverter<PendingSpotStatus>($PendingSpotsTable.$converterstatus);
+  static const VerificationMeta _isEditMeta = const VerificationMeta('isEdit');
+  @override
+  late final GeneratedColumn<bool> isEdit = GeneratedColumn<bool>(
+    'is_edit',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_edit" IN (0, 1))',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+  removedPhotoUrls = GeneratedColumn<String>(
+    'removed_photo_urls',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<List<String>>($PendingSpotsTable.$converterremovedPhotoUrls);
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
       GeneratedColumn<int>(
@@ -1063,6 +1084,8 @@ class $PendingSpotsTable extends PendingSpots
     authorName,
     tags,
     status,
+    isEdit,
+    removedPhotoUrls,
     createdAt,
   ];
   @override
@@ -1141,6 +1164,14 @@ class $PendingSpotsTable extends PendingSpots
     } else if (isInserting) {
       context.missing(_authorNameMeta);
     }
+    if (data.containsKey('is_edit')) {
+      context.handle(
+        _isEditMeta,
+        isEdit.isAcceptableOrUnknown(data['is_edit']!, _isEditMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isEditMeta);
+    }
     return context;
   }
 
@@ -1200,6 +1231,16 @@ class $PendingSpotsTable extends PendingSpots
           data['${effectivePrefix}status'],
         )!,
       ),
+      isEdit: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_edit'],
+      )!,
+      removedPhotoUrls: $PendingSpotsTable.$converterremovedPhotoUrls.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}removed_photo_urls'],
+        )!,
+      ),
       createdAt: $PendingSpotsTable.$convertercreatedAt.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.int,
@@ -1222,6 +1263,8 @@ class $PendingSpotsTable extends PendingSpots
   $converterstatus = const EnumNameConverter<PendingSpotStatus>(
     PendingSpotStatus.values,
   );
+  static TypeConverter<List<String>, String> $converterremovedPhotoUrls =
+      const StringListConverter();
   static TypeConverter<DateTime, int> $convertercreatedAt =
       const MillisecondsConverter();
 }
@@ -1238,6 +1281,8 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
   final String authorName;
   final List<String> tags;
   final PendingSpotStatus status;
+  final bool isEdit;
+  final List<String> removedPhotoUrls;
   final DateTime createdAt;
   const PendingSpotRow({
     required this.id,
@@ -1251,6 +1296,8 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
     required this.authorName,
     required this.tags,
     required this.status,
+    required this.isEdit,
+    required this.removedPhotoUrls,
     required this.createdAt,
   });
   @override
@@ -1279,6 +1326,12 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
         $PendingSpotsTable.$converterstatus.toSql(status),
       );
     }
+    map['is_edit'] = Variable<bool>(isEdit);
+    {
+      map['removed_photo_urls'] = Variable<String>(
+        $PendingSpotsTable.$converterremovedPhotoUrls.toSql(removedPhotoUrls),
+      );
+    }
     {
       map['created_at'] = Variable<int>(
         $PendingSpotsTable.$convertercreatedAt.toSql(createdAt),
@@ -1300,6 +1353,8 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
       authorName: Value(authorName),
       tags: Value(tags),
       status: Value(status),
+      isEdit: Value(isEdit),
+      removedPhotoUrls: Value(removedPhotoUrls),
       createdAt: Value(createdAt),
     );
   }
@@ -1325,6 +1380,10 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
       status: $PendingSpotsTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
       ),
+      isEdit: serializer.fromJson<bool>(json['isEdit']),
+      removedPhotoUrls: serializer.fromJson<List<String>>(
+        json['removedPhotoUrls'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1347,6 +1406,8 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
       'status': serializer.toJson<String>(
         $PendingSpotsTable.$converterstatus.toJson(status),
       ),
+      'isEdit': serializer.toJson<bool>(isEdit),
+      'removedPhotoUrls': serializer.toJson<List<String>>(removedPhotoUrls),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1363,6 +1424,8 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
     String? authorName,
     List<String>? tags,
     PendingSpotStatus? status,
+    bool? isEdit,
+    List<String>? removedPhotoUrls,
     DateTime? createdAt,
   }) => PendingSpotRow(
     id: id ?? this.id,
@@ -1376,6 +1439,8 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
     authorName: authorName ?? this.authorName,
     tags: tags ?? this.tags,
     status: status ?? this.status,
+    isEdit: isEdit ?? this.isEdit,
+    removedPhotoUrls: removedPhotoUrls ?? this.removedPhotoUrls,
     createdAt: createdAt ?? this.createdAt,
   );
   PendingSpotRow copyWithCompanion(PendingSpotsCompanion data) {
@@ -1395,6 +1460,10 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
           : this.authorName,
       tags: data.tags.present ? data.tags.value : this.tags,
       status: data.status.present ? data.status.value : this.status,
+      isEdit: data.isEdit.present ? data.isEdit.value : this.isEdit,
+      removedPhotoUrls: data.removedPhotoUrls.present
+          ? data.removedPhotoUrls.value
+          : this.removedPhotoUrls,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1413,6 +1482,8 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
           ..write('authorName: $authorName, ')
           ..write('tags: $tags, ')
           ..write('status: $status, ')
+          ..write('isEdit: $isEdit, ')
+          ..write('removedPhotoUrls: $removedPhotoUrls, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1431,6 +1502,8 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
     authorName,
     tags,
     status,
+    isEdit,
+    removedPhotoUrls,
     createdAt,
   );
   @override
@@ -1448,6 +1521,8 @@ class PendingSpotRow extends DataClass implements Insertable<PendingSpotRow> {
           other.authorName == this.authorName &&
           other.tags == this.tags &&
           other.status == this.status &&
+          other.isEdit == this.isEdit &&
+          other.removedPhotoUrls == this.removedPhotoUrls &&
           other.createdAt == this.createdAt);
 }
 
@@ -1463,6 +1538,8 @@ class PendingSpotsCompanion extends UpdateCompanion<PendingSpotRow> {
   final Value<String> authorName;
   final Value<List<String>> tags;
   final Value<PendingSpotStatus> status;
+  final Value<bool> isEdit;
+  final Value<List<String>> removedPhotoUrls;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const PendingSpotsCompanion({
@@ -1477,6 +1554,8 @@ class PendingSpotsCompanion extends UpdateCompanion<PendingSpotRow> {
     this.authorName = const Value.absent(),
     this.tags = const Value.absent(),
     this.status = const Value.absent(),
+    this.isEdit = const Value.absent(),
+    this.removedPhotoUrls = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1492,6 +1571,8 @@ class PendingSpotsCompanion extends UpdateCompanion<PendingSpotRow> {
     required String authorName,
     required List<String> tags,
     required PendingSpotStatus status,
+    required bool isEdit,
+    required List<String> removedPhotoUrls,
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1505,6 +1586,8 @@ class PendingSpotsCompanion extends UpdateCompanion<PendingSpotRow> {
        authorName = Value(authorName),
        tags = Value(tags),
        status = Value(status),
+       isEdit = Value(isEdit),
+       removedPhotoUrls = Value(removedPhotoUrls),
        createdAt = Value(createdAt);
   static Insertable<PendingSpotRow> custom({
     Expression<String>? id,
@@ -1518,6 +1601,8 @@ class PendingSpotsCompanion extends UpdateCompanion<PendingSpotRow> {
     Expression<String>? authorName,
     Expression<String>? tags,
     Expression<String>? status,
+    Expression<bool>? isEdit,
+    Expression<String>? removedPhotoUrls,
     Expression<int>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -1533,6 +1618,8 @@ class PendingSpotsCompanion extends UpdateCompanion<PendingSpotRow> {
       if (authorName != null) 'author_name': authorName,
       if (tags != null) 'tags': tags,
       if (status != null) 'status': status,
+      if (isEdit != null) 'is_edit': isEdit,
+      if (removedPhotoUrls != null) 'removed_photo_urls': removedPhotoUrls,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1550,6 +1637,8 @@ class PendingSpotsCompanion extends UpdateCompanion<PendingSpotRow> {
     Value<String>? authorName,
     Value<List<String>>? tags,
     Value<PendingSpotStatus>? status,
+    Value<bool>? isEdit,
+    Value<List<String>>? removedPhotoUrls,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -1565,6 +1654,8 @@ class PendingSpotsCompanion extends UpdateCompanion<PendingSpotRow> {
       authorName: authorName ?? this.authorName,
       tags: tags ?? this.tags,
       status: status ?? this.status,
+      isEdit: isEdit ?? this.isEdit,
+      removedPhotoUrls: removedPhotoUrls ?? this.removedPhotoUrls,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1612,6 +1703,16 @@ class PendingSpotsCompanion extends UpdateCompanion<PendingSpotRow> {
         $PendingSpotsTable.$converterstatus.toSql(status.value),
       );
     }
+    if (isEdit.present) {
+      map['is_edit'] = Variable<bool>(isEdit.value);
+    }
+    if (removedPhotoUrls.present) {
+      map['removed_photo_urls'] = Variable<String>(
+        $PendingSpotsTable.$converterremovedPhotoUrls.toSql(
+          removedPhotoUrls.value,
+        ),
+      );
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(
         $PendingSpotsTable.$convertercreatedAt.toSql(createdAt.value),
@@ -1637,6 +1738,8 @@ class PendingSpotsCompanion extends UpdateCompanion<PendingSpotRow> {
           ..write('authorName: $authorName, ')
           ..write('tags: $tags, ')
           ..write('status: $status, ')
+          ..write('isEdit: $isEdit, ')
+          ..write('removedPhotoUrls: $removedPhotoUrls, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1677,9 +1780,9 @@ class $PendingPhotosTable extends PendingPhotos
   late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
     'file_name',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _contentTypeMeta = const VerificationMeta(
     'contentType',
@@ -1744,8 +1847,6 @@ class $PendingPhotosTable extends PendingPhotos
         _fileNameMeta,
         fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta),
       );
-    } else if (isInserting) {
-      context.missing(_fileNameMeta);
     }
     if (data.containsKey('content_type')) {
       context.handle(
@@ -1787,7 +1888,7 @@ class $PendingPhotosTable extends PendingPhotos
       fileName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}file_name'],
-      )!,
+      ),
       contentType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}content_type'],
@@ -1808,13 +1909,15 @@ class $PendingPhotosTable extends PendingPhotos
 class PendingPhotoRow extends DataClass implements Insertable<PendingPhotoRow> {
   final String spotId;
   final int position;
-  final String fileName;
+
+  /// `null` : photo déjà en ligne, aucun fichier local.
+  final String? fileName;
   final String contentType;
   final String? uploadedUrl;
   const PendingPhotoRow({
     required this.spotId,
     required this.position,
-    required this.fileName,
+    this.fileName,
     required this.contentType,
     this.uploadedUrl,
   });
@@ -1823,7 +1926,9 @@ class PendingPhotoRow extends DataClass implements Insertable<PendingPhotoRow> {
     final map = <String, Expression>{};
     map['spot_id'] = Variable<String>(spotId);
     map['position'] = Variable<int>(position);
-    map['file_name'] = Variable<String>(fileName);
+    if (!nullToAbsent || fileName != null) {
+      map['file_name'] = Variable<String>(fileName);
+    }
     map['content_type'] = Variable<String>(contentType);
     if (!nullToAbsent || uploadedUrl != null) {
       map['uploaded_url'] = Variable<String>(uploadedUrl);
@@ -1835,7 +1940,9 @@ class PendingPhotoRow extends DataClass implements Insertable<PendingPhotoRow> {
     return PendingPhotosCompanion(
       spotId: Value(spotId),
       position: Value(position),
-      fileName: Value(fileName),
+      fileName: fileName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fileName),
       contentType: Value(contentType),
       uploadedUrl: uploadedUrl == null && nullToAbsent
           ? const Value.absent()
@@ -1851,7 +1958,7 @@ class PendingPhotoRow extends DataClass implements Insertable<PendingPhotoRow> {
     return PendingPhotoRow(
       spotId: serializer.fromJson<String>(json['spotId']),
       position: serializer.fromJson<int>(json['position']),
-      fileName: serializer.fromJson<String>(json['fileName']),
+      fileName: serializer.fromJson<String?>(json['fileName']),
       contentType: serializer.fromJson<String>(json['contentType']),
       uploadedUrl: serializer.fromJson<String?>(json['uploadedUrl']),
     );
@@ -1862,7 +1969,7 @@ class PendingPhotoRow extends DataClass implements Insertable<PendingPhotoRow> {
     return <String, dynamic>{
       'spotId': serializer.toJson<String>(spotId),
       'position': serializer.toJson<int>(position),
-      'fileName': serializer.toJson<String>(fileName),
+      'fileName': serializer.toJson<String?>(fileName),
       'contentType': serializer.toJson<String>(contentType),
       'uploadedUrl': serializer.toJson<String?>(uploadedUrl),
     };
@@ -1871,13 +1978,13 @@ class PendingPhotoRow extends DataClass implements Insertable<PendingPhotoRow> {
   PendingPhotoRow copyWith({
     String? spotId,
     int? position,
-    String? fileName,
+    Value<String?> fileName = const Value.absent(),
     String? contentType,
     Value<String?> uploadedUrl = const Value.absent(),
   }) => PendingPhotoRow(
     spotId: spotId ?? this.spotId,
     position: position ?? this.position,
-    fileName: fileName ?? this.fileName,
+    fileName: fileName.present ? fileName.value : this.fileName,
     contentType: contentType ?? this.contentType,
     uploadedUrl: uploadedUrl.present ? uploadedUrl.value : this.uploadedUrl,
   );
@@ -1924,7 +2031,7 @@ class PendingPhotoRow extends DataClass implements Insertable<PendingPhotoRow> {
 class PendingPhotosCompanion extends UpdateCompanion<PendingPhotoRow> {
   final Value<String> spotId;
   final Value<int> position;
-  final Value<String> fileName;
+  final Value<String?> fileName;
   final Value<String> contentType;
   final Value<String?> uploadedUrl;
   final Value<int> rowid;
@@ -1939,13 +2046,12 @@ class PendingPhotosCompanion extends UpdateCompanion<PendingPhotoRow> {
   PendingPhotosCompanion.insert({
     required String spotId,
     required int position,
-    required String fileName,
+    this.fileName = const Value.absent(),
     required String contentType,
     this.uploadedUrl = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : spotId = Value(spotId),
        position = Value(position),
-       fileName = Value(fileName),
        contentType = Value(contentType);
   static Insertable<PendingPhotoRow> custom({
     Expression<String>? spotId,
@@ -1968,7 +2074,7 @@ class PendingPhotosCompanion extends UpdateCompanion<PendingPhotoRow> {
   PendingPhotosCompanion copyWith({
     Value<String>? spotId,
     Value<int>? position,
-    Value<String>? fileName,
+    Value<String?>? fileName,
     Value<String>? contentType,
     Value<String?>? uploadedUrl,
     Value<int>? rowid,
@@ -2483,6 +2589,8 @@ typedef $$PendingSpotsTableCreateCompanionBuilder =
       required String authorName,
       required List<String> tags,
       required PendingSpotStatus status,
+      required bool isEdit,
+      required List<String> removedPhotoUrls,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -2499,6 +2607,8 @@ typedef $$PendingSpotsTableUpdateCompanionBuilder =
       Value<String> authorName,
       Value<List<String>> tags,
       Value<PendingSpotStatus> status,
+      Value<bool> isEdit,
+      Value<List<String>> removedPhotoUrls,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -2567,6 +2677,17 @@ class $$PendingSpotsTableFilterComposer
   ColumnWithTypeConverterFilters<PendingSpotStatus, PendingSpotStatus, String>
   get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get isEdit => $composableBuilder(
+    column: $table.isEdit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get removedPhotoUrls => $composableBuilder(
+    column: $table.removedPhotoUrls,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -2641,6 +2762,16 @@ class $$PendingSpotsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isEdit => $composableBuilder(
+    column: $table.isEdit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get removedPhotoUrls => $composableBuilder(
+    column: $table.removedPhotoUrls,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -2693,6 +2824,15 @@ class $$PendingSpotsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<PendingSpotStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
+  GeneratedColumn<bool> get isEdit =>
+      $composableBuilder(column: $table.isEdit, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get removedPhotoUrls =>
+      $composableBuilder(
+        column: $table.removedPhotoUrls,
+        builder: (column) => column,
+      );
+
   GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -2739,6 +2879,8 @@ class $$PendingSpotsTableTableManager
                 Value<String> authorName = const Value.absent(),
                 Value<List<String>> tags = const Value.absent(),
                 Value<PendingSpotStatus> status = const Value.absent(),
+                Value<bool> isEdit = const Value.absent(),
+                Value<List<String>> removedPhotoUrls = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingSpotsCompanion(
@@ -2753,6 +2895,8 @@ class $$PendingSpotsTableTableManager
                 authorName: authorName,
                 tags: tags,
                 status: status,
+                isEdit: isEdit,
+                removedPhotoUrls: removedPhotoUrls,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -2769,6 +2913,8 @@ class $$PendingSpotsTableTableManager
                 required String authorName,
                 required List<String> tags,
                 required PendingSpotStatus status,
+                required bool isEdit,
+                required List<String> removedPhotoUrls,
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => PendingSpotsCompanion.insert(
@@ -2783,6 +2929,8 @@ class $$PendingSpotsTableTableManager
                 authorName: authorName,
                 tags: tags,
                 status: status,
+                isEdit: isEdit,
+                removedPhotoUrls: removedPhotoUrls,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -2824,7 +2972,7 @@ typedef $$PendingPhotosTableCreateCompanionBuilder =
     PendingPhotosCompanion Function({
       required String spotId,
       required int position,
-      required String fileName,
+      Value<String?> fileName,
       required String contentType,
       Value<String?> uploadedUrl,
       Value<int> rowid,
@@ -2833,7 +2981,7 @@ typedef $$PendingPhotosTableUpdateCompanionBuilder =
     PendingPhotosCompanion Function({
       Value<String> spotId,
       Value<int> position,
-      Value<String> fileName,
+      Value<String?> fileName,
       Value<String> contentType,
       Value<String?> uploadedUrl,
       Value<int> rowid,
@@ -2971,7 +3119,7 @@ class $$PendingPhotosTableTableManager
               ({
                 Value<String> spotId = const Value.absent(),
                 Value<int> position = const Value.absent(),
-                Value<String> fileName = const Value.absent(),
+                Value<String?> fileName = const Value.absent(),
                 Value<String> contentType = const Value.absent(),
                 Value<String?> uploadedUrl = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -2987,7 +3135,7 @@ class $$PendingPhotosTableTableManager
               ({
                 required String spotId,
                 required int position,
-                required String fileName,
+                Value<String?> fileName = const Value.absent(),
                 required String contentType,
                 Value<String?> uploadedUrl = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
