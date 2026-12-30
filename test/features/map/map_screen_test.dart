@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/map/presentation/map_providers.dart';
@@ -107,6 +108,24 @@ void main() {
     await tester.tap(find.text('All'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('No spots in this area. Try a wider radius.'), findsNothing);
+  });
+
+  testWidgets('the location button brings the map back to the user', (
+    tester,
+  ) async {
+    await pumpMap(tester, spots: const []);
+    final camera = tester
+        .widget<FlutterMap>(find.byType(FlutterMap))
+        .mapController!;
+    camera.move(const LatLng(45.7640, 4.8357), 12);
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('My location'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(camera.camera.center.latitude, closeTo(paris.latitude, 0.001));
+    expect(camera.camera.center.longitude, closeTo(paris.longitude, 0.001));
   });
 
   testWidgets('keeps the map visible when spots cannot be loaded', (
