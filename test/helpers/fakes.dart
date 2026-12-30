@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:mocktail/mocktail.dart';
+import 'package:spotshare/core/connectivity/connectivity_service.dart';
 import 'package:spotshare/features/auth/domain/auth_repository.dart';
 import 'package:spotshare/features/auth/domain/auth_user.dart';
 import 'package:spotshare/features/profile/domain/avatar_storage_repository.dart';
@@ -108,6 +110,28 @@ class FakePhotoPicker implements PhotoPicker {
     double maxDimension = 1600,
   }) async =>
       tinyPng;
+}
+
+/// Connexion pilotée par le test : `connectivity.online = false`.
+class FakeConnectivityService implements ConnectivityService {
+  FakeConnectivityService({this._online = true});
+
+  bool _online;
+  final _changes = StreamController<bool>.broadcast();
+
+  set online(bool value) {
+    _online = value;
+    _changes.add(value);
+  }
+
+  @override
+  Future<bool> isOnline() async => _online;
+
+  @override
+  Stream<bool> watchIsOnline() async* {
+    yield _online;
+    yield* _changes.stream;
+  }
 }
 
 /// Image PNG valide de 1×1 pixel (pour les tests de photos).
