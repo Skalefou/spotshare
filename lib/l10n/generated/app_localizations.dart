@@ -1060,6 +1060,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It hasn\'t been published yet: it will be lost, along with its photos.'**
   String get discardPendingSpotMessage;
+
+  /// No description provided for @favoritesSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No favorites} =1{1 favorite} other{{count} favorites}}'**
+  String favoritesSemantics(int count);
+
+  /// No description provided for @commentsSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No comments} =1{1 comment} other{{count} comments}}'**
+  String commentsSemantics(int count);
+
+  /// No description provided for @brushColorName.
+  ///
+  /// In en, this message translates to:
+  /// **'{color, select, red{Red} yellow{Yellow} white{White} black{Black} blue{Blue} other{Brush color}}'**
+  String brushColorName(String color);
 }
 
 class _AppLocalizationsDelegate

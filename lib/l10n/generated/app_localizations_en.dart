@@ -543,4 +543,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get discardPendingSpotMessage =>
       'It hasn\'t been published yet: it will be lost, along with its photos.';
+
+  @override
+  String favoritesSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count favorites',
+      one: '1 favorite',
+      zero: 'No favorites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commentsSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comments',
+      one: '1 comment',
+      zero: 'No comments',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String brushColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'red': 'Red',
+      'yellow': 'Yellow',
+      'white': 'White',
+      'black': 'Black',
+      'blue': 'Blue',
+      'other': 'Brush color',
+    });
+    return '$_temp0';
+  }
 }
