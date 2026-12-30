@@ -34,10 +34,18 @@ class SpotRepositoryImpl implements SpotRepository {
       ).distinct(listEquals).handleError(_rethrowAsFailure);
 
   @override
-  Stream<Spot?> watchSpot(String spotId) => _remote
-      .watch(spotId)
-      .map((snapshot) => snapshot.value)
-      .handleError(_rethrowAsFailure);
+  Stream<Spot?> watchSpot(String spotId) => offlineFirst<Spot?>(
+    local: _local.watch(spotId),
+    remote: _remote.watch(spotId),
+    save: (snapshot) => switch (snapshot) {
+      (value: final Spot spot, isFromCache: _) => _local.save([spot]),
+      // Le serveur confirme que le spot n'existe plus.
+      (value: null, isFromCache: false) => _local.delete(spotId),
+      // Absent du cache Firestore : on ne peut rien en conclure.
+      (value: null, isFromCache: true) => Future<void>.value(),
+    },
+    isEmpty: (spot) => spot == null,
+  ).distinct().handleError(_rethrowAsFailure);
 
   @override
   Stream<List<Review>> watchReviews(String spotId) =>

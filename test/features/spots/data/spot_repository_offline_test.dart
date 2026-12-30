@@ -74,4 +74,40 @@ void main() {
       expect(emitted.last, ['spot-2']);
     });
   });
+
+  group('watchSpot', () {
+    late StreamController<RemoteSnapshot<Spot?>> server;
+
+    setUp(() {
+      server = StreamController();
+      when(() => remote.watch('spot-1')).thenAnswer((_) => server.stream);
+    });
+
+    test('opens a cached spot without network', () async {
+      await local.save([testSpot]);
+
+      expect(await repository.watchSpot('spot-1').first, testSpot);
+    });
+
+    test('keeps the spot when only the Firestore cache misses it', () async {
+      await local.save([testSpot]);
+      final emitted = <Spot?>[];
+      final subscription = repository.watchSpot('spot-1').listen(emitted.add);
+      addTearDown(subscription.cancel);
+
+      server.add((value: null, isFromCache: true));
+      await pumpEventQueue();
+      expect(emitted, [testSpot]);
+
+      server.add((value: null, isFromCache: false));
+      await pumpEventQueue();
+      expect(emitted, [testSpot, null]);
+    });
+
+    test('reports an unknown spot instead of loading forever', () async {
+      server.add((value: null, isFromCache: false));
+
+      expect(await repository.watchSpot('spot-1').first, isNull);
+    });
+  });
 }
