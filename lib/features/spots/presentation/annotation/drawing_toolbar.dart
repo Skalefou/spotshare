@@ -22,11 +22,12 @@ class DrawingToolbar extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final color in DrawingController.palette)
+            for (final MapEntry(key: name, value: color)
+                in DrawingController.palette.entries)
               _ColorDot(
                 color: color,
                 selected: drawing.color == color,
-                tooltip: l10n.brushColor,
+                tooltip: l10n.brushColorName(name),
                 onTap: () => drawing.selectColor(color),
               ),
             const SizedBox(width: 16),
@@ -68,16 +69,23 @@ class _ColorDot extends StatelessWidget {
         selected: selected,
         child: GestureDetector(
           onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: selected ? Colors.white : Colors.white38,
-                width: selected ? 4 : 1,
+          // Pastille de 36 px dans une zone tactile de 48 px.
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox.square(
+            dimension: 48,
+            child: Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected ? Colors.white : Colors.white38,
+                    width: selected ? 4 : 1,
+                  ),
+                ),
               ),
             ),
           ),

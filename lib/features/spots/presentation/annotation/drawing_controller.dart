@@ -22,17 +22,18 @@ class Stroke {
 /// qu'on dessine, seul le canvas est repeint, aucun widget n'est
 /// reconstruit, d'où un tracé fluide à 60/120 fps.
 class DrawingController extends ChangeNotifier {
-  static const List<Color> palette = [
-    Colors.red,
-    Colors.amber,
-    Colors.white,
-    Colors.black,
-    Colors.blue,
-  ];
+  /// Couleurs par nom (traduit par `brushColorName`).
+  static const Map<String, Color> palette = {
+    'red': Colors.red,
+    'yellow': Colors.amber,
+    'white': Colors.white,
+    'black': Colors.black,
+    'blue': Colors.blue,
+  };
   static const List<double> widths = [0.006, 0.012, 0.025];
 
   final List<Stroke> _strokes = [];
-  Color color = palette.first;
+  Color color = palette.values.first;
   double relativeWidth = widths[1];
 
   List<Stroke> get strokes => List.unmodifiable(_strokes);
