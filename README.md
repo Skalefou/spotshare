@@ -20,9 +20,11 @@ Projet de fin de module *Flutter programmation multiplateforme*.
 
 ## Captures d'écran
 
-| Mode clair | Mode sombre |
-|---|---|
-| *(à venir)* | *(à venir)* |
+| Écran | Mode clair | Mode sombre |
+|---|---|---|
+| Feed | <img src="docs/screenshots/feed_light.jpg" width="220" alt="Feed, mode clair"> | <img src="docs/screenshots/feed_dark.jpg" width="220" alt="Feed, mode sombre"> |
+| Fiche spot | <img src="docs/screenshots/detail_light.jpg" width="220" alt="Fiche spot, mode clair"> | <img src="docs/screenshots/detail_dark.jpg" width="220" alt="Fiche spot, mode sombre"> |
+| Carte | <img src="docs/screenshots/map_light.jpg" width="220" alt="Carte, mode clair"> | <img src="docs/screenshots/map_dark.jpg" width="220" alt="Carte, mode sombre"> |
 
 ## Fonctionnalités
 
