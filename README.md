@@ -4,8 +4,6 @@ Application mobile sociale (Android / iOS) de **découverte et de partage de « 
 
 Projet de fin de module *Flutter programmation multiplateforme*.
 
-> 🚧 Projet en cours de développement. Les sections marquées *(à venir)* seront complétées au fil des fonctionnalités.
-
 ## Sommaire
 
 - [Captures d'écran](#captures-décran)
