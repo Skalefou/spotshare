@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/field_error_text.dart';
 
 /// Sélection d'une note de 1 à 5 étoiles, intégrée au `Form`.
 ///
@@ -20,24 +21,28 @@ class StarRatingField extends FormField<int> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     for (var star = 1; star <= 5; star++)
-                      IconButton(
-                        iconSize: 40,
-                        tooltip: l10n.starSemantics(star),
-                        onPressed: () => field.didChange(star),
-                        icon: Icon(
-                          star <= value
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color: colors.primary,
+                      // Annonce « 4 étoiles, sélectionné » : sans cela, la
+                      // note choisie ne serait que visuelle.
+                      MergeSemantics(
+                        child: Semantics(
+                          selected: star == value,
+                          child: IconButton(
+                            iconSize: 40,
+                            tooltip: l10n.starSemantics(star),
+                            onPressed: () => field.didChange(star),
+                            icon: Icon(
+                              star <= value
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
+                              color: colors.primary,
+                            ),
+                          ),
                         ),
                       ),
                   ],
                 ),
                 if (field.hasError)
-                  Text(
-                    l10n.ratingRequired,
-                    style: TextStyle(color: colors.error),
-                  ),
+                  FieldErrorText(l10n.ratingRequired),
               ],
             );
           },
