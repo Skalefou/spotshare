@@ -62,13 +62,13 @@ class _DashboardSections extends StatelessWidget {
         DashboardSection(
           title: l10n.mySpots,
           icon: Icons.place_outlined,
-          emptyMessage: l10n.mySpotsEmpty,
+          child: DashboardEmptyMessage(l10n.mySpotsEmpty),
         ),
         const SizedBox(height: 16),
         DashboardSection(
           title: l10n.myFavorites,
           icon: Icons.favorite_outline,
-          emptyMessage: l10n.myFavoritesEmpty,
+          child: DashboardEmptyMessage(l10n.myFavoritesEmpty),
         ),
       ],
     );
