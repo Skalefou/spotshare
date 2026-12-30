@@ -1,11 +1,16 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spotshare/core/connectivity/connectivity_providers.dart';
+import 'package:spotshare/features/auth/presentation/auth_providers.dart';
 import 'package:spotshare/features/profile/domain/user_profile.dart';
 import 'package:spotshare/features/profile/presentation/profile_providers.dart';
 import 'package:spotshare/features/profile/presentation/screens/profile_screen.dart';
+import 'package:spotshare/features/social/presentation/social_providers.dart';
 import 'package:spotshare/features/spots/domain/pending_spot.dart';
+import 'package:spotshare/features/spots/domain/spot.dart';
 import 'package:spotshare/features/spots/domain/spot_category.dart';
+import 'package:spotshare/features/spots/presentation/spot_providers.dart';
 import 'package:spotshare/features/spots/presentation/sync/pending_spots_providers.dart';
 import 'package:spotshare/features/spots/presentation/sync/pending_spots_sync.dart';
 
@@ -18,6 +23,8 @@ void main() {
     UserProfile? profile, {
     Size size = const Size(400, 800),
     List<PendingSpot> pendingSpots = const [],
+    List<Spot> mySpots = const [],
+    List<Spot> favorites = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -25,6 +32,9 @@ void main() {
     await tester.pumpApp(
       const ProfileScreen(),
       overrides: [
+        authStateProvider.overrideWith((ref) => Stream.value(testUser)),
+        mySpotsProvider.overrideWith((ref) => Stream.value(mySpots)),
+        favoriteSpotsProvider.overrideWithValue(AsyncData(favorites)),
         currentProfileProvider.overrideWith((ref) => Stream.value(profile)),
         pendingSpotsProvider.overrideWith((ref) => Stream.value(pendingSpots)),
         pendingSpotsSyncProvider.overrideWithBuild((ref, _) async {}),
@@ -58,6 +68,45 @@ void main() {
 
     expect(find.text('Waiting to be published'), findsOneWidget);
     expect(find.text(testSpot.title), findsOneWidget);
+  });
+
+  testWidgets('lists my spots and my favorites', (tester) async {
+    await pumpProfile(
+      tester,
+      testProfile,
+      mySpots: [testSpot],
+      favorites: [testSpot.copyWith(id: 'spot-2', title: 'Belvédère')],
+    );
+
+    expect(find.text(testSpot.title), findsOneWidget);
+    expect(find.text('Belvédère'), findsOneWidget);
+    expect(find.text("You haven't shared any spot yet."), findsNothing);
+    expect(find.text('No favorites yet.'), findsNothing);
+  });
+
+  testWidgets('explains empty sections', (tester) async {
+    await pumpProfile(tester, testProfile);
+
+    expect(find.text("You haven't shared any spot yet."), findsOneWidget);
+    expect(find.text('No favorites yet.'), findsOneWidget);
+  });
+
+  testWidgets('one of my spots can also be a favorite', (tester) async {
+    await pumpProfile(
+      tester,
+      testProfile,
+      mySpots: [testSpot],
+      favorites: [testSpot],
+    );
+    expect(find.text(testSpot.title), findsNWidgets(2));
+
+    // Une transition avec deux tags Hero identiques lèverait une erreur.
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(builder: (_) => const SizedBox()))
+        .ignore();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('shows a placeholder when the bio is empty', (tester) async {

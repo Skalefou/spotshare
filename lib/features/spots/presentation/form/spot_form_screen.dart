@@ -156,8 +156,8 @@ class _FormLayout extends StatelessWidget {
     return SafeArea(
       child: Form(
         key: formKey,
-        // Validation en temps réel dès qu'un champ a été touché.
-        autovalidateMode: AutovalidateMode.onUserInteraction,
+        // Pas d'autovalidateMode ici : le Form validerait TOUS les champs dès
+        // le premier touché. Chaque champ se valide lui-même en temps réel.
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
@@ -191,6 +191,7 @@ class _SpotTextFields extends StatelessWidget {
       children: [
         TextFormField(
           controller: title,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           maxLength: SpotValidators.maxTitle,
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(labelText: l10n.spotTitleLabel),
@@ -199,6 +200,7 @@ class _SpotTextFields extends StatelessWidget {
         const SizedBox(height: 8),
         TextFormField(
           controller: description,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           minLines: 3,
           maxLines: 8,
           maxLength: SpotValidators.maxDescription,

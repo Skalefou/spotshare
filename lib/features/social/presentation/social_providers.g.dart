@@ -157,6 +157,79 @@ final class IsFavoriteFamily extends $Family
   String toString() => r'isFavoriteProvider';
 }
 
+/// Spots favoris de l'utilisateur connecté, du plus récent au plus ancien.
+///
+/// Firestore ne stocke que les ids des favoris : chaque spot est lu avec
+/// [spotDetailsProvider], donc aussi disponible hors-ligne. Un favori dont
+/// le spot a été supprimé, ou qui n'a pas pu être lu, est ignoré.
+///
+/// Les favoris déjà lus restent affichés pendant la lecture des autres :
+/// en ajouter un ne remplace pas toute la liste par un chargement.
+
+@ProviderFor(favoriteSpots)
+final favoriteSpotsProvider = FavoriteSpotsProvider._();
+
+/// Spots favoris de l'utilisateur connecté, du plus récent au plus ancien.
+///
+/// Firestore ne stocke que les ids des favoris : chaque spot est lu avec
+/// [spotDetailsProvider], donc aussi disponible hors-ligne. Un favori dont
+/// le spot a été supprimé, ou qui n'a pas pu être lu, est ignoré.
+///
+/// Les favoris déjà lus restent affichés pendant la lecture des autres :
+/// en ajouter un ne remplace pas toute la liste par un chargement.
+
+final class FavoriteSpotsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Spot>>,
+          AsyncValue<List<Spot>>,
+          AsyncValue<List<Spot>>
+        >
+    with $Provider<AsyncValue<List<Spot>>> {
+  /// Spots favoris de l'utilisateur connecté, du plus récent au plus ancien.
+  ///
+  /// Firestore ne stocke que les ids des favoris : chaque spot est lu avec
+  /// [spotDetailsProvider], donc aussi disponible hors-ligne. Un favori dont
+  /// le spot a été supprimé, ou qui n'a pas pu être lu, est ignoré.
+  ///
+  /// Les favoris déjà lus restent affichés pendant la lecture des autres :
+  /// en ajouter un ne remplace pas toute la liste par un chargement.
+  FavoriteSpotsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'favoriteSpotsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$favoriteSpotsHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<List<Spot>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<Spot>> create(Ref ref) {
+    return favoriteSpots(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<Spot>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<Spot>>>(value),
+    );
+  }
+}
+
+String _$favoriteSpotsHash() => r'34949835aaf63ecab68398730914db7a66126ae5';
+
 @ProviderFor(spotComments)
 final spotCommentsProvider = SpotCommentsFamily._();
 

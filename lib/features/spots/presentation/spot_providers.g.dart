@@ -47,6 +47,49 @@ final class RecentSpotsProvider
 
 String _$recentSpotsHash() => r'8910dbf8be0019c6ef0dfc9dbfc4b85ffd51fe97';
 
+/// Spots créés par l'utilisateur connecté.
+
+@ProviderFor(mySpots)
+final mySpotsProvider = MySpotsProvider._();
+
+/// Spots créés par l'utilisateur connecté.
+
+final class MySpotsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Spot>>,
+          List<Spot>,
+          Stream<List<Spot>>
+        >
+    with $FutureModifier<List<Spot>>, $StreamProvider<List<Spot>> {
+  /// Spots créés par l'utilisateur connecté.
+  MySpotsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'mySpotsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mySpotsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Spot>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Spot>> create(Ref ref) {
+    return mySpots(ref);
+  }
+}
+
+String _$mySpotsHash() => r'b1a1db451928b574f0481e4ea6fd37438fae8034';
+
 /// Provider « family » : une instance par `spotId`, libérée
 /// automatiquement quand plus aucun écran ne l'écoute (autoDispose).
 

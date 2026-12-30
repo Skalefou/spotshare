@@ -20,15 +20,24 @@ class SpotRemoteDataSource {
       .orderBy('createdAt', descending: true)
       .limit(limit)
       .snapshots(includeMetadataChanges: true)
-      .map(
-        (query) => (
-          value: query.docs
-              .map((doc) => SpotDto.fromFirestore(doc.id, doc.data()))
-              .nonNulls
-              .toList(),
-          isFromCache: query.metadata.isFromCache,
-        ),
-      );
+      .map(_toSpots);
+
+  /// Pas de `orderBy` : combiné au `where`, il demanderait un index
+  /// composite à déployer. C'est la base locale qui trie.
+  Stream<RemoteSnapshot<List<Spot>>> watchByAuthor(String authorId) => _spots
+      .where('authorId', isEqualTo: authorId)
+      .snapshots(includeMetadataChanges: true)
+      .map(_toSpots);
+
+  static RemoteSnapshot<List<Spot>> _toSpots(
+    QuerySnapshot<Map<String, dynamic>> query,
+  ) => (
+    value: query.docs
+        .map((doc) => SpotDto.fromFirestore(doc.id, doc.data()))
+        .nonNulls
+        .toList(),
+    isFromCache: query.metadata.isFromCache,
+  );
 
   Stream<RemoteSnapshot<Spot?>> watch(String spotId) => _spots
       .doc(spotId)

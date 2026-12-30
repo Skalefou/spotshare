@@ -47,13 +47,22 @@ class SpotCard extends StatelessWidget {
                     children: [
                       Icon(spot.category.icon, size: 16),
                       const SizedBox(width: 4),
-                      Text(
-                        spot.category.label(context.l10n),
-                        style: textTheme.bodySmall,
+                      Expanded(
+                        child: Text(
+                          spot.category.label(context.l10n),
+                          style: textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      const Spacer(),
-                      SpotRatingSummary(spot: spot),
                     ],
+                  ),
+                  const SizedBox(height: 4),
+                  // Réduit la note plutôt que de déborder (carte étroite,
+                  // grande taille de texte).
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SpotRatingSummary(spot: spot),
                   ),
                 ],
               ),

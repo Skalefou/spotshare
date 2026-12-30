@@ -44,6 +44,34 @@ void main() {
     await emitted;
   });
 
+  group('spots of an author', () {
+    Spot by(String author, String id, {required int day}) =>
+        spot(id, day: day).copyWith(authorId: author);
+
+    test('watchByAuthor returns only their spots, newest first', () async {
+      await local.save([
+        by('ada', 'a', day: 1),
+        by('grace', 'b', day: 2),
+        by('ada', 'c', day: 3),
+      ]);
+
+      final result = await local.watchByAuthor('ada').first;
+
+      expect(result.map((s) => s.id), ['c', 'a']);
+    });
+
+    test('replaceByAuthor keeps the spots of other authors', () async {
+      await local.save([
+        by('ada', 'deleted', day: 1),
+        by('grace', 'b', day: 2),
+      ]);
+
+      await local.replaceByAuthor('ada', [by('ada', 'c', day: 3)]);
+
+      expect(await cachedIds(), ['c', 'b']);
+    });
+  });
+
   group('replaceRecent', () {
     test('removes spots deleted on the server', () async {
       await local.save([spot('a', day: 1), spot('b', day: 2)]);

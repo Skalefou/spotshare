@@ -1,20 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Section du tableau de bord (« Mes spots », « Favoris »).
-///
-/// Pour l'instant, affiche l'état vide : la liste sera branchée quand les
-/// features spots (axe 4) et favoris (axe 5) existeront.
+/// Section du tableau de bord (« Mes spots », « Favoris ») : une carte avec
+/// un titre et un contenu libre.
 class DashboardSection extends StatelessWidget {
   const DashboardSection({
     required this.title,
     required this.icon,
-    required this.emptyMessage,
+    required this.child,
     super.key,
   });
 
   final String title;
   final IconData icon;
-  final String emptyMessage;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -33,16 +31,31 @@ class DashboardSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            Center(
-              child: Text(
-                emptyMessage,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
+            child,
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Message affiché dans une section sans contenu.
+class DashboardEmptyMessage extends StatelessWidget {
+  const DashboardEmptyMessage(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(
+          message,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );

@@ -45,11 +45,31 @@ class SpotRepositoryImpl implements SpotRepository {
   ) async {
     if (snapshot.isFromCache) return _local.save(snapshot.value);
     await _local.replaceRecent(snapshot.value, limit: limit);
-    // En arrière-plan : on n'attend pas la fin des téléchargements.
-    unawaited(
-      _images?.prefetch(snapshot.value.map((s) => s.coverUrl).nonNulls),
-    );
+    _prefetchCovers(snapshot.value);
   }
+
+  @override
+  Stream<List<Spot>> watchSpotsByAuthor(String authorId) =>
+      offlineFirst<List<Spot>>(
+        local: _local.watchByAuthor(authorId),
+        remote: _remote.watchByAuthor(authorId),
+        save: (snapshot) => _saveByAuthor(snapshot, authorId),
+        isEmpty: (spots) => spots.isEmpty,
+      ).distinct(listEquals).handleError(_rethrowAsFailure);
+
+  /// Même règle que [_saveRecent] : seul le serveur peut supprimer.
+  Future<void> _saveByAuthor(
+    RemoteSnapshot<List<Spot>> snapshot,
+    String authorId,
+  ) async {
+    if (snapshot.isFromCache) return _local.save(snapshot.value);
+    await _local.replaceByAuthor(authorId, snapshot.value);
+    _prefetchCovers(snapshot.value);
+  }
+
+  /// En arrière-plan : on n'attend pas la fin des téléchargements.
+  void _prefetchCovers(List<Spot> spots) =>
+      unawaited(_images?.prefetch(spots.map((s) => s.coverUrl).nonNulls));
 
   @override
   Stream<Spot?> watchSpot(String spotId) => offlineFirst<Spot?>(

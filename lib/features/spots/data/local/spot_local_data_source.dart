@@ -19,6 +19,16 @@ class SpotLocalDataSource {
     );
   }
 
+  /// Spots créés par [authorId], du plus récent au plus ancien.
+  Stream<List<Spot>> watchByAuthor(String authorId) {
+    final query = _db.select(_db.cachedSpots)
+      ..where((t) => t.authorId.equals(authorId))
+      ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]);
+    return query.watch().map(
+      (rows) => [for (final row in rows) row.toEntity()],
+    );
+  }
+
   Stream<Spot?> watch(String spotId) {
     final query = _db.select(_db.cachedSpots)
       ..where((t) => t.id.equals(spotId));
@@ -48,6 +58,17 @@ class SpotLocalDataSource {
           deletion.where((t) => t.createdAt.isBiggerOrEqualValue(oldest));
         }
         await deletion.go();
+        await save(spots);
+      });
+
+  /// Aligne le cache sur la liste complète des spots de [authorId]
+  /// confirmée par le serveur. Les spots des autres auteurs sont conservés.
+  Future<void> replaceByAuthor(String authorId, List<Spot> spots) =>
+      _db.transaction(() async {
+        final ids = [for (final spot in spots) spot.id];
+        await (_db.delete(_db.cachedSpots)
+              ..where((t) => t.authorId.equals(authorId) & t.id.isNotIn(ids)))
+            .go();
         await save(spots);
       });
 
