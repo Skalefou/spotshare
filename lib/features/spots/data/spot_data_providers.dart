@@ -30,7 +30,9 @@ SpotRepository spotRepository(Ref ref) => SpotRepositoryImpl(
       SpotLocalDataSource(ref.watch(appDatabaseProvider)),
       // Même cache disque que les widgets `CachedNetworkImage`.
       SpotImagePrefetcher(
-        CachedNetworkImageProvider.defaultCacheManager.getSingleFile,
+        // Accès différé : ce cache ne s'ouvre qu'au premier téléchargement.
+        (url) =>
+            CachedNetworkImageProvider.defaultCacheManager.getSingleFile(url),
       ),
     );
 
