@@ -14,11 +14,14 @@ import 'package:spotshare/features/social/domain/share_service.dart';
 import 'package:spotshare/features/social/domain/social_repositories.dart';
 import 'package:spotshare/features/spots/domain/geo_position.dart';
 import 'package:spotshare/features/spots/domain/geocoding_repository.dart';
+import 'package:spotshare/features/spots/domain/pending_spot.dart';
+import 'package:spotshare/features/spots/domain/pending_spot_repository.dart';
 import 'package:spotshare/features/spots/domain/photo_picker.dart';
 import 'package:spotshare/features/spots/domain/photo_storage_repository.dart';
 import 'package:spotshare/features/spots/domain/review.dart';
 import 'package:spotshare/features/spots/domain/spot.dart';
 import 'package:spotshare/features/spots/domain/spot_category.dart';
+import 'package:spotshare/features/spots/domain/spot_photo.dart';
 import 'package:spotshare/features/spots/domain/spot_repository.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
@@ -95,6 +98,81 @@ Comment testComment({String id = 'c1', String text = 'Trop bien !'}) =>
 
 class MockPhotoStorageRepository extends Mock
     implements PhotoStorageRepository {}
+
+/// File d'attente en mémoire (la version Drift a ses propres tests).
+class FakePendingSpotRepository implements PendingSpotRepository {
+  final Map<String, PendingSpot> _pending = {};
+  final _bytes = <(String, int), Uint8List>{};
+  final _changes = StreamController<void>.broadcast();
+
+  Iterable<PendingSpot> get all => _pending.values;
+
+  void _update(String id, PendingSpot Function(PendingSpot) change) {
+    _pending[id] = change(_pending[id]!);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> add(Spot spot, List<LocalPhoto> photos) async {
+    _pending[spot.id] = PendingSpot(
+      spot: spot,
+      photos: [
+        for (final (i, photo) in photos.indexed)
+          PendingPhoto(
+            spotId: spot.id,
+            position: i,
+            filePath: '/pending/${spot.id}/$i.jpg',
+            contentType: photo.contentType,
+          ),
+      ],
+    );
+    for (final (i, photo) in photos.indexed) {
+      _bytes[(spot.id, i)] = photo.bytes;
+    }
+    _changes.add(null);
+  }
+
+  @override
+  Future<PendingSpot?> find(String spotId) async => _pending[spotId];
+
+  @override
+  Future<List<PendingSpot>> getPending(String authorId) async => [
+    for (final pending in _pending.values)
+      if (pending.spot.authorId == authorId) pending,
+  ];
+
+  @override
+  Stream<List<PendingSpot>> watchPending(String authorId) async* {
+    yield await getPending(authorId);
+    yield* _changes.stream.asyncMap((_) => getPending(authorId));
+  }
+
+  @override
+  Future<Uint8List> readPhoto(PendingPhoto photo) async =>
+      _bytes[(photo.spotId, photo.position)]!;
+
+  @override
+  Future<void> markPhotoUploaded(PendingPhoto photo, String url) async =>
+      _update(
+        photo.spotId,
+        (pending) => pending.copyWith(
+          photos: [
+            for (final p in pending.photos)
+              p.position == photo.position ? p.copyWith(uploadedUrl: url) : p,
+          ],
+        ),
+      );
+
+  @override
+  Future<void> setStatus(String spotId, PendingSpotStatus status) async =>
+      _update(spotId, (pending) => pending.copyWith(status: status));
+
+  @override
+  Future<void> remove(String spotId) async {
+    _pending.remove(spotId);
+    _changes.add(null);
+  }
+}
 
 class MockGeocodingRepository extends Mock implements GeocodingRepository {}
 
