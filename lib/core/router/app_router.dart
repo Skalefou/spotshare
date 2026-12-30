@@ -19,6 +19,7 @@ import '../widgets/splash_view.dart';
 import 'adaptive_shell.dart';
 import 'app_routes.dart';
 import 'auth_redirect.dart';
+import 'tab_container.dart';
 
 part 'app_router.g.dart';
 
@@ -62,7 +63,11 @@ GoRouter appRouter(Ref ref) {
         builder: (context, state) => const SignUpScreen(),
       ),
       // Un onglet = une branche, avec sa propre pile de navigation.
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
+        navigatorContainerBuilder: (context, shell, children) => TabContainer(
+          currentIndex: shell.currentIndex,
+          children: children,
+        ),
         builder: (context, state, shell) =>
             AdaptiveShell(navigationShell: shell),
         branches: [
