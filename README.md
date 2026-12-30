@@ -31,7 +31,7 @@ Projet de fin de module *Flutter programmation multiplateforme*.
 | Axe | État |
 |---|---|
 | 1. Authentification (e-mail + Google) et profil (photo depuis l'appareil ou la galerie, bio, catégories préférées) | ✅ |
-| 1 bis. Tableau de bord du profil (spots en attente d'envoi ✅ ; listes « Mes spots » et « Favoris » à venir) | 🚧 |
+| 1 bis. Tableau de bord du profil (spots en attente d'envoi, « Mes spots », « Favoris ») | ✅ |
 | 2. Feed immersif plein écran (favori, note, commentaires depuis la carte) | ✅ |
 | 2 bis. Carte OpenStreetMap (spots à proximité, filtre par rayon, clustering, position GPS) | ✅ |
 | 3. Fiche spot (infos, galerie carrousel + zoom plein écran, avis, note moyenne calculée côté serveur) | ✅ |
