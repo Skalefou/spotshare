@@ -10,12 +10,21 @@ import '../domain/usecases/submit_review.dart';
 import '../domain/usecases/watch_recent_spots.dart';
 import '../domain/usecases/watch_spot_details.dart';
 import '../domain/usecases/watch_spot_reviews.dart';
+import '../domain/usecases/watch_user_spots.dart';
 
 part 'spot_providers.g.dart';
 
 @riverpod
 Stream<List<Spot>> recentSpots(Ref ref) =>
     WatchRecentSpots(ref.watch(spotRepositoryProvider))();
+
+/// Spots créés par l'utilisateur connecté.
+@riverpod
+Stream<List<Spot>> mySpots(Ref ref) {
+  final uid = ref.watch(authStateProvider.select((s) => s.value?.uid));
+  if (uid == null) return Stream.value(const []);
+  return WatchUserSpots(ref.watch(spotRepositoryProvider))(uid);
+}
 
 /// Provider « family » : une instance par `spotId`, libérée
 /// automatiquement quand plus aucun écran ne l'écoute (autoDispose).
