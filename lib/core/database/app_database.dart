@@ -1,0 +1,24 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+import '../../features/spots/data/local/cached_spots_table.dart';
+import '../../features/spots/domain/spot_category.dart';
+import 'converters.dart';
+
+part 'app_database.g.dart';
+
+/// Base SQLite de l'application (package Drift).
+///
+/// Drift génère les requêtes typées et des flux : une requête `watch()`
+/// réémet son résultat à chaque écriture dans les tables concernées.
+@DriftDatabase(tables: [CachedSpots])
+class AppDatabase extends _$AppDatabase {
+  /// [executor] permet aux tests d'utiliser une base en mémoire.
+  AppDatabase([QueryExecutor? executor])
+    : super(executor ?? driftDatabase(name: 'spotshare'));
+
+  /// À augmenter (avec une migration) à chaque changement de table une
+  /// fois l'application publiée.
+  @override
+  int get schemaVersion => 1;
+}
