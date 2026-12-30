@@ -274,5 +274,6 @@
   },
   "backToFeed": "Back to feed",
   "changeAvatar": "Change profile photo",
-  "removeAvatar": "Remove photo"
+  "removeAvatar": "Remove photo",
+  "offlineBanner": "You're offline. Showing saved content."
 }

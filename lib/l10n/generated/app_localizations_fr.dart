@@ -497,4 +497,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get removeAvatar => 'Retirer la photo';
+
+  @override
+  String get offlineBanner => 'Hors ligne. Affichage du contenu enregistré.';
 }

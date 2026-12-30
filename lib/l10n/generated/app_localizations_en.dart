@@ -494,4 +494,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeAvatar => 'Remove photo';
+
+  @override
+  String get offlineBanner => 'You\'re offline. Showing saved content.';
 }

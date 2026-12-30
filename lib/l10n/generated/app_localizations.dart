@@ -970,6 +970,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove photo'**
   String get removeAvatar;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Showing saved content.'**
+  String get offlineBanner;
 }
 
 class _AppLocalizationsDelegate

@@ -145,5 +145,6 @@
   "shareSpotMessage": "Découvre « {title} » sur SpotShare : {link}",
   "backToFeed": "Retour au feed",
   "changeAvatar": "Changer la photo de profil",
-  "removeAvatar": "Retirer la photo"
+  "removeAvatar": "Retirer la photo",
+  "offlineBanner": "Hors ligne. Affichage du contenu enregistré."
 }
