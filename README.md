@@ -91,6 +91,45 @@ functions/                      # Cloud Functions (TypeScript)
 
 **Riverpod 3 et providers en pause** : un provider sans écouteur est mis en pause. Les controllers attendent donc une valeur asynchrone avec `ref.readFuture(...)` (`core/riverpod/ref_extensions.dart`), qui garde le provider écouté pendant l'attente.
 
+### Mode hors-ligne
+
+**Lecture : la base locale est la seule source affichée.** Firestore met à jour la base Drift (SQLite), et l'écran n'observe que Drift. L'affichage est donc immédiat au lancement et identique avec ou sans réseau (`core/offline/offline_first.dart`).
+
+```mermaid
+flowchart LR
+  FS[(Firestore)] -->|snapshots| R[SpotRepositoryImpl]
+  R -->|enregistre| DB[(Drift / SQLite)]
+  DB -->|watch| UI[Feed, carte, fiche]
+  R -->|précharge les photos| IMG[(Cache images)]
+```
+
+Sans réseau, Firestore répond depuis son propre cache, qui peut être vide. Ces réponses (`isFromCache`) complètent la base locale mais n'y suppriment jamais rien : seule une réponse du serveur prouve qu'un spot a été supprimé.
+
+**Écriture : file d'attente locale (« outbox »).** Un nouveau spot passe toujours par la file, même en ligne :
+
+```mermaid
+sequenceDiagram
+  participant F as Formulaire
+  participant Q as File d'attente (Drift + fichiers)
+  participant S as SyncPendingSpots
+  participant B as Firebase
+  F->>Q: spot + photos (id déjà réservé)
+  Note over Q: hors-ligne : le spot attend ici
+  S->>Q: spots en attente
+  loop chaque photo pas encore envoyée
+    S->>B: envoi de la photo
+    S->>Q: URL enregistrée
+  end
+  S->>B: création du document
+  S->>Q: retrait de la file
+```
+
+- **Quand ?** `PendingSpotsSync` relance l'envoi au démarrage, au retour du réseau et au retour de l'application au premier plan. L'application doit être ouverte : il n'y a pas d'envoi en tâche de fond.
+- **Pas de doublon** : l'id du spot est réservé dès sa création et le document est créé dans une transaction qui ne fait rien s'il existe déjà. Une instance unique de `SyncPendingSpots` traite les envois un par un.
+- **Reprise** : l'URL de chaque photo envoyée est enregistrée, une coupure ne fait pas tout recommencer.
+- **Erreurs** : sans réseau, le spot reste en attente. S'il est refusé par le serveur, il est signalé dans le profil, où l'on peut le renvoyer ou le supprimer.
+- **Limites** : l'édition d'un spot existant nécessite le réseau. Les avis et commentaires déjà consultés restent lisibles grâce au cache de Firestore.
+
 ## Modèle de données
 
 ```mermaid
