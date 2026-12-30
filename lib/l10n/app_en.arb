@@ -236,7 +236,6 @@
   "undo": "Undo",
   "clearDrawing": "Clear drawing",
   "done": "Done",
-  "brushColor": "Brush color",
   "brushSize": "Brush size",
   "@textTooShort": {
     "placeholders": {

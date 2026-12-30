@@ -929,12 +929,6 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get done;
 
-  /// No description provided for @brushColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Brush color'**
-  String get brushColor;
-
   /// No description provided for @brushSize.
   ///
   /// In en, this message translates to:

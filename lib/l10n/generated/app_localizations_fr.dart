@@ -476,9 +476,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get done => 'Terminé';
 
   @override
-  String get brushColor => 'Couleur du pinceau';
-
-  @override
   String get brushSize => 'Épaisseur du pinceau';
 
   @override

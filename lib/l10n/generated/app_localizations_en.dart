@@ -473,9 +473,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get done => 'Done';
 
   @override
-  String get brushColor => 'Brush color';
-
-  @override
   String get brushSize => 'Brush size';
 
   @override
