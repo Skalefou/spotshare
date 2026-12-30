@@ -1,0 +1,105 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spotshare/features/spots/data/pending/drift_pending_spot_repository.dart';
+import 'package:spotshare/features/spots/data/pending/pending_photo_files.dart';
+import 'package:spotshare/features/spots/domain/pending_spot.dart';
+import 'package:spotshare/features/spots/domain/spot.dart';
+import 'package:spotshare/features/spots/domain/spot_photo.dart';
+
+import '../../../../helpers/fakes.dart';
+import '../../../../helpers/test_database.dart';
+
+void main() {
+  late DriftPendingSpotRepository repository;
+
+  setUp(() async {
+    final root = await Directory.systemTemp.createTemp('pending_spots_test');
+    addTearDown(() => root.delete(recursive: true));
+    repository = DriftPendingSpotRepository(
+      createTestDatabase(),
+      PendingPhotoFiles(() async => root),
+    );
+  });
+
+  // Un spot pas encore publié n'a ni URL de photo, ni note.
+  Spot spot(String id, {String authorId = 'uid-1', int day = 1}) =>
+      testSpot.copyWith(
+        id: id,
+        authorId: authorId,
+        createdAt: DateTime(2026, 12, day),
+        photoUrls: const [],
+        ratingSum: 0,
+        ratingCount: 0,
+      );
+
+  test('stores the spot and its photos, in order', () async {
+    await repository.add(spot('a'), [
+      LocalPhoto(tinyPng),
+      LocalPhoto(tinyPng, contentType: 'image/png'),
+    ]);
+
+    final pending = (await repository.getPending('uid-1')).single;
+
+    expect(pending.spot, spot('a'));
+    expect(pending.status, PendingSpotStatus.waiting);
+    expect(pending.photos.map((p) => p.contentType), [
+      'image/jpeg',
+      'image/png',
+    ]);
+    expect(await repository.readPhoto(pending.photos.first), tinyPng);
+  });
+
+  test('lists only the spots of the given author, oldest first', () async {
+    await repository.add(spot('recent', day: 2), const []);
+    await repository.add(spot('old'), const []);
+    await repository.add(spot('other', authorId: 'uid-2'), const []);
+
+    final pending = await repository.getPending('uid-1');
+
+    expect(pending.map((p) => p.spot.id), ['old', 'recent']);
+  });
+
+  test('remembers which photos are already uploaded', () async {
+    await repository.add(spot('a'), [LocalPhoto(tinyPng), LocalPhoto(tinyPng)]);
+    final photos = (await repository.find('a'))!.photos;
+
+    await repository.markPhotoUploaded(photos.first, 'https://storage/0.jpg');
+
+    final updated = (await repository.find('a'))!.photos;
+    expect(updated.map((p) => p.uploadedUrl), ['https://storage/0.jpg', null]);
+  });
+
+  test('watchPending follows status changes and removals', () async {
+    final statuses = repository
+        .watchPending('uid-1')
+        .map((pending) => [for (final p in pending) p.status]);
+    final expectation = expectLater(
+      statuses,
+      emitsInOrder([
+        isEmpty,
+        [PendingSpotStatus.waiting],
+        [PendingSpotStatus.failed],
+        isEmpty,
+      ]),
+    );
+
+    await pumpEventQueue();
+    await repository.add(spot('a'), const []);
+    await pumpEventQueue();
+    await repository.setStatus('a', PendingSpotStatus.failed);
+    await pumpEventQueue();
+    await repository.remove('a');
+    await expectation;
+  });
+
+  test('remove also deletes the photo files', () async {
+    await repository.add(spot('a'), [LocalPhoto(tinyPng)]);
+    final path = (await repository.find('a'))!.photos.single.filePath;
+
+    await repository.remove('a');
+
+    expect(await repository.find('a'), isNull);
+    expect(await File(path).exists(), isFalse);
+  });
+}
