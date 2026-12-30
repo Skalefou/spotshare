@@ -473,12 +473,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get done => 'Done';
 
   @override
-  String get brushColor => 'Brush color';
-
-  @override
-  String get brushSize => 'Brush size';
-
-  @override
   String get shareAction => 'Share';
 
   @override
@@ -543,4 +537,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get discardPendingSpotMessage =>
       'It hasn\'t been published yet: it will be lost, along with its photos.';
+
+  @override
+  String favoritesSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count favorites',
+      one: '1 favorite',
+      zero: 'No favorites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commentsSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comments',
+      one: '1 comment',
+      zero: 'No comments',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String brushColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'red': 'Red',
+      'yellow': 'Yellow',
+      'white': 'White',
+      'black': 'Black',
+      'blue': 'Blue',
+      'other': 'Brush color',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String brushSizeName(String size) {
+    String _temp0 = intl.Intl.selectLogic(size, {
+      'thin': 'Thin brush',
+      'medium': 'Medium brush',
+      'other': 'Thick brush',
+    });
+    return '$_temp0';
+  }
 }

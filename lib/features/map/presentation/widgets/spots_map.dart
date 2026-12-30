@@ -218,7 +218,8 @@ class _SpotClusterLayer extends StatelessWidget {
     return MarkerClusterLayerWidget(
       options: MarkerClusterLayerOptions(
         maxClusterRadius: 60,
-        size: const Size(44, 44),
+        // 48 px : taille minimale d'une zone tactile.
+        size: const Size(48, 48),
         // Un tap sur une bulle zoome pour la « dégrouper ».
         zoomToBoundsOnClick: true,
         showPolygon: false,
@@ -232,13 +233,22 @@ class _SpotClusterLayer extends StatelessWidget {
                 nearby.spot.position.latitude,
                 nearby.spot.position.longitude,
               ),
-              width: 36,
-              height: 36,
-              child: SpotMarker(category: nearby.spot.category),
+              width: 48,
+              height: 48,
+              child: Semantics(
+                button: true,
+                label: nearby.spot.title,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: SpotMarker(category: nearby.spot.category),
+                ),
+              ),
             ),
         ],
         builder: (context, markers) => Semantics(
+          button: true,
           label: context.l10n.mapClusterSemantics(markers.length),
+          excludeSemantics: true,
           child: ClusterBubble(count: markers.length),
         ),
       ),

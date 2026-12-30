@@ -33,6 +33,7 @@ class FeedActionRail extends StatelessWidget {
             ),
           ),
           label: '${spot.favoriteCount}',
+          semanticsLabel: l10n.favoritesSemantics(spot.favoriteCount),
         ),
         const SizedBox(height: 12),
         FeedActionButton(
@@ -41,6 +42,9 @@ class FeedActionRail extends StatelessWidget {
           label: spot.ratingCount == 0
               ? l10n.rateAction
               : spot.averageRating.toStringAsFixed(1),
+          semanticsLabel: spot.ratingCount == 0
+              ? null
+              : l10n.ratingSemantics(spot.averageRating.toStringAsFixed(1)),
           onPressed: () => showRateSpotSheet(context, spot.id),
         ),
         const SizedBox(height: 12),
@@ -48,6 +52,7 @@ class FeedActionRail extends StatelessWidget {
           icon: const Icon(Icons.mode_comment_outlined),
           tooltip: l10n.commentsAction,
           label: '${spot.commentCount}',
+          semanticsLabel: l10n.commentsSemantics(spot.commentCount),
           onPressed: () => showCommentsSheet(context, spot.id),
         ),
         const SizedBox(height: 12),

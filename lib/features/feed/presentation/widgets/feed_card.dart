@@ -20,21 +20,29 @@ class FeedCard extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         GestureDetector(
+          // Raccourci tactile : le lecteur d'écran a le bouton « Détails ».
+          excludeFromSemantics: true,
           onTap: () => context.push(AppRoutes.spot(spot.id)),
           child: Hero(
             tag: SpotHeroTags.photo(spot.id, 0),
             child: SpotImage(url: spot.coverUrl),
           ),
         ),
-        // Dégradé sombre en bas pour la lisibilité du texte.
+        // Dégradé sombre en haut (titre de l'app, barre de statut) et en bas
+        // (infos, actions) : le texte blanc reste lisible sur une photo claire.
         const IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: [0.5, 1],
-                colors: [Colors.transparent, Colors.black87],
+                stops: [0, 0.2, 0.5, 1],
+                colors: [
+                  Colors.black87,
+                  Colors.transparent,
+                  Colors.transparent,
+                  Colors.black87,
+                ],
               ),
             ),
           ),

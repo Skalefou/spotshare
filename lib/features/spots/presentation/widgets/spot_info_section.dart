@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../domain/spot.dart';
 import '../spot_category_ui.dart';
 import 'spot_rating_summary.dart';
@@ -27,7 +28,7 @@ class SpotInfoSection extends StatelessWidget {
             visualDensity: VisualDensity.compact,
           ),
           const SizedBox(height: 8),
-          Text(spot.title, style: theme.textTheme.headlineSmall),
+          SectionTitle(spot.title, style: theme.textTheme.headlineSmall),
           const SizedBox(height: 8),
           SpotRatingSummary(spot: spot),
           const SizedBox(height: 16),
@@ -43,7 +44,7 @@ class SpotInfoSection extends StatelessWidget {
             text: l10n.spotSharedBy(spot.authorName),
           ),
           const SizedBox(height: 24),
-          Text(l10n.spotDescription, style: theme.textTheme.titleMedium),
+          SectionTitle(l10n.spotDescription),
           const SizedBox(height: 8),
           // Sélectionnable : on peut copier une adresse ou un horaire.
           SelectableText(spot.description, style: theme.textTheme.bodyLarge),

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/section_title.dart';
+
 /// Section du tableau de bord (« Mes spots », « Favoris ») : une carte avec
 /// un titre et un contenu libre.
 class DashboardSection extends StatelessWidget {
@@ -27,7 +29,8 @@ class DashboardSection extends StatelessWidget {
               children: [
                 Icon(icon, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Text(title, style: theme.textTheme.titleMedium),
+                // Flexible : passe à la ligne si le texte est agrandi.
+                Flexible(child: SectionTitle(title)),
               ],
             ),
             const SizedBox(height: 16),

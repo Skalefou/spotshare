@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/async_value_widget.dart';
 import '../social_providers.dart';
 import 'comment_composer.dart';
@@ -46,10 +47,7 @@ class CommentsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
-          context.l10n.commentsAction,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        SectionTitle(context.l10n.commentsAction),
         const SizedBox(height: 8),
         const Divider(height: 1),
         Expanded(

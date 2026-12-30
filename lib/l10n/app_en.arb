@@ -236,8 +236,6 @@
   "undo": "Undo",
   "clearDrawing": "Clear drawing",
   "done": "Done",
-  "brushColor": "Brush color",
-  "brushSize": "Brush size",
   "@textTooShort": {
     "placeholders": {
       "min": {
@@ -289,5 +287,37 @@
   "pendingSpotRetry": "Send again",
   "pendingSpotDiscard": "Delete from device",
   "discardPendingSpotTitle": "Delete this spot?",
-  "discardPendingSpotMessage": "It hasn't been published yet: it will be lost, along with its photos."
+  "discardPendingSpotMessage": "It hasn't been published yet: it will be lost, along with its photos.",
+  "favoritesSemantics": "{count, plural, =0{No favorites} =1{1 favorite} other{{count} favorites}}",
+  "commentsSemantics": "{count, plural, =0{No comments} =1{1 comment} other{{count} comments}}",
+  "brushColorName": "{color, select, red{Red} yellow{Yellow} white{White} black{Black} blue{Blue} other{Brush color}}",
+  "@favoritesSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@commentsSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@brushColorName": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "brushSizeName": "{size, select, thin{Thin brush} medium{Medium brush} other{Thick brush}}",
+  "@brushSizeName": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  }
 }

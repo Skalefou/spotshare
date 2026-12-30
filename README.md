@@ -4,8 +4,6 @@ Application mobile sociale (Android / iOS) de **découverte et de partage de « 
 
 Projet de fin de module *Flutter programmation multiplateforme*.
 
-> 🚧 Projet en cours de développement. Les sections marquées *(à venir)* seront complétées au fil des fonctionnalités.
-
 ## Sommaire
 
 - [Captures d'écran](#captures-décran)
@@ -419,6 +417,19 @@ flutter test      # tests unitaires et de widgets
 npm --prefix functions test   # tests des Cloud Functions
 ```
 
+### Accessibilité
+
+Le RGAA vise les sites et services en ligne ; pour une application mobile, on s'appuie sur les règles WCAG dont il est tiré :
+
+- **Contraste** : thèmes Material 3 clair et sombre, dégradés sombres sous les textes posés sur une photo.
+- **Lecteur d'écran** (TalkBack, VoiceOver) : boutons, marqueurs de carte et compteurs nommés, titres de section annoncés comme titres, erreurs de formulaire et bandeau hors-ligne annoncés dès leur apparition.
+- **Zones tactiles** : 48 px minimum.
+- **Contrôle automatique** : `test/accessibility_test.dart` vérifie contraste, noms et zones tactiles sur six écrans, en clair et en sombre.
+
+**Limites** : ces contrôles ne remplacent pas un audit ni un essai complet au lecteur d'écran. L'annotation de photo se fait uniquement au doigt (étape facultative), et les photos n'ont pas de description saisie par l'auteur.
+
+### Couverture
+
 Couverture actuelle :
 
 - **Unitaires** : validateurs, use cases (mocks), mappers d'erreurs, `FirebaseAuthRepository` (mocks), `ProfileRepositoryImpl` et `SpotRepositoryImpl` (Firestore en mémoire), entités (`Spot.averageRating`, `GeoPosition.distanceTo`), filtre de proximité et `nearbySpotsProvider`, `SaveSpot` (upload, création, édition, photos retirées) et `SpotValidators`, écriture des spots, géocodage via Cloud Function (mocks), contrôleur de dessin et export de l'image annotée, use cases sociaux (favori, commentaire, avis), repositories favoris/commentaires (Firestore en mémoire), controllers Riverpod, redirection du router (dont la conservation d'un deep link à travers la connexion), liens de partage et use case `ShareSpot`, persistance des paramètres, calcul de note, compteurs et mise en forme du géocodage des Cloud Functions, **mode hors-ligne** (flux `offlineFirst`, base Drift en mémoire, file d'attente et ses fichiers, synchronisation : coupure, reprise, refus, envois simultanés, modification remplacée ou reprise, tâche de fond, et scénario complet création hors-ligne → publication).
@@ -430,4 +441,4 @@ Couverture actuelle :
 |---|---|
 | Skalefou | Socle (architecture, thème, l10n, navigation), axes 1 à 5 : authentification et profil, feed et carte, fiche spot, création et édition de spot, social et partage ; règles de sécurité, Cloud Functions et Hosting |
 | Fantom | Axe 6 : mode hors-ligne (base locale Drift, préchargement des photos, file d'attente et synchronisation, création et modification hors-ligne, tâche de fond) |
-| Cece111 | Tableau de bord du profil (« Mes spots » et « Favoris », disponibles hors-ligne), transitions `Hero` entre onglets, validation du formulaire de spot champ par champ |
+| Cece111 | Tableau de bord du profil (« Mes spots » et « Favoris », disponibles hors-ligne), transitions `Hero` entre onglets, validation du formulaire de spot champ par champ, accessibilité (lecteur d'écran, contrastes, zones tactiles), recentrage de la carte |

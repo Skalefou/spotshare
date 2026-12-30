@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/field_error_text.dart';
 import '../../../../core/widgets/snackbars.dart';
 import '../../../map/presentation/map_providers.dart';
 import '../../data/spot_data_providers.dart';
@@ -80,7 +81,6 @@ class _LocationFieldBodyState extends ConsumerState<_LocationFieldBody> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final place = widget.field.value;
-    final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -112,7 +112,7 @@ class _LocationFieldBodyState extends ConsumerState<_LocationFieldBody> {
           ],
         ),
         if (widget.field.hasError)
-          Text(l10n.locationRequired, style: TextStyle(color: colors.error)),
+          FieldErrorText(l10n.locationRequired),
       ],
     );
   }

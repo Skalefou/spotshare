@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../spots/presentation/spot_category_ui.dart';
 import '../../domain/user_profile.dart';
@@ -31,7 +32,7 @@ class ProfileHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Text(profile.displayName, style: textTheme.headlineSmall),
+        SectionTitle(profile.displayName, style: textTheme.headlineSmall),
         const SizedBox(height: 8),
         Text(
           profile.bio.isEmpty ? l10n.bioPlaceholder : profile.bio,

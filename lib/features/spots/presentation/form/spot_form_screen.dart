@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/loading_button.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/snackbars.dart';
 import '../../domain/geocoding_repository.dart';
 import '../../domain/spot.dart';
@@ -229,7 +230,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          SectionTitle(title),
           const SizedBox(height: 8),
           child,
         ],

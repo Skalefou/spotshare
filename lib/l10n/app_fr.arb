@@ -139,8 +139,6 @@
   "undo": "Annuler le dernier trait",
   "clearDrawing": "Tout effacer",
   "done": "Terminé",
-  "brushColor": "Couleur du pinceau",
-  "brushSize": "Épaisseur du pinceau",
   "shareAction": "Partager",
   "shareSpotMessage": "Découvre « {title} » sur SpotShare : {link}",
   "backToFeed": "Retour au feed",
@@ -160,5 +158,9 @@
   "pendingSpotRetry": "Renvoyer",
   "pendingSpotDiscard": "Supprimer de l'appareil",
   "discardPendingSpotTitle": "Supprimer ce spot ?",
-  "discardPendingSpotMessage": "Il n'a pas encore été publié : il sera perdu, avec ses photos."
+  "discardPendingSpotMessage": "Il n'a pas encore été publié : il sera perdu, avec ses photos.",
+  "favoritesSemantics": "{count, plural, =0{Aucun favori} =1{1 favori} other{{count} favoris}}",
+  "commentsSemantics": "{count, plural, =0{Aucun commentaire} =1{1 commentaire} other{{count} commentaires}}",
+  "brushColorName": "{color, select, red{Rouge} yellow{Jaune} white{Blanc} black{Noir} blue{Bleu} other{Couleur du pinceau}}",
+  "brushSizeName": "{size, select, thin{Pinceau fin} medium{Pinceau moyen} other{Pinceau épais}}"
 }

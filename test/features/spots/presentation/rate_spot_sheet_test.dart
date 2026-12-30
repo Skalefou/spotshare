@@ -55,6 +55,23 @@ void main() {
     verifyNever(() => spots.submitReview(any(), any()));
   });
 
+  testWidgets('announces the selected rating', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpSheet(tester);
+    await tester.tap(find.byTooltip('4 stars'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.byTooltip('4 stars')),
+      isSemantics(isButton: true, isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.byTooltip('3 stars')),
+      isSemantics(isButton: true, isSelected: false),
+    );
+    semantics.dispose();
+  });
+
   testWidgets('publishes the chosen rating with the profile name', (
     tester,
   ) async {
