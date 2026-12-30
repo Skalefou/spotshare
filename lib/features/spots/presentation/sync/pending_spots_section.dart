@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/connectivity/connectivity_providers.dart';
 import '../../../../core/error/failure_message.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../domain/pending_spot.dart';
 import 'discard_pending_spot_dialog.dart';
 import 'pending_spot_tile.dart';
@@ -73,12 +74,7 @@ class _PendingSpotsCard extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 // Flexible : passe à la ligne sur un petit écran.
-                Flexible(
-                  child: Text(
-                    context.l10n.pendingSpotsTitle,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
+                Flexible(child: SectionTitle(context.l10n.pendingSpotsTitle)),
               ],
             ),
             const SizedBox(height: 8),
