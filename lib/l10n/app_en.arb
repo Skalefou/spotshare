@@ -236,7 +236,6 @@
   "undo": "Undo",
   "clearDrawing": "Clear drawing",
   "done": "Done",
-  "brushSize": "Brush size",
   "@textTooShort": {
     "placeholders": {
       "min": {
@@ -309,6 +308,14 @@
   "@brushColorName": {
     "placeholders": {
       "color": {
+        "type": "String"
+      }
+    }
+  },
+  "brushSizeName": "{size, select, thin{Thin brush} medium{Medium brush} other{Thick brush}}",
+  "@brushSizeName": {
+    "placeholders": {
+      "size": {
         "type": "String"
       }
     }

@@ -473,9 +473,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get done => 'Done';
 
   @override
-  String get brushSize => 'Brush size';
-
-  @override
   String get shareAction => 'Share';
 
   @override
@@ -574,6 +571,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'black': 'Black',
       'blue': 'Blue',
       'other': 'Brush color',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String brushSizeName(String size) {
+    String _temp0 = intl.Intl.selectLogic(size, {
+      'thin': 'Thin brush',
+      'medium': 'Medium brush',
+      'other': 'Thick brush',
     });
     return '$_temp0';
   }

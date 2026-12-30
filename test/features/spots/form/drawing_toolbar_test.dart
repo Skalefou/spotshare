@@ -14,6 +14,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Blue'));
     expect(drawing.color, Colors.blue);
+    await tester.tap(find.byTooltip('Thick brush'));
+    expect(drawing.relativeWidth, DrawingController.widths['thick']);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     semantics.dispose();
   });

@@ -39,9 +39,10 @@ class DrawingToolbar extends StatelessWidget {
               alignment: WrapAlignment.center,
               spacing: 8,
               children: [
-                for (final (index, width) in DrawingController.widths.indexed)
+                for (final (index, MapEntry(key: name, value: width))
+                    in DrawingController.widths.entries.indexed)
                   IconButton(
-                    tooltip: l10n.brushSize,
+                    tooltip: l10n.brushSizeName(name),
                     isSelected: drawing.relativeWidth == width,
                     color: Colors.white,
                     selectedIcon: Icon(Icons.circle, size: 10.0 + index * 6),

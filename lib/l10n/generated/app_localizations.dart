@@ -929,12 +929,6 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get done;
 
-  /// No description provided for @brushSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Brush size'**
-  String get brushSize;
-
   /// No description provided for @shareAction.
   ///
   /// In en, this message translates to:
@@ -1072,6 +1066,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{color, select, red{Red} yellow{Yellow} white{White} black{Black} blue{Blue} other{Brush color}}'**
   String brushColorName(String color);
+
+  /// No description provided for @brushSizeName.
+  ///
+  /// In en, this message translates to:
+  /// **'{size, select, thin{Thin brush} medium{Medium brush} other{Thick brush}}'**
+  String brushSizeName(String size);
 }
 
 class _AppLocalizationsDelegate

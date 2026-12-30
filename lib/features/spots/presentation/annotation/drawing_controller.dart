@@ -30,11 +30,17 @@ class DrawingController extends ChangeNotifier {
     'black': Colors.black,
     'blue': Colors.blue,
   };
-  static const List<double> widths = [0.006, 0.012, 0.025];
+
+  /// Épaisseurs par nom (traduit par `brushSizeName`).
+  static const Map<String, double> widths = {
+    'thin': 0.006,
+    'medium': 0.012,
+    'thick': 0.025,
+  };
 
   final List<Stroke> _strokes = [];
   Color color = palette.values.first;
-  double relativeWidth = widths[1];
+  double relativeWidth = widths['medium']!;
 
   List<Stroke> get strokes => List.unmodifiable(_strokes);
   bool get isEmpty => _strokes.isEmpty;

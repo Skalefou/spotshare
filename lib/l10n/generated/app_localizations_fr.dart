@@ -476,9 +476,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get done => 'Terminé';
 
   @override
-  String get brushSize => 'Épaisseur du pinceau';
-
-  @override
   String get shareAction => 'Partager';
 
   @override
@@ -576,6 +573,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'black': 'Noir',
       'blue': 'Bleu',
       'other': 'Couleur du pinceau',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String brushSizeName(String size) {
+    String _temp0 = intl.Intl.selectLogic(size, {
+      'thin': 'Pinceau fin',
+      'medium': 'Pinceau moyen',
+      'other': 'Pinceau épais',
     });
     return '$_temp0';
   }
