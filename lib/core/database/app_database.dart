@@ -23,4 +23,12 @@ class AppDatabase extends _$AppDatabase {
   /// fois l'application publiée.
   @override
   int get schemaVersion => 1;
+
+  /// L'envoi en tâche de fond ouvre sa propre connexion au même fichier.
+  /// Si l'autre est en train d'écrire, on patiente au lieu d'échouer avec
+  /// « database is locked ».
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (_) => customStatement('PRAGMA busy_timeout = 5000'),
+  );
 }
