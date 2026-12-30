@@ -20,6 +20,8 @@ class FeedCard extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         GestureDetector(
+          // Raccourci tactile : le lecteur d'écran a le bouton « Détails ».
+          excludeFromSemantics: true,
           onTap: () => context.push(AppRoutes.spot(spot.id)),
           child: Hero(
             tag: SpotHeroTags.photo(spot.id, 0),
