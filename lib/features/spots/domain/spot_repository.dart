@@ -7,6 +7,9 @@ abstract interface class SpotRepository {
   /// Spots les plus récents.
   Stream<List<Spot>> watchRecentSpots({int limit = 50});
 
+  /// Tous les spots créés par [authorId], du plus récent au plus ancien.
+  Stream<List<Spot>> watchSpotsByAuthor(String authorId);
+
   /// Un spot précis (`null` s'il n'existe pas / a été supprimé).
   Stream<Spot?> watchSpot(String spotId);
 

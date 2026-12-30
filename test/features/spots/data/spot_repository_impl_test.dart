@@ -24,6 +24,7 @@ void main() {
     String title = 'Belvédère',
     String category = 'viewpoint',
     DateTime? createdAt,
+    String authorId = 'u1',
   }) => {
     'title': title,
     'description': 'Vue sur Paris',
@@ -32,7 +33,7 @@ void main() {
     'location': const GeoPoint(48.87, 2.38),
     'photoUrls': ['https://example.com/a.jpg'],
     'tags': ['gratuit'],
-    'authorId': 'u1',
+    'authorId': authorId,
     'authorName': 'Ada',
     'ratingSum': 8,
     'ratingCount': 2,
@@ -55,6 +56,19 @@ void main() {
 
   test('watchSpot emits null for a missing spot', () async {
     expect(await repository.watchSpot('missing').first, isNull);
+  });
+
+  test('watchSpotsByAuthor returns only their spots, newest first', () async {
+    final spots = firestore.collection('spots');
+    await spots.doc('old').set(spotData(title: 'Old'));
+    await spots.doc('other').set(spotData(title: 'Other', authorId: 'u2'));
+    await spots
+        .doc('new')
+        .set(spotData(title: 'New', createdAt: DateTime(2026, 11, 20)));
+
+    final result = await repository.watchSpotsByAuthor('u1').first;
+
+    expect(result.map((s) => s.title), ['New', 'Old']);
   });
 
   test('watchRecentSpots sorts by date and skips invalid documents', () async {

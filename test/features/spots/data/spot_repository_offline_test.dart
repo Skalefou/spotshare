@@ -95,6 +95,34 @@ void main() {
     });
   });
 
+  group('watchSpotsByAuthor', () {
+    late StreamController<RemoteSnapshot<List<Spot>>> server;
+
+    setUp(() {
+      server = StreamController();
+      when(() => remote.watchByAuthor('uid-1')).thenAnswer((_) => server.stream);
+    });
+
+    test('only the server can remove a cached spot', () async {
+      await local.save([testSpot]);
+      final emitted = <List<Spot>>[];
+      final subscription = repository
+          .watchSpotsByAuthor('uid-1')
+          .listen(emitted.add);
+      addTearDown(subscription.cancel);
+
+      server.add((value: const [], isFromCache: true));
+      await pumpEventQueue();
+      expect(emitted, [
+        [testSpot],
+      ]);
+
+      server.add((value: const [], isFromCache: false));
+      await pumpEventQueue();
+      expect(emitted.last, isEmpty);
+    });
+  });
+
   group('watchSpot', () {
     late StreamController<RemoteSnapshot<Spot?>> server;
 
