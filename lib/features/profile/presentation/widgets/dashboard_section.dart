@@ -29,7 +29,8 @@ class DashboardSection extends StatelessWidget {
               children: [
                 Icon(icon, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                SectionTitle(title),
+                // Flexible : passe à la ligne si le texte est agrandi.
+                Flexible(child: SectionTitle(title)),
               ],
             ),
             const SizedBox(height: 16),
