@@ -110,6 +110,29 @@ void main() {
     expect(find.text('At least 3 characters.'), findsOneWidget);
   });
 
+  testWidgets('touching a field does not flag the others', (tester) async {
+    await pumpForm(tester);
+    await tester.enterText(field('Title'), 'Belvédère');
+    await tester.tap(find.text('Viewpoint'));
+    await tester.pump();
+
+    expect(find.text('Add at least one photo.'), findsNothing);
+    expect(find.text('Please describe this spot.'), findsNothing);
+    expect(find.text('Set the location of the spot.'), findsNothing);
+  });
+
+  testWidgets('clears the error of a field once it is fixed', (tester) async {
+    await pumpForm(tester);
+    await tester.tap(find.text('Publish spot'));
+    await tester.pump();
+
+    await tester.tap(find.text('Viewpoint'));
+    await tester.pump();
+
+    expect(find.text('Choose a category.'), findsNothing);
+    expect(find.text('Please describe this spot.'), findsOneWidget);
+  });
+
   testWidgets('rejects duplicate tags', (tester) async {
     await pumpForm(tester);
     final tagInput = find.widgetWithText(TextField, 'Add a tag and press Enter');
