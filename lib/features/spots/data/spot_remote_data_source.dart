@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../core/offline/remote_snapshot.dart';
 import '../domain/review.dart';
 import '../domain/spot.dart';
 import 'spot_dto.dart';
@@ -13,19 +14,32 @@ class SpotRemoteDataSource {
   CollectionReference<Map<String, dynamic>> get _spots =>
       _firestore.collection('spots');
 
-  Stream<List<Spot>> watchRecent(int limit) => _spots
+  /// `includeMetadataChanges` : sans lui, Firestore ne prévient pas quand
+  /// le serveur confirme des données déjà lues dans son cache.
+  Stream<RemoteSnapshot<List<Spot>>> watchRecent(int limit) => _spots
       .orderBy('createdAt', descending: true)
       .limit(limit)
-      .snapshots()
+      .snapshots(includeMetadataChanges: true)
       .map(
-        (query) => query.docs
-            .map((doc) => SpotDto.fromFirestore(doc.id, doc.data()))
-            .nonNulls
-            .toList(),
+        (query) => (
+          value: query.docs
+              .map((doc) => SpotDto.fromFirestore(doc.id, doc.data()))
+              .nonNulls
+              .toList(),
+          isFromCache: query.metadata.isFromCache,
+        ),
       );
 
-  Stream<Spot?> watch(String spotId) => _spots.doc(spotId).snapshots().map(
-        (doc) => doc.exists ? SpotDto.fromFirestore(doc.id, doc.data()!) : null,
+  Stream<RemoteSnapshot<Spot?>> watch(String spotId) => _spots
+      .doc(spotId)
+      .snapshots(includeMetadataChanges: true)
+      .map(
+        (doc) => (
+          value: doc.exists
+              ? SpotDto.fromFirestore(doc.id, doc.data()!)
+              : null,
+          isFromCache: doc.metadata.isFromCache,
+        ),
       );
 
   Stream<List<Review>> watchReviews(String spotId) => _spots

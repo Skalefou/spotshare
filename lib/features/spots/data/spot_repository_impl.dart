@@ -16,11 +16,17 @@ class SpotRepositoryImpl implements SpotRepository {
 
   @override
   Stream<List<Spot>> watchRecentSpots({int limit = 50}) =>
-      _remote.watchRecent(limit).handleError(_rethrowAsFailure);
+      _remote
+          .watchRecent(limit)
+          .map((snapshot) => snapshot.value)
+          .handleError(_rethrowAsFailure);
 
   @override
   Stream<Spot?> watchSpot(String spotId) =>
-      _remote.watch(spotId).handleError(_rethrowAsFailure);
+      _remote
+          .watch(spotId)
+          .map((snapshot) => snapshot.value)
+          .handleError(_rethrowAsFailure);
 
   @override
   Stream<List<Review>> watchReviews(String spotId) =>
