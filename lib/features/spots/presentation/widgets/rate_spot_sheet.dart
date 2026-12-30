@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/async_value_widget.dart';
 import '../../../../core/widgets/loading_button.dart';
 import '../../../../core/widgets/snackbars.dart';
@@ -100,7 +101,7 @@ class _RateSpotFormState extends ConsumerState<RateSpotForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            SectionTitle(
               l10n.rateSheetTitle,
               style: Theme.of(context).textTheme.titleLarge,
               textAlign: TextAlign.center,
